@@ -1,0 +1,84 @@
+# Design
+
+Sistema visual do site da Adamas Capital, registrado a partir do que está
+construído em `src/`. Direção aprovada pelo Michel em 07/12/2026: **B · Clara**,
+com títulos em Gloock. Os tokens vivem em `src/styles.css`.
+
+## Cena de uso
+
+Pessoa avaliando uma operação financeira relevante, de dia, no celular ou no
+computador do trabalho, comparando alternativas. Por isso o campo é claro e a
+leitura é direta; o azul fica reservado aos blocos onde se age.
+
+## Cor
+
+Estratégia: neutros claros da marca como campo, azul como tinta e como bloco de
+ação. O dourado é a luz dentro do azul, nunca um enfeite sobre o claro.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `navy` | `#111b34` | Texto, botão principal em fundo claro, blocos de ação (simulador, contato) |
+| `navy-700` | `#1d2a4c` | Hover do botão azul |
+| `navy-950` | `#0a1021` | Rodapé |
+| `gold` | `#dbad74` | Símbolo do logo; botão e seleção dentro do azul |
+| `gold-300` | `#e9c99d` | Hover do botão dourado; mensagens de erro sobre o azul |
+| `gold-700` | `#8a5c22` | Dourado como texto ou ícone em fundo claro; foco |
+| `paper` | `#f7f4f2` | Fundo de página |
+| `stone` | `#e9e4e3` | Off-white da marca, para faixas alternadas |
+| `line` | `#d9d2cf` | Filetes e bordas |
+| `muted` | `#535c70` | Texto secundário em fundo claro |
+| `mist` | `#c5cbdb` | Texto secundário sobre o azul |
+
+Regras:
+
+- O dourado `#dbad74` não é usado como texto sobre fundo claro; use `gold-700`.
+- Um botão principal por tela: azul em fundo claro, dourado dentro do azul.
+- Texto secundário sobre o azul é `mist`, nunca cinza neutro.
+
+## Tipografia
+
+- **Gloock 400** (`font-display`, utilitário `titulo`): só títulos, a partir de
+  ~1,9rem. Peso único e sem itálico; não usar em texto corrido nem em rótulos.
+  Entrelinha 1,08; espaçamento −0,005em; `text-wrap: balance`.
+- **Figtree variável** (`font-sans`): subtítulos, texto, botões, formulários e
+  números (`tabular-nums` em valores).
+
+Escala em uso: título principal 2,375rem → 3,6rem; título de seção 1,875rem →
+2,5rem; título de item 1,25rem/600; texto 1rem a 1,1875rem; apoio 0,8125rem a
+0,875rem. Medida do texto corrido até ~66 caracteres.
+
+Não há rótulo em caixa alta acima de títulos, nem itálico de destaque.
+
+## Forma e componentes
+
+- **Botões** (`src/components/ui/botao.ts`): pílula, 1,5px de borda, variantes
+  `azul`, `dourado`, `contorno`, `contornoClaro`. A seta desliza 2px no hover.
+- **Listas em linhas**: itens separados por filete de 1px, seta à direita; no
+  hover a linha ganha fundo `paper` e recua o conteúdo. É a estrutura de
+  "O que você procura?" e substitui grades de cartões iguais.
+- **Blocos azuis** (classe `sobre-azul`): raio de 1rem quando flutuam
+  (simulador, com sombra deslocada e difusa) e largura total quando são faixa
+  (contato, rodapé).
+- **Etapas**: filete superior de 1,5px em azul, rótulo "Etapa n" em `gold-700`.
+- **Campos sobre o azul**: fundo branco a 5%, borda branca a 25%, foco em
+  dourado, erro com borda e texto `gold-300` e mensagem que nomeia o problema.
+- **Ícones**: lucide, traço único, 16–20px.
+- **Largura**: `container-site`, 74rem, com 1,375rem de margem no celular e
+  2,25rem a partir de 48rem.
+
+## Movimento
+
+Transições curtas (200–300ms) com `ease-out-expo` em hover de botões e linhas.
+Rolagem suave entre âncoras. Tudo é reduzido com `prefers-reduced-motion`.
+
+## Superfícies do navegador
+
+Seleção de texto em dourado sobre azul, cursor de texto em `gold-700`, foco com
+contorno de 2px (dourado claro dentro do azul), barra de rolagem em azul e
+controles deslizantes com `accent-color` dourado.
+
+## Logo
+
+Arquivos em `public/brand/`, todos derivados da página 1 do PDF original.
+Cabeçalho: `horizontal-on-light`. Rodapé e blocos azuis: `horizontal-on-dark`.
+Favicon: `favicon.svg`. Não recolorir fora das variações existentes.

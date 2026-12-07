@@ -1,0 +1,71 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+TanStack Start com SSR nativo, no padrão dos demais websites da casa (referência: `../mkc-advogados` — Vite, Tailwind 4, Nitro, fontes auto-hospedadas via fontsource). Decisão do Michel. O projeto ainda não foi criado; por ora existe apenas o estudo visual estático em `docs/estudo-visual/`.
+
+## Users
+
+O site atende vários segmentos, sem um único público dominante (confirmado pelo Michel em 07/12/2026):
+
+- pessoas interessadas em adquirir imóvel ou outro bem;
+- empresários que querem alavancar recursos;
+- investidores em busca de rendimentos melhores;
+- consorciados em busca de solução para suas cotas;
+- interessados em operações estruturadas que combinam várias modalidades.
+
+## Product Purpose
+
+Website institucional e de captação da Adamas Capital, empresa especializada em operações financeiras relacionadas a consórcios, home equity e demais produtos derivados do sistema de consórcios.
+
+Sucesso significa conversão: o visitante é direcionado para simuladores, diagnósticos e contato com a empresa. O site deve ser bonito, rápido, otimizado para SEO e GEO, e objetivo.
+
+## Positioning
+
+A Adamas Capital atua como **intermediária**: estrutura a operação e conecta o cliente a instituições parceiras. O site não deve afirmar que a empresa empresta, financia ou investe com recursos próprios.
+
+Em aberto: o diferencial específico frente a outras intermediárias ainda não foi declarado.
+
+## Operating Context
+
+- Início com páginas estáticas.
+- Depois, integração com o CMS/API `viabilize-admin` para conteúdo dinâmico (blog) e para a gestão do funil de diagnósticos.
+- O sistema administrativo da Adamas é construído em outro projeto (`../adamas-capital`).
+
+## Capabilities and Constraints
+
+- Caminhos de conversão previstos: simuladores, diagnósticos e contato.
+- Em aberto: quais simuladores existirão, seus campos e regras de cálculo; os campos mostrados no estudo visual são ilustrativos.
+- Em aberto: lista definitiva de produtos e nomes comerciais de cada operação.
+- Em aberto: avisos legais e regulatórios exigidos para uma intermediária desses produtos.
+
+## Brand Commitments
+
+- Nome: Adamas Capital.
+- Logo: flor-de-lis com "A" em negativo, "ADAMAS" serifado e "CAPITAL" sem serifa. A referência correta do desenho é a página 1 do PDF original (fundo azul, letras brancas, símbolo dourado); as versões com letras escuras do PDF têm defeito no "M" e não devem ser usadas. SVGs corrigidos em `public/brand/`.
+- Cores da marca: azul `#111b34`, dourado `#dbad74`, off-white `#e9e4e3`, além de preto e branco.
+- Direção visual aprovada em 07/12/2026: **B · Clara** (fundo claro dominante, azul como âncora), com títulos em Gloock e demais textos em Figtree, conforme `docs/estudo-visual/index.html`.
+
+## Evidence on Hand
+
+O Michel confirmou que existem, mas ainda não foram entregues ao projeto:
+
+- números da operação;
+- depoimentos ou casos de clientes;
+- instituições parceiras.
+
+Até serem fornecidos, nenhum número, depoimento, nome de parceiro ou logo de terceiro pode aparecer no site. Não fabricar.
+
+## Product Principles
+
+1. Cada página leva a uma ação: simular, diagnosticar ou falar com a empresa.
+2. Vários públicos, um caminho claro para cada um: o visitante se reconhece rápido e segue para a operação que lhe serve.
+3. Prometer só o que uma intermediária pode cumprir; números e provas sempre reais.
+4. Objetividade antes de ornamento: texto curto, direto, sem jargão desnecessário.
+5. Velocidade e legibilidade para buscadores e assistentes de IA fazem parte do produto, não são etapa final.

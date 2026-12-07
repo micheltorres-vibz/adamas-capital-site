@@ -1,0 +1,103 @@
+@import "tailwindcss" source(none);
+@source "../src";
+
+/* Fontes auto-hospedadas: Gloock nos títulos, Figtree no resto. */
+@import "@fontsource/gloock/400.css";
+@import "@fontsource-variable/figtree";
+
+/*
+ * Adamas Capital — tokens visuais (direção B · Clara).
+ * Cores da marca: azul #111b34, dourado #dbad74, off-white #e9e4e3.
+ * O dourado só aparece sobre o azul; como texto em fundo claro usa-se gold-700.
+ */
+@theme {
+  --font-display: "Gloock", Georgia, "Times New Roman", serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-navy: #111b34;
+  --color-navy-700: #1d2a4c;
+  --color-navy-950: #0a1021;
+  --color-gold: #dbad74;
+  --color-gold-300: #e9c99d;
+  --color-gold-700: #8a5c22;
+  --color-stone: #e9e4e3;
+  --color-paper: #f7f4f2;
+  --color-line: #d9d2cf;
+  --color-muted: #535c70;
+  --color-mist: #c5cbdb;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+    scrollbar-color: var(--color-navy-700) var(--color-paper);
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    caret-color: var(--color-gold-700);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-navy);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-700);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .sobre-azul :focus-visible {
+    outline-color: var(--color-gold);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  input[type="range"] {
+    accent-color: var(--color-gold);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility titulo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.08;
+}
+
+@utility container-site {
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-inline: 1.375rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.25rem;
+  }
+}

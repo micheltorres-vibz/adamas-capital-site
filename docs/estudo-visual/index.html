@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adamas Capital — Estudo visual v0.3</title>
+<link rel="icon" href="../../public/brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-950:#0a1021; --navy:#111b34; --navy-700:#1d2a4c;
+  --gold:#dbad74; --gold-300:#e9c99d; --gold-700:#8a5c22;
+  --stone:#e9e4e3; --paper:#f7f4f2; --white:#fff;
+  --ink:#111b34; --muted:#535c70; --line:#d9d2cf;
+  --display:"Gloock",Georgia,serif; --display-w:400; --display-ls:-.005em;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scrollbar-color:var(--navy-700) var(--paper)}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased;caret-color:var(--gold-700)}
+::selection{background:var(--gold);color:var(--navy)}
+:focus-visible{outline:2px solid var(--gold-700);outline-offset:3px;border-radius:4px}
+img{display:block;max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+h1,h2,h3.d{font-family:var(--display);font-weight:var(--display-w);letter-spacing:var(--display-ls);line-height:1.08;text-wrap:balance}
+.doc-head{padding:56px 0 0}
+.doc-head h1{font-size:clamp(34px,4.6vw,52px);margin-bottom:12px}
+.doc-head p{color:var(--muted);max-width:68ch}
+section.block{padding:72px 0 0}
+.block>.wrap>h2{font-size:30px;margin-bottom:8px}
+.block>.wrap>h2.sub{margin-top:48px}
+.lead{color:var(--muted);max-width:70ch;margin-bottom:24px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:860px){.g3,.g2,.g5{grid-template-columns:1fr}}
+.tile{border-radius:14px;display:grid;place-items:center;padding:40px;min-height:230px;position:relative;border:1px solid var(--line)}
+.tile small{position:absolute;left:14px;bottom:10px;font-size:11.5px;letter-spacing:.04em;color:var(--muted)}
+.tile.navy{background:var(--navy);border-color:var(--navy)} .tile.navy small{color:#c5cbdb}
+.tile.stone{background:var(--stone)} .tile.white{background:#fff}
+.tile.gold{background:var(--gold);border-color:var(--gold)} .tile.gold small{color:var(--navy)}
+.tile img.v{height:170px} .tile img.h{height:64px} .tile img.s{height:120px}
+.sw{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.sw i{display:block;height:96px}
+.sw div{padding:12px 14px;font-size:13px;line-height:1.45}
+.sw b{display:block;font-size:14px} .sw code{font:500 12px ui-monospace,Menlo,monospace;color:var(--muted)}
+.spec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 32px}
+.spec .row{display:grid;grid-template-columns:170px 1fr;gap:20px;padding:18px 0;border-top:1px solid var(--line);align-items:baseline}
+@media(max-width:700px){.spec .row{grid-template-columns:1fr;gap:6px}}
+.spec .row:first-child{border-top:0;padding-top:0}
+.spec .tag{font-size:12.5px;color:var(--muted);line-height:1.5}
+.spec .tag b{display:block;color:var(--ink);font-size:13px}
+.t-h1{font:var(--display-w) clamp(36px,5vw,60px)/1.05 var(--display);letter-spacing:var(--display-ls)}
+.t-h2{font:var(--display-w) 34px/1.12 var(--display);letter-spacing:var(--display-ls)}
+.t-h3{font:600 20px/1.3 var(--sans)}
+.t-sub{font:400 20px/1.5 var(--sans);color:var(--muted);max-width:60ch}
+.t-body{font:400 16.5px/1.65 var(--sans);max-width:66ch}
+.t-num{font:600 40px/1 var(--sans);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.01em}
+.t-legal{font:400 12.5px/1.5 var(--sans);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--sans);padding:15px 24px;border-radius:999px;border:1.5px solid transparent;text-decoration:none;cursor:pointer;transition:background-color .2s cubic-bezier(.16,1,.3,1),color .2s,transform .2s cubic-bezier(.16,1,.3,1)}
+.btn svg{transition:transform .25s cubic-bezier(.16,1,.3,1)} .btn:hover svg{transform:translateX(3px)}
+.btn.gold{background:var(--gold);color:var(--navy)} .btn.gold:hover{background:var(--gold-300)}
+.btn.navy{background:var(--navy);color:#fff} .btn.navy:hover{background:var(--navy-700)}
+.btn.ghost{border-color:currentColor;color:inherit;background:transparent} .btn.ghost:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.on-dark .btn.ghost:hover{background:#fff;color:var(--navy);border-color:#fff}
+.btn.link{padding:15px 4px;color:inherit;border-radius:0;border-bottom:1.5px solid var(--gold)} .btn.link:hover{border-bottom-color:currentColor}
+.row-btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pad{padding:28px;border-radius:14px}
+/* ---------- aplicação ---------- */
+.frame{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px -40px rgba(17,27,52,.45);background:var(--paper)}
+.nav{display:flex;align-items:center;gap:28px;padding:18px 36px;border-bottom:1px solid var(--line)}
+.nav img{height:40px} .nav ul{display:flex;gap:26px;list-style:none;padding:0;margin-left:auto;font:500 14.5px var(--sans)}
+.nav .btn{padding:11px 18px;font-size:14px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;padding:64px 36px 72px;align-items:center}
+.hero h3{font-size:clamp(34px,4.4vw,58px);margin-bottom:20px}
+.hero p{font-size:18.5px;max-width:44ch;margin-bottom:30px;color:var(--muted)}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;font-size:13.5px;color:var(--muted);list-style:none;padding:0}
+.trust li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:8px;vertical-align:middle}
+.sim{border-radius:16px;padding:26px;background:var(--navy);color:#fff;box-shadow:0 34px 50px -30px rgba(17,27,52,.6)}
+.sim h4{font:600 17px var(--sans);margin-bottom:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:999px;margin-bottom:20px;font:600 13.5px var(--sans);text-align:center;background:rgba(255,255,255,.08)}
+.tabs span{padding:9px;border-radius:999px} .tabs .on{background:var(--gold);color:var(--navy)}
+.field{margin-bottom:18px} .field label{display:block;font-size:13px;color:#c5cbdb;margin-bottom:6px}
+.field output{font:600 26px/1.1 var(--sans);font-variant-numeric:tabular-nums;display:block;margin-bottom:8px}
+.field input[type=range]{width:100%;accent-color:var(--gold)}
+.sim .btn{width:100%;justify-content:center;margin-top:4px}
+.sim small{display:block;margin-top:12px;font-size:12px;color:#aeb6c9;text-align:center}
+.paths{background:#fff;border-top:1px solid var(--line);padding:56px 36px 44px;display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
+.paths h3{font-size:clamp(26px,2.8vw,34px);margin-bottom:10px} .paths>div>p{color:var(--muted);max-width:34ch}
+.paths ul{list-style:none;padding:0}
+.paths li a{display:flex;align-items:center;gap:18px;padding:18px 6px;border-top:1px solid var(--line);text-decoration:none;color:inherit;font:500 17.5px/1.35 var(--sans);transition:padding .25s cubic-bezier(.16,1,.3,1),background-color .2s}
+.paths li:last-child a{border-bottom:1px solid var(--line)}
+.paths li a span{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:600 13.5px var(--sans);color:var(--gold-700);white-space:nowrap}
+.paths li a:hover{background:var(--paper);padding-left:14px;padding-right:14px}
+@media(max-width:860px){
+  .nav{padding:16px 22px}.nav ul{display:none}.nav .btn{margin-left:auto}
+  .hero{grid-template-columns:1fr;padding:40px 22px 48px;gap:32px}
+  .paths{grid-template-columns:1fr;padding:40px 22px 32px;gap:20px}
+  .paths li a{flex-wrap:wrap;gap:6px 18px}.paths li a span{margin-left:0;width:100%}
+}
+.note{font-size:13.5px;color:var(--muted);margin-top:16px;max-width:80ch}
+footer{padding:56px 0 70px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></symbol></svg>
+
+<header class="doc-head"><div class="wrap">
+  <h1>Adamas Capital — estudo visual v0.3</h1>
+  <p>Direção clara e tipografia aprovadas: títulos em Gloock, todo o resto em Figtree. Textos e campos do simulador são ilustrativos.</p>
+</div></header>
+
+<section class="block"><div class="wrap">
+  <h2>Página inicial</h2>
+  <p class="lead">Promessa e simulador na primeira dobra. Logo abaixo, em vez de três cartões genéricos, uma lista com os cinco públicos que você descreveu: cada visitante se reconhece em uma linha e segue para o caminho dele.</p>
+  <div class="frame">
+    <div class="nav"><img src="../../public/brand/adamas-capital-horizontal-on-light.svg" alt="Adamas Capital"><ul><li>Soluções</li><li>Simuladores</li><li>Diagnóstico</li><li>Sobre</li><li>Blog</li></ul><a class="btn navy" href="#">Falar com especialista</a></div>
+    <div class="hero">
+      <div>
+        <h3 class="d">Transforme patrimônio e consórcio em capital disponível</h3>
+        <p>A Adamas Capital estrutura operações com consórcios e home equity e conecta você às instituições certas para o seu caso.</p>
+        <div class="row-btns"><a class="btn navy" href="#">Simular agora <svg width="16" height="16"><use href="#arrow"/></svg></a><a class="btn ghost" href="#">Fazer diagnóstico gratuito</a></div>
+        <ul class="trust"><li>Simulação em 1 minuto</li><li>Sem compromisso</li><li>Atendimento consultivo</li></ul>
+      </div>
+      <div class="sim on-dark"><h4>Simule sua operação</h4>
+        <div class="tabs"><span class="on">Home equity</span><span>Consórcio</span></div>
+        <div class="field"><label for="v">De quanto você precisa?</label><output id="vo">R$ 350.000</output><input id="v" type="range" min="50" max="3000" step="10" value="350"></div>
+        <div class="field"><label for="m">Em quanto tempo quer pagar?</label><output id="mo">180 meses</output><input id="m" type="range" min="12" max="240" step="12" value="180"></div>
+        <a class="btn gold" href="#">Ver minha simulação <svg width="16" height="16"><use href="#arrow"/></svg></a>
+        <small>Campos ilustrativos. Operações sujeitas a análise.</small></div>
+    </div>
+    <div class="paths">
+      <div><h3 class="d">O que você procura?</h3><p>Escolha a situação mais próxima da sua e siga direto para o próximo passo.</p></div>
+      <ul>
+        <li><a href="#">Quero adquirir um imóvel ou outro bem <span>Simular <svg width="16" height="16"><use href="#arrow"/></svg></span></a></li>
+        <li><a href="#">Quero alavancar recursos para a minha empresa <span>Fazer diagnóstico <svg width="16" height="16"><use href="#arrow"/></svg></span></a></li>
+        <li><a href="#">Quero rendimentos melhores para o meu capital <span>Falar com especialista <svg width="16" height="16"><use href="#arrow"/></svg></span></a></li>
+        <li><a href="#">Tenho uma cota de consórcio e busco uma solução <span>Fazer diagnóstico <svg width="16" height="16"><use href="#arrow"/></svg></span></a></li>
+        <li><a href="#">Preciso de uma operação estruturada <span>Falar com especialista <svg width="16" height="16"><use href="#arrow"/></svg></span></a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">O destino de cada linha (simular, diagnosticar ou falar com especialista) é uma proposta minha e deve ser ajustado ao funil real. Números, depoimentos e parceiros entram em faixas próprias quando o material for entregue.</p>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <h2>Tipografia</h2>
+  <p class="lead">Gloock nos títulos: serifada de alto contraste e peso único, usada só em tamanhos grandes. Figtree em subtítulos, texto corrido, botões e números. As duas serão auto-hospedadas.</p>
+  <div class="spec">
+    <div class="row"><div class="tag"><b>Título principal</b>Gloock 400 · 60 / 1.05</div><div class="t-h1">Crédito inteligente a partir do seu patrimônio</div></div>
+    <div class="row"><div class="tag"><b>Título de seção</b>Gloock 400 · 34 / 1.12</div><div class="t-h2">Soluções para cada momento do seu consórcio</div></div>
+    <div class="row"><div class="tag"><b>Subtítulo</b>Figtree 400 · 20 / 1.5</div><div class="t-sub">Estruturamos operações com consórcios e home equity para quem precisa de capital com prazo e custo adequados.</div></div>
+    <div class="row"><div class="tag"><b>Título de item</b>Figtree 600 · 20 / 1.3</div><div class="t-h3">Home equity</div></div>
+    <div class="row"><div class="tag"><b>Texto corrido</b>Figtree 400 · 16.5 / 1.65</div><div class="t-body">Texto de exemplo para avaliar ritmo e legibilidade em parágrafos mais longos, como os de páginas de produto e artigos do blog. A largura de linha fica em torno de 66 caracteres.</div></div>
+    <div class="row"><div class="tag"><b>Números</b>Figtree 600 · algarismos tabulares</div><div class="t-num">R$ 350.000 · 180 meses</div></div>
+    <div class="row"><div class="tag"><b>Texto legal</b>Figtree 400 · 12.5</div><div class="t-legal">Valores ilustrativos. Operações sujeitas a análise e aprovação.</div></div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <h2>Botões</h2>
+  <p class="lead">Um botão principal por tela aponta para a ação de conversão. Sobre fundo claro ele é azul; dentro de blocos azuis, dourado.</p>
+  <div class="grid g2">
+    <div class="pad" style="background:#fff;border:1px solid var(--line)"><div class="row-btns"><a class="btn navy" href="#">Simular agora <svg width="16" height="16"><use href="#arrow"/></svg></a><a class="btn ghost" href="#">Fazer diagnóstico</a><a class="btn link" href="#">Falar com um especialista</a></div></div>
+    <div class="pad on-dark" style="background:var(--navy);color:#fff"><div class="row-btns"><a class="btn gold" href="#">Simular agora <svg width="16" height="16"><use href="#arrow"/></svg></a><a class="btn ghost" href="#">Fazer diagnóstico</a><a class="btn link" href="#">Falar com um especialista</a></div></div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <h2>Paleta</h2>
+  <p class="lead">As três cores da marca e os tons de apoio. O dourado escuro foi ajustado nesta versão para manter contraste de leitura sobre o fundo de página.</p>
+  <div class="grid g5">
+    <div class="sw"><i style="background:#111b34"></i><div><b>Azul Adamas</b><code>#111b34</code><br>Texto, botões, blocos de destaque</div></div>
+    <div class="sw"><i style="background:#dbad74"></i><div><b>Dourado</b><code>#dbad74</code><br>Símbolo, botão dentro do azul</div></div>
+    <div class="sw"><i style="background:#e9e4e3"></i><div><b>Off-white</b><code>#e9e4e3</code><br>Faixas alternadas</div></div>
+    <div class="sw"><i style="background:#f7f4f2"></i><div><b>Papel</b><code>#f7f4f2</code><br>Apoio · fundo de página</div></div>
+    <div class="sw"><i style="background:#fff"></i><div><b>Branco</b><code>#ffffff</code><br>Cartões e faixas de conteúdo</div></div>
+    <div class="sw"><i style="background:#8a5c22"></i><div><b>Dourado escuro</b><code>#8a5c22</code><br>Apoio · dourado como texto</div></div>
+    <div class="sw"><i style="background:#e9c99d"></i><div><b>Dourado claro</b><code>#e9c99d</code><br>Apoio · hover do botão dourado</div></div>
+    <div class="sw"><i style="background:#1d2a4c"></i><div><b>Azul médio</b><code>#1d2a4c</code><br>Apoio · hover do botão azul</div></div>
+    <div class="sw"><i style="background:#0a1021"></i><div><b>Azul profundo</b><code>#0a1021</code><br>Apoio · rodapé</div></div>
+    <div class="sw"><i style="background:#535c70"></i><div><b>Cinza azulado</b><code>#535c70</code><br>Apoio · texto secundário</div></div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <h2>Logo</h2>
+  <p class="lead">Redesenhado a partir dos vetores da página 1 do PDF, a versão com o “M” correto. Arquivos em <code>public/brand/</code>.</p>
+  <div class="grid g2">
+    <div class="tile white"><img class="h" src="../../public/brand/adamas-capital-horizontal-on-light.svg" alt="Logo horizontal, símbolo dourado e letras azuis"><small>horizontal-on-light · cabeçalho do site</small></div>
+    <div class="tile navy"><img class="h" src="../../public/brand/adamas-capital-horizontal-on-dark.svg" alt="Logo horizontal sobre azul"><small>horizontal-on-dark · rodapé</small></div>
+    <div class="tile stone"><img class="h" src="../../public/brand/adamas-capital-horizontal-navy.svg" alt="Logo horizontal azul"><small>horizontal-navy</small></div>
+    <div class="tile gold"><img class="h" src="../../public/brand/adamas-capital-horizontal-navy.svg" alt="Logo horizontal azul sobre dourado"><small>horizontal-navy sobre dourado</small></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="tile navy"><img class="v" src="../../public/brand/adamas-capital-vertical-on-dark.svg" alt="Logo vertical sobre azul"><small>vertical-on-dark</small></div>
+    <div class="tile stone"><img class="v" src="../../public/brand/adamas-capital-vertical-navy.svg" alt="Logo vertical azul"><small>vertical-navy</small></div>
+    <div class="tile white"><img class="v" src="../../public/brand/adamas-capital-vertical-on-light.svg" alt="Logo vertical, símbolo dourado e letras azuis"><small>vertical-on-light</small></div>
+    <div class="tile navy"><img class="s" src="../../public/brand/adamas-capital-symbol-gold.svg" alt="Símbolo dourado"><small>symbol-gold</small></div>
+    <div class="tile stone"><img class="s" src="../../public/brand/adamas-capital-symbol-navy.svg" alt="Símbolo azul"><small>symbol-navy</small></div>
+    <div class="tile white"><img class="s" src="../../public/brand/favicon.svg" alt="Favicon"><small>favicon</small></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Adamas Capital · estudo visual interno</div></footer>
+<script>
+var v=document.getElementById('v'),m=document.getElementById('m');
+v.addEventListener('input',function(){document.getElementById('vo').textContent='R$ '+(v.value*1000).toLocaleString('pt-BR')});
+m.addEventListener('input',function(){document.getElementById('mo').textContent=m.value+' meses'});
+</script>
+</body>
+</html>
