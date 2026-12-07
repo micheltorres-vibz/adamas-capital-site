@@ -38,8 +38,21 @@ export function formatarValor(valor: number): string {
   return moeda.format(valor);
 }
 
+const moedaComCentavos = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+export function formatarParcela(valor: number): string {
+  return moedaComCentavos.format(valor);
+}
+
+const percentual = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+
+export function formatarPercentual(valor: number): string {
+  return `${percentual.format(valor)}%`;
+}
+
 export const NAVEGACAO = [
-  { href: "/#simulador", rotulo: "Simulador" },
+  { href: "/simulador-de-lance", rotulo: "Simulador de lance" },
+  { href: "/radar-de-grupos", rotulo: "Radar de grupos" },
   { href: "/#caminhos", rotulo: "O que você procura" },
   { href: "/#como-funciona", rotulo: "Como funciona" },
 ] as const;

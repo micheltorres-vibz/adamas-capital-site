@@ -3,7 +3,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { origemDoSite } from "@/lib/seo";
 
 /** Páginas estáticas. Acrescente aqui cada rota nova; o blog entrará via CMS. */
-const PAGINAS = [{ path: "/", priority: "1.0", changefreq: "monthly" }];
+const PAGINAS = [
+  { path: "/", priority: "1.0", changefreq: "monthly" },
+  { path: "/simulador-de-lance", priority: "0.8", changefreq: "monthly" },
+  { path: "/radar-de-grupos", priority: "0.8", changefreq: "monthly" },
+];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

@@ -41,7 +41,15 @@ Em aberto: o diferencial específico frente a outras intermediárias ainda não 
 ## Capabilities and Constraints
 
 - Caminhos de conversão previstos: simuladores, diagnósticos e contato.
-- Em aberto: quais simuladores existirão, seus campos e regras de cálculo; os campos mostrados no estudo visual são ilustrativos.
+- Simuladores usam controles deslizantes e opções clicáveis, de forma amigável, sempre que possível (pedido do Michel em 07/12/2026).
+- Simulações de consórcio aproveitam o projeto `../adamas-capital` (sistema de gestão, com Supabase): a conta do lance da Calculadora de Lance e os dados do Radar de Grupos.
+- Respostas com dados de mercado envolvem apenas as administradoras credenciadas pela Adamas (decisão do Michel em 07/12/2026).
+- Ficam fora do site público, como no sistema interno: histórico de lances, chance de contemplação e estimativa de prazo de contemplação.
+- Gestão de leads e funis será feita no `viabilize-admin`; assunto em espera até o site ser criado no CMS.
+- Em aberto: regras de cálculo do simulador de home equity (o `adamas-capital` só cobre consórcio).
+- O site lê os dados do `adamas-capital` só no servidor, com a chave anônima, pelas visões públicas `v_site_grupos` e `v_site_administradoras` (migração `20261207000001_visoes_site.sql`). Elas trazem apenas credenciadas e colunas derivadas do Banco Central; toda página que usa esses dados mostra a fonte e a data-base.
+- O site público nunca informa administradora nem grupo (decisão do Michel em 07/12/2026). Mostra só as condições mais atrativas, para gerar o contato; a identificação acontece no atendimento qualificado. Vale para qualquer página, mensagem pré-preenchida e resposta enviada ao navegador.
+- Radar de grupos (`/radar-de-grupos`): filtra por tipo de bem, valor do crédito e fase do grupo; mostra até 5 condições distintas (parcela estimada, prazo, taxa de administração e contemplações por mês). Nome, código do grupo, CNPJ e crédito médio ficam no servidor. "Grupo novo" = até 36 assembleias e ainda na primeira metade do prazo (critério definido no site, a confirmar com a Adamas).
 - Em aberto: lista definitiva de produtos e nomes comerciais de cada operação.
 - Em aberto: avisos legais e regulatórios exigidos para uma intermediária desses produtos.
 

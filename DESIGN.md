@@ -62,6 +62,12 @@ Não há rótulo em caixa alta acima de títulos, nem itálico de destaque.
 - **Etapas**: filete superior de 1,5px em azul, rótulo "Etapa n" em `gold-700`.
 - **Campos sobre o azul**: fundo branco a 5%, borda branca a 25%, foco em
   dourado, erro com borda e texto `gold-300` e mensagem que nomeia o problema.
+- **Simuladores**: entrada por controles deslizantes (`Deslizante`: rótulo à
+  esquerda, valor em destaque à direita, linha de apoio abaixo) e por opções em
+  pílula (`Opcoes`: selecionada em azul, demais em branco com filete). Trilho
+  azul em fundo claro, dourado dentro do azul. O resultado fica em bloco azul,
+  fixo ao lado em telas largas, com um número principal e os demais em pares.
+  Ajustes raros ficam recolhidos ("Ajustar taxas do plano").
 - **Ícones**: lucide, traço único, 16–20px.
 - **Largura**: `container-site`, 74rem, com 1,375rem de margem no celular e
   2,25rem a partir de 48rem.
@@ -82,3 +88,7 @@ controles deslizantes com `accent-color` dourado.
 Arquivos em `public/brand/`, todos derivados da página 1 do PDF original.
 Cabeçalho: `horizontal-on-light`. Rodapé e blocos azuis: `horizontal-on-dark`.
 Favicon: `favicon.svg`. Não recolorir fora das variações existentes.
+
+## Condições em destaque (Radar de grupos)
+
+Lista em linhas com fios, sem cartões e sem numeração. Cada linha é uma condição, nunca um grupo identificado: a parcela estimada abre a linha em tamanho maior, seguida de prazo, taxa de administração e contemplações por mês. Em telas largas há cabeçalho de colunas com fio azul embaixo; em telas estreitas, a linha vira uma grade de duas colunas com o rótulo acima do valor. Números em `tabular-nums`. A ação da linha ("Quero esta condição") é um link em `gold-700` com seta, não um botão. Abaixo da lista vão sempre a fonte, a data-base e as ressalvas, em texto pequeno `muted`.

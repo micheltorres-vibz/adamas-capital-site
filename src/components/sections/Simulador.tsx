@@ -106,6 +106,20 @@ export function Simulador({ onSolicitar }: SimuladorProps) {
       <p className="mt-3 text-center text-xs text-mist">
         Um especialista retorna com as condições para o seu caso.
       </p>
+      <p className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-sm">
+        <a
+          href="/simulador-de-lance"
+          className="font-semibold underline decoration-gold decoration-[1.5px] underline-offset-4 hover:decoration-white"
+        >
+          Calcular um lance
+        </a>
+        <a
+          href="/radar-de-grupos"
+          className="font-semibold underline decoration-gold decoration-[1.5px] underline-offset-4 hover:decoration-white"
+        >
+          Ver as melhores condições
+        </a>
+      </p>
     </div>
   );
 }

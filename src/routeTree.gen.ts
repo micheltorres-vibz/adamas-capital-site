@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RadarDeGruposRouteImport } from './routes/radar-de-grupos'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SimuladorDeLanceRouteImport } from './routes/simulador-de-lance'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiContatoRouteImport } from './routes/api/contato'
 
@@ -19,9 +21,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RadarDeGruposRoute = RadarDeGruposRouteImport.update({
+  id: '/radar-de-grupos',
+  path: '/radar-de-grupos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SimuladorDeLanceRoute = SimuladorDeLanceRouteImport.update({
+  id: '/simulador-de-lance',
+  path: '/simulador-de-lance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -37,34 +49,61 @@ const ApiContatoRoute = ApiContatoRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/robots.txt' | '/sitemap.xml' | '/api/contato'
+  fullPaths:
+    | '/'
+    | '/radar-de-grupos'
+    | '/robots.txt'
+    | '/simulador-de-lance'
+    | '/sitemap.xml'
+    | '/api/contato'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/robots.txt' | '/sitemap.xml' | '/api/contato'
-  id: '__root__' | '/' | '/robots.txt' | '/sitemap.xml' | '/api/contato'
+  to:
+    | '/'
+    | '/radar-de-grupos'
+    | '/robots.txt'
+    | '/simulador-de-lance'
+    | '/sitemap.xml'
+    | '/api/contato'
+  id:
+    | '__root__'
+    | '/'
+    | '/radar-de-grupos'
+    | '/robots.txt'
+    | '/simulador-de-lance'
+    | '/sitemap.xml'
+    | '/api/contato'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RadarDeGruposRoute: typeof RadarDeGruposRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SimuladorDeLanceRoute: typeof SimuladorDeLanceRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiContatoRoute: typeof ApiContatoRoute
 }
@@ -78,11 +117,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/radar-de-grupos': {
+      id: '/radar-de-grupos'
+      path: '/radar-de-grupos'
+      fullPath: '/radar-de-grupos'
+      preLoaderRoute: typeof RadarDeGruposRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/simulador-de-lance': {
+      id: '/simulador-de-lance'
+      path: '/simulador-de-lance'
+      fullPath: '/simulador-de-lance'
+      preLoaderRoute: typeof SimuladorDeLanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -104,7 +157,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RadarDeGruposRoute: RadarDeGruposRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SimuladorDeLanceRoute: SimuladorDeLanceRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiContatoRoute: ApiContatoRoute,
 }

@@ -9,7 +9,7 @@ export function Header() {
         <a href="/" aria-label="Adamas Capital — página inicial" className="shrink-0">
           <Logo className="h-8 w-auto md:h-10" />
         </a>
-        <nav aria-label="Principal" className="ml-auto hidden md:block">
+        <nav aria-label="Principal" className="ml-auto hidden lg:block">
           <ul className="flex gap-7 text-[0.9375rem] font-medium">
             {NAVEGACAO.map((item) => (
               <li key={item.href}>
@@ -25,7 +25,7 @@ export function Header() {
         </nav>
         <a
           href="/#contato"
-          className={botao("azul", "ml-auto px-4 py-3 text-sm whitespace-nowrap md:ml-0 md:px-4.5")}
+          className={botao("azul", "ml-auto px-4 py-3 text-sm whitespace-nowrap md:px-4.5 lg:ml-0")}
         >
           Falar com especialista
         </a>
