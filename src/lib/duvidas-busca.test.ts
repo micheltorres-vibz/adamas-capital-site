@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { buscarDuvidas, limparTermo, normalizar, podeMedir } from "@/lib/duvidas-busca";
+import {
+  buscarDuvidas,
+  limparTermo,
+  normalizar,
+  podeMedir,
+  termoParaMedir,
+} from "@/lib/duvidas-busca";
 
 const ITENS = [
   {
@@ -83,5 +89,23 @@ describe("podeMedir", () => {
     expect(podeMedir(null)).toBe(false);
     expect(podeMedir({ estatistica: false, publicidade: true })).toBe(false);
     expect(podeMedir({ estatistica: true, publicidade: false })).toBe(true);
+  });
+});
+
+describe("termoParaMedir", () => {
+  const aceito = { estatistica: true, publicidade: false };
+
+  it("mede busca sem resultado, limpa e com consentimento", () => {
+    expect(termoParaMedir("Cirurgia 27999", [], aceito, new Set())).toBe("cirurgia");
+  });
+
+  it("não mede sem consentimento, com resultado, sem busca ou repetida", () => {
+    expect(termoParaMedir("cirurgia", [], null, new Set())).toBeNull();
+    expect(
+      termoParaMedir("cirurgia", [], { estatistica: false, publicidade: true }, new Set()),
+    ).toBeNull();
+    expect(termoParaMedir("lance", ["lance"], aceito, new Set())).toBeNull();
+    expect(termoParaMedir("como", null, aceito, new Set())).toBeNull();
+    expect(termoParaMedir("cirurgia", [], aceito, new Set(["cirurgia"]))).toBeNull();
   });
 });

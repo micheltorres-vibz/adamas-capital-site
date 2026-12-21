@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
@@ -13,7 +13,8 @@ import { Contato } from "@/components/sections/Contato";
 import { INTERESSE_OUTRO } from "@/lib/conteudo";
 import type { ContextoContato } from "@/lib/contato";
 import { DUVIDAS, faqJsonLd, itemBuscavel } from "@/lib/duvidas";
-import { buscarDuvidas } from "@/lib/duvidas-busca";
+import { buscarDuvidas, termoParaMedir } from "@/lib/duvidas-busca";
+import { enviarEvento, lerConsentimento } from "@/lib/gtm";
 import { PAGINAS } from "@/lib/paginas";
 import { capturarRastreamento } from "@/lib/rastreamento";
 import { headDaPagina } from "@/lib/seo";
@@ -21,6 +22,8 @@ import { headDaPagina } from "@/lib/seo";
 const ITENS = DUVIDAS.map(itemBuscavel);
 const POR_ID = new Map(DUVIDAS.map((d) => [d.id, d]));
 const ORIGEM = "duvidas";
+/** Tempo sem digitar antes de contar uma busca sem resposta. */
+const ESPERA_MEDICAO_MS = 1500;
 
 export const Route = createFileRoute("/duvidas")({
   head: () => headDaPagina(PAGINAS.duvidas, { entidades: [faqJsonLd()] }),
@@ -39,6 +42,20 @@ function PaginaDuvidas() {
   const buscando = resultados !== null;
 
   useEffect(() => void capturarRastreamento(), []);
+
+  // Buscas sem resposta viram pauta de novas perguntas: só com a estatística aceita,
+  // sem números nem e-mails, uma vez por termo.
+  const medidos = useRef(new Set<string>());
+  useEffect(() => {
+    if (resultados === null || resultados.length > 0) return;
+    const espera = setTimeout(() => {
+      const termo = termoParaMedir(busca, resultados, lerConsentimento(), medidos.current);
+      if (!termo) return;
+      medidos.current.add(termo);
+      enviarEvento("busca_duvidas_sem_resultado", { termo });
+    }, ESPERA_MEDICAO_MS);
+    return () => clearTimeout(espera);
+  }, [busca, resultados]);
 
   // Âncora de uma dúvida (/duvidas#lance-embutido): volta à lista completa e abre a pergunta.
   useEffect(() => {

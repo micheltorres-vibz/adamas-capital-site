@@ -118,3 +118,18 @@ export function limparTermo(termo: string): string | null {
 export function podeMedir(c: Consentimento | null): boolean {
   return c?.estatistica === true;
 }
+
+/**
+ * O termo a enviar como "busca sem resposta", ou `null` para não enviar: só quando a
+ * busca não achou nada, a estatística foi aceita e o termo limpo ainda não foi medido.
+ */
+export function termoParaMedir(
+  busca: string,
+  resultados: readonly string[] | null,
+  consentimento: Consentimento | null,
+  medidos: ReadonlySet<string>,
+): string | null {
+  if (resultados === null || resultados.length > 0 || !podeMedir(consentimento)) return null;
+  const termo = limparTermo(busca);
+  return termo && !medidos.has(termo) ? termo : null;
+}
