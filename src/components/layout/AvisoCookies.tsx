@@ -67,7 +67,7 @@ export function AvisoCookies() {
         Com a sua permissão, usamos cookies do Google e de plataformas de anúncio para medir as
         visitas e o resultado das nossas campanhas. Nada disso é necessário para usar o site.{" "}
         <a
-          href="/politica-de-privacidade#navegador"
+          href="/politica-de-privacidade#monitoramento"
           className="font-medium text-navy underline decoration-gold-700 decoration-[1.5px] underline-offset-4"
         >
           Saiba mais

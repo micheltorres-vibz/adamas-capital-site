@@ -11,7 +11,7 @@ O site só entrega os sinais; o que é medido, e para onde vai, se configura no 
 | Snippet + consentimento padrão | `src/lib/gtm.ts` (`scriptInicialGtm`), no `<head>` do shell em `src/routes/__root.tsx` |
 | Aviso de cookies | `src/components/layout/AvisoCookies.tsx` |
 | "Preferências de cookies" | rodapé (`Footer.tsx`), reabre o aviso |
-| Texto legal | `src/routes/politica-de-privacidade.tsx`, seção "Cookies e armazenamento no navegador" |
+| Texto legal | `src/routes/politica-de-privacidade.tsx`, seção "Monitoramos o tráfego do site" (`#monitoramento`) |
 
 Ordem no navegador, antes de qualquer tag:
 
