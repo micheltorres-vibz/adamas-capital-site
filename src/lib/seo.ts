@@ -17,10 +17,24 @@ export const ORG_NAME = "Adamas Capital";
 export const RAZAO_SOCIAL = "ADAMAS INTERMEDIAÇÕES LTDA.";
 export const CNPJ = "55.716.712/0001-01";
 
-export const SITE_TITLE = "Adamas Capital — Operações com consórcios e home equity";
+export const SITE_TITLE = "Adamas Capital | Consórcios e Construção de Patrimônio";
 
+/** Descrição curta da home, para resultados de busca. */
 export const SITE_DESCRIPTION =
-  "A Adamas Capital estrutura operações financeiras com consórcios, home equity e produtos derivados do sistema de consórcios, conectando você às instituições parceiras.";
+  "Consórcios, cartas contempladas, home equity e operações estruturadas. Planeje suas conquistas e construa patrimônio com tecnologia e orientação especializada.";
+
+/**
+ * Descrição institucional de referência (aprovada pelo Michel em 21/12/2026): a mesma
+ * em dados estruturados, llms.txt, Quem Somos, perfis sociais e materiais. A Adamas é
+ * assessoria multimarca: não empresta, não financia nem administra consórcios.
+ */
+export const DESCRICAO_INSTITUCIONAL = [
+  "A Adamas Capital é uma assessoria multimarca especializada em consórcios e operações estruturadas para aquisição de bens e construção de patrimônio.",
+  "Credenciada junto a diferentes administradoras de consórcio, combina inteligência de mercado, tecnologia, análise de dados e atendimento especializado para desenvolver estratégias personalizadas de acordo com os objetivos e a capacidade financeira de cada cliente.",
+] as const;
+
+/** Assinatura institucional. Por ora só no compartilhamento da home. */
+export const ASSINATURA = "Inteligência e estratégia para construir patrimônio";
 
 /** Logo em PNG para os dados estruturados: buscadores e redes não leem SVG em todo lugar. */
 export const LOGO = { caminho: "/brand/adamas-capital-logo-600.png", largura: 600, altura: 600 };
@@ -75,6 +89,8 @@ export type Pagina = {
   /** Data (AAAA-MM-DD) da última mudança real de conteúdo. Nunca a data do build. */
   atualizadoEm: string;
   tipo: "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage";
+  /** Título e descrição próprios para o compartilhamento, quando diferem dos da busca. */
+  social?: { titulo: string; descricao: string };
   imagem?: ImagemSocial;
   sitemap: { prioridade: string; frequencia: "weekly" | "monthly" | "yearly" };
 };
@@ -110,7 +126,7 @@ export function organizacaoJsonLd() {
     legalName: RAZAO_SOCIAL,
     taxID: CNPJ,
     url: absoluteUrl("/"),
-    description: SITE_DESCRIPTION,
+    description: DESCRICAO_INSTITUCIONAL.join(" "),
     logo: {
       "@type": "ImageObject",
       "@id": IDS.logo,
@@ -218,14 +234,15 @@ export function headDaPagina(
   const url = absoluteUrl(pagina.caminho);
   const comDominio = Boolean(SITE_URL);
   const home = pagina.caminho === "/";
+  const social = pagina.social ?? { titulo: pagina.titulo, descricao: pagina.descricao };
 
   const meta: Meta[] = [
     { title: pagina.titulo },
     { name: "description", content: pagina.descricao },
     { name: "robots", content: ROBOTS_INDEXAVEL },
     { property: "og:type", content: "website" },
-    { property: "og:title", content: pagina.titulo },
-    { property: "og:description", content: pagina.descricao },
+    { property: "og:title", content: social.titulo },
+    { property: "og:description", content: social.descricao },
     ...(comDominio
       ? [
           { property: "og:url", content: url },
@@ -238,8 +255,8 @@ export function headDaPagina(
     { property: "og:image:type", content: imagem.tipo },
     { property: "og:image:alt", content: imagem.alt },
     { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: pagina.titulo },
-    { name: "twitter:description", content: pagina.descricao },
+    { name: "twitter:title", content: social.titulo },
+    { name: "twitter:description", content: social.descricao },
     ...(comDominio ? [{ name: "twitter:image", content: absoluteUrl(imagem.caminho) }] : []),
     { name: "twitter:image:alt", content: imagem.alt },
   ];

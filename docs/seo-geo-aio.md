@@ -86,7 +86,13 @@ Escopo original:
 - `lastmod` real no sitemap, tirado de uma data por página mantida no código (nunca a data do build).
 - `llms.txt` gerado a partir da lista do sitemap.
 
-### Fase 1: textos de metadados e respostas institucionais
+### Fase 1: textos de metadados e respostas institucionais (concluída em 21/12/2026)
+
+Decisões do Michel (21/12/2026): descrição institucional "assessoria multimarca" (`DESCRICAO_INSTITUCIONAL` em `src/lib/seo.ts`), títulos e descrições da proposta com os ajustes da seção 2 (sem "Gestão Patrimonial"; "Radar" mantido no título do radar) e o bloco de perguntas da Quem Somos como foi redigido.
+
+Como ficou: títulos e descrições no registro `src/lib/paginas.ts`, com título e descrição próprios de compartilhamento na home (`social`, com a assinatura); seção "Perguntas frequentes" na Quem Somos (`PERGUNTAS` em `src/lib/quem-somos.ts`, com `FAQPage`); seção "Como ler o radar" no radar; definição de lance em "Como a conta é feita" no simulador.
+
+Escopo original:
 
 - Aplicar os titles e descriptions da proposta nas 4 páginas existentes, com os ajustes da seção 2.
 - Quem Somos: um bloco visível de perguntas e respostas (o que é a Adamas, quem fundou, quem é o Padre do Consórcio, como trabalha, com quem). As respostas aprovadas pelos sócios.
@@ -121,7 +127,7 @@ Razão social · data de fundação · endereço comercial (se puder ser públic
 
 ### 4.2 Decisões
 
-1. A descrição institucional definitiva e o papel da Adamas (intermediária, corretora ou assessoria).
+1. ~~A descrição institucional definitiva e o papel da Adamas.~~ Decidido em 21/12/2026: assessoria multimarca.
 2. Os rastreadores de treinamento: manter liberados ou bloquear.
 3. A abrangência dos dados do Radar Adamas.
 4. O enquadramento legal da intermediação de Home Equity, antes da página dele.

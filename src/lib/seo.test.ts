@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { textoLlms } from "@/lib/llms";
 import { LISTA_DE_PAGINAS, PAGINAS } from "@/lib/paginas";
-import { headDaPagina, jsonLdScript } from "@/lib/seo";
+import { PERGUNTAS } from "@/lib/quem-somos";
+import { DESCRICAO_INSTITUCIONAL, headDaPagina, jsonLdScript } from "@/lib/seo";
 
 describe("jsonLdScript", () => {
   it("não deixa o conteúdo fechar a tag script", () => {
@@ -60,6 +61,25 @@ describe("textoLlms", () => {
     expect(texto.startsWith("# Adamas Capital\n")).toBe(true);
     for (const pagina of LISTA_DE_PAGINAS) {
       expect(texto).toContain(`(https://exemplo.com.br${pagina.caminho})`);
+    }
+  });
+});
+
+describe("compartilhamento da home", () => {
+  it("usa título e descrição sociais próprios, diferentes dos da busca", () => {
+    const { meta } = headDaPagina(PAGINAS.home);
+    const og = meta.find((m) => m.property === "og:title")?.content;
+    expect(og).toBe(PAGINAS.home.social.titulo);
+    expect(og).not.toBe(PAGINAS.home.titulo);
+  });
+});
+
+describe("perguntas da Quem Somos", () => {
+  it("começa pela descrição institucional e não tem campos vazios", () => {
+    expect(PERGUNTAS[0].resposta).toBe(DESCRICAO_INSTITUCIONAL.join(" "));
+    for (const item of PERGUNTAS) {
+      expect(item.pergunta.endsWith("?")).toBe(true);
+      expect(item.resposta).not.toMatch(/undefined|null/);
     }
   });
 });

@@ -8,13 +8,14 @@ import {
   Historia,
   Lideranca,
   Parcerias,
+  Perguntas,
   Proposito,
   Valores,
 } from "@/components/quem-somos/Secoes";
 import { Contato } from "@/components/sections/Contato";
 import { INTERESSE_OUTRO } from "@/lib/conteudo";
 import type { ContextoContato } from "@/lib/contato";
-import { SOCIOS, srcPadrao } from "@/lib/quem-somos";
+import { PERGUNTAS, SOCIOS, srcPadrao } from "@/lib/quem-somos";
 import { capturarRastreamento } from "@/lib/rastreamento";
 import { PAGINAS } from "@/lib/paginas";
 import { IDS, absoluteUrl, headDaPagina } from "@/lib/seo";
@@ -44,6 +45,21 @@ function pessoasJsonLd() {
   }));
 }
 
+/** As mesmas perguntas e respostas visíveis na seção Perguntas. */
+function perguntasJsonLd() {
+  return {
+    "@type": "FAQPage",
+    "@id": `${absoluteUrl(PAGINA.caminho)}#perguntas`,
+    isPartOf: { "@id": IDS.pagina(PAGINA.caminho) },
+    inLanguage: "pt-BR",
+    mainEntity: PERGUNTAS.map((item) => ({
+      "@type": "Question",
+      name: item.pergunta,
+      acceptedAnswer: { "@type": "Answer", text: item.resposta },
+    })),
+  };
+}
+
 export const Route = createFileRoute("/quem-somos")({
   head: () =>
     headDaPagina(PAGINA, {
@@ -52,7 +68,7 @@ export const Route = createFileRoute("/quem-somos")({
         mainEntity: { "@id": IDS.organizacao },
         mentions: SOCIOS.map((socio) => ({ "@id": IDS.pessoa(socio.id) })),
       },
-      entidades: pessoasJsonLd(),
+      entidades: [...pessoasJsonLd(), perguntasJsonLd()],
     }),
   component: PaginaQuemSomos,
 });
@@ -73,6 +89,7 @@ function PaginaQuemSomos() {
       <Lideranca />
       <Parcerias />
       <Valores />
+      <Perguntas />
       <Proposito />
       <Contato
         interesse={interesse}

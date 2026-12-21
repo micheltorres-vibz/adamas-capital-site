@@ -1,5 +1,5 @@
 import { LISTA_DE_PAGINAS, PAGINAS } from "@/lib/paginas";
-import { CNPJ, ORG_NAME, RAZAO_SOCIAL, SITE_DESCRIPTION, type Pagina } from "@/lib/seo";
+import { CNPJ, DESCRICAO_INSTITUCIONAL, ORG_NAME, RAZAO_SOCIAL, type Pagina } from "@/lib/seo";
 
 /** Páginas que vão para a seção "Optional" do llms.txt: úteis, mas não essenciais. */
 const OPCIONAIS = new Set<string>([PAGINAS.politicaDePrivacidade.caminho]);
@@ -17,7 +17,9 @@ export function textoLlms(origem: string): string {
   return [
     `# ${ORG_NAME}`,
     "",
-    `> ${SITE_DESCRIPTION}`,
+    `> ${DESCRICAO_INSTITUCIONAL[0]}`,
+    "",
+    DESCRICAO_INSTITUCIONAL[1],
     "",
     `${RAZAO_SOCIAL}, CNPJ ${CNPJ}, Vitória (ES). Fundada por Henrique Verardo, conhecido como O Padre do Consórcio; sócio Michel Torres. Operações sujeitas a análise e aprovação das instituições parceiras.`,
     "",

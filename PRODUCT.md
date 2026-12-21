@@ -28,7 +28,7 @@ Sucesso significa conversão: o visitante é direcionado para simuladores, diagn
 
 ## Positioning
 
-A Adamas Capital atua como **intermediária**: estrutura a operação e conecta o cliente a instituições parceiras. O site não deve afirmar que a empresa empresta, financia ou investe com recursos próprios.
+A Adamas Capital é uma **assessoria multimarca**, credenciada junto a diferentes administradoras de consórcio (decisão do Michel em 21/12/2026; texto de referência em `DESCRICAO_INSTITUCIONAL`, `src/lib/seo.ts`). Estrutura a operação e conecta o cliente a instituições parceiras. O site não deve afirmar que a empresa empresta, financia, administra consórcios ou investe com recursos próprios.
 
 Em aberto: o diferencial específico frente a outras intermediárias ainda não foi declarado.
 

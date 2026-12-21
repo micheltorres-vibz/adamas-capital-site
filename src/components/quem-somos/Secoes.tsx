@@ -9,6 +9,7 @@ import {
   FERRAMENTAS,
   FOTOS_HISTORIA,
   PARCEIROS,
+  PERGUNTAS,
   SOCIOS,
   VALORES,
   srcPadrao,
@@ -480,6 +481,58 @@ export function Valores() {
             </div>
           ))}
         </dl>
+      </div>
+    </section>
+  );
+}
+
+/* 07b · Perguntas frequentes -------------------------------------------- */
+
+/**
+ * Respostas diretas às perguntas mais comuns sobre a empresa, sempre visíveis (nada
+ * recolhido): é o trecho que buscadores e assistentes de IA conseguem citar sozinho.
+ * O mesmo texto vai para o FAQPage da rota.
+ */
+export function Perguntas() {
+  return (
+    <section
+      id="perguntas"
+      aria-labelledby="perguntas-titulo"
+      className="container-site scroll-mt-6 pb-16 md:pb-28"
+    >
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
+        <div className="self-start lg:sticky lg:top-8">
+          <Rotulo>Perguntas frequentes</Rotulo>
+          <h2
+            id="perguntas-titulo"
+            className="titulo mt-5 max-w-[17ch] text-3xl md:text-[2.5rem] lg:text-[2.75rem]"
+          >
+            A Adamas Capital em perguntas e respostas.
+          </h2>
+        </div>
+
+        <div className="border-b border-line">
+          {PERGUNTAS.map((item) => (
+            <div key={item.pergunta} className="border-t border-line py-7 md:py-8">
+              <h3 className="text-[1.1875rem] font-semibold md:text-xl">{item.pergunta}</h3>
+              <p className="mt-3 max-w-[62ch] text-[1.0625rem] leading-relaxed text-muted">
+                {item.resposta}
+              </p>
+              {item.link ? (
+                <p className="mt-3 text-[0.9375rem]">
+                  <a
+                    href={item.link.href}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px]"
+                  >
+                    {item.link.rotulo} <ArrowRight aria-hidden="true" className="size-4" />
+                  </a>
+                </p>
+              ) : null}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

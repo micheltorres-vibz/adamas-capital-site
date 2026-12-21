@@ -1,4 +1,4 @@
-import { SITE_DESCRIPTION, SITE_TITLE, type Pagina } from "@/lib/seo";
+import { ASSINATURA, SITE_DESCRIPTION, SITE_TITLE, type Pagina } from "@/lib/seo";
 
 /**
  * Registro das páginas públicas indexáveis. Daqui saem o `head` de cada rota, o
@@ -13,6 +13,11 @@ export const PAGINAS = {
     nome: "Início",
     titulo: SITE_TITLE,
     descricao: SITE_DESCRIPTION,
+    social: {
+      titulo: `Adamas Capital | ${ASSINATURA}`,
+      descricao:
+        "Da aquisição do primeiro imóvel à expansão do seu patrimônio. Conheça soluções personalizadas de consórcio e crédito, com tecnologia e acompanhamento especializado.",
+    },
     atualizadoEm: "2026-12-21",
     tipo: "WebPage",
     sitemap: { prioridade: "1.0", frequencia: "monthly" },
@@ -20,9 +25,9 @@ export const PAGINAS = {
   quemSomos: {
     caminho: "/quem-somos",
     nome: "Quem Somos",
-    titulo: "Quem Somos | Adamas Capital",
+    titulo: "Quem Somos | Conheça a Adamas Capital e sua história",
     descricao:
-      "Conheça a história da Adamas Capital, nossa liderança e como unimos experiência, tecnologia e inteligência de mercado para ajudar você a construir patrimônio.",
+      "Conheça a Adamas Capital, fundada por Henrique Verardo, o Padre do Consórcio, e nossa atuação em consórcios, crédito e estratégias patrimoniais.",
     atualizadoEm: "2026-12-21",
     tipo: "AboutPage",
     sitemap: { prioridade: "0.7", frequencia: "monthly" },
@@ -30,19 +35,19 @@ export const PAGINAS = {
   simuladorDeLance: {
     caminho: "/simulador-de-lance",
     nome: "Simulador de lance",
-    titulo: "Simulador de lance de consórcio | Adamas Capital",
+    titulo: "Simulador de Lance de Consórcio | Adamas Capital",
     descricao:
-      "Calcule o lance do seu consórcio: quanto sai do bolso, quanto pode sair da própria carta, o saldo que resta e como ficam as parcelas depois do lance.",
-    atualizadoEm: "2026-12-07",
+      "Calcule diferentes cenários de lance próprio e embutido. Entenda como cada alternativa pode afetar o crédito disponível e o saldo devedor.",
+    atualizadoEm: "2026-12-21",
     tipo: "WebPage",
     sitemap: { prioridade: "0.8", frequencia: "monthly" },
   },
   radarDeGrupos: {
     caminho: "/radar-de-grupos",
     nome: "Radar de grupos",
-    titulo: "Radar de grupos de consórcio | Adamas Capital",
+    titulo: "Radar de Grupos: Análise de Consórcios | Adamas Capital",
     descricao:
-      "Veja as condições de consórcio mais atrativas para o crédito que você procura: parcela estimada, prazo, taxa de administração e ritmo de contemplação, com dados do Banco Central.",
+      "Explore dados de grupos de consórcio e conheça indicadores que ajudam a comparar alternativas e orientar sua decisão de contratação.",
     atualizadoEm: "2026-12-21",
     tipo: "WebPage",
     sitemap: { prioridade: "0.8", frequencia: "monthly" },

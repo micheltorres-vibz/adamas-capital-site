@@ -69,7 +69,14 @@ function PaginaSimuladorLance() {
 
       <section className="border-t border-line bg-white">
         <div className="container-site grid gap-8 py-16 md:grid-cols-[0.8fr_1.2fr] md:gap-14 md:py-20">
-          <h2 className="titulo text-3xl md:text-[2.5rem]">Como a conta é feita</h2>
+          <div>
+            <h2 className="titulo text-3xl md:text-[2.5rem]">Como a conta é feita</h2>
+            <p className="mt-5 max-w-[46ch] text-muted">
+              O lance é um adiantamento de parte do saldo devedor, oferecido para antecipar a
+              contemplação. Pode sair de recursos próprios ou, no lance embutido, da própria carta
+              de crédito. As regras e os limites variam por administradora.
+            </p>
+          </div>
           <dl className="border-b border-line">
             {CONTA.map((item) => (
               <div

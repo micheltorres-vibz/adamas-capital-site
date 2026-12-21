@@ -31,6 +31,29 @@ import { ferramentaJsonLd, headDaPagina } from "@/lib/seo";
 
 const PAGINA = PAGINAS.radarDeGrupos;
 
+/** O que cada indicador significa, na seção "Como ler o radar". */
+const INDICADORES_DO_RADAR = [
+  {
+    termo: "Parcela estimada",
+    texto:
+      "Crédito desejado mais taxa de administração, dividido pelos meses que restam no grupo. Sem fundo de reserva, seguro nem correção.",
+  },
+  { termo: "Prazo", texto: "Meses que restam até o encerramento do grupo." },
+  {
+    termo: "Taxa de administração",
+    texto: "Percentual sobre o crédito cobrado pela administradora ao longo do plano.",
+  },
+  {
+    termo: "Contemplações por mês",
+    texto:
+      "Média dos últimos 12 meses, em percentual das cotas ativas do grupo. Mostra o ritmo passado, não garante contemplação.",
+  },
+  {
+    termo: "Grupos novos",
+    texto: `Grupos com até ${ASSEMBLEIAS_GRUPO_NOVO} assembleias e ainda na primeira metade do prazo.`,
+  },
+];
+
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 /** "2026-09-01" → "set/2026". */
@@ -409,14 +432,43 @@ function PaginaRadar() {
               </p>
             ) : null}
             <p>
-              Grupos novos são os que tiveram até {ASSEMBLEIAS_GRUPO_NOVO} assembleias e ainda estão
-              na primeira metade do prazo. A parcela é uma estimativa: crédito desejado mais taxa de
-              administração, dividido pelos meses que restam no grupo, sem fundo de reserva, seguro
-              nem correção. Contemplações por mês é a média dos últimos 12 meses sobre as cotas
-              ativas; o histórico de um grupo não garante contemplação. A disponibilidade de cada
-              condição é confirmada no atendimento.
+              O histórico de um grupo não garante contemplação. A disponibilidade de cada condição é
+              confirmada no atendimento.
             </p>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="como-ler-titulo" className="bg-paper">
+        <div className="container-site grid gap-8 py-16 md:grid-cols-[0.8fr_1.2fr] md:gap-14 md:py-20">
+          <div>
+            <h2 id="como-ler-titulo" className="titulo text-3xl md:text-[2.5rem]">
+              Como ler o radar
+            </h2>
+            <div className="mt-5 grid max-w-[46ch] gap-4 text-muted">
+              <p>
+                O Radar de grupos é uma ferramenta gratuita da Adamas Capital que compara condições
+                de consórcio com dados públicos do Banco Central do Brasil. Para o tipo de bem e o
+                valor de crédito escolhidos, mostra até cinco condições entre os grupos das
+                administradoras credenciadas pela Adamas Capital.
+              </p>
+              <p>
+                Os indicadores são calculados pela Adamas Capital. A administradora e o grupo de
+                cada condição são apresentados no atendimento.
+              </p>
+            </div>
+          </div>
+          <dl className="border-b border-line">
+            {INDICADORES_DO_RADAR.map((item) => (
+              <div
+                key={item.termo}
+                className="grid gap-1 border-t border-line py-5 sm:grid-cols-[12rem_1fr] sm:gap-6"
+              >
+                <dt className="font-semibold">{item.termo}</dt>
+                <dd className="text-muted">{item.texto}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
