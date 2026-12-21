@@ -1,0 +1,3 @@
+# Arquivos de public/ que não vão para o Worker (lido pelo wrangler no deploy).
+.DS_Store
+**/.DS_Store

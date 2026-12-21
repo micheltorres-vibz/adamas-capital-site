@@ -20,6 +20,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+# URL pública do site em produção (sem segredos).
+!.env.production
 
 # Editor directories and files
 .vscode/*
@@ -34,3 +36,7 @@ dist-ssr
 
 # Caixa de saída dos leads (dados pessoais): nunca no repositório.
 .data
+
+# Cloudflare (wrangler): estado local e segredos de desenvolvimento.
+.wrangler
+.dev.vars*

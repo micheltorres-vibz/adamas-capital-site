@@ -25,8 +25,16 @@ export default defineConfig({
         },
       },
     }),
-    // Node server: `npm start` runs .output/server/index.mjs on $PORT.
-    nitro({ preset: "node-server" }),
+    // Build para Cloudflare Workers. A config final do wrangler é gerada em
+    // .output/server/wrangler.json a partir do wrangler.jsonc da raiz.
+    nitro({
+      preset: "cloudflare-module",
+      cloudflare: {
+        deployConfig: true,
+        nodeCompat: true,
+        exports: "./src/exports.cloudflare.ts",
+      },
+    }),
     react(),
   ],
 });

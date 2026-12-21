@@ -10,8 +10,9 @@
  * duplicidade. Entregue tudo, os dados pessoais são apagados e fica só o resumo
  * por 30 dias, para associar interesses posteriores e recusar repetições.
  *
- * Requer disco persistente (LEADS_DIR). Em mais de uma instância, use um volume
- * compartilhado ou troque este módulo por uma fila.
+ * Onde o registro fica é um `Armazem`: em produção (Cloudflare Worker), o
+ * armazenamento do Durable Object da simulação (`caixa.cloudflare.ts`); em
+ * desenvolvimento e nos testes, uma pasta (LEADS_DIR, padrão `.data/leads`).
  */
 import { mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -71,21 +72,53 @@ const arquivo = (pasta: string, ref: string) => {
   return path.join(pasta, `${ref}.json`);
 };
 
-export async function lerRegistro(pasta: string, ref: string): Promise<Registro | null> {
-  try {
-    return JSON.parse(await readFile(arquivo(pasta, ref), "utf8")) as Registro;
-  } catch (erro) {
-    if ((erro as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw erro;
-  }
+/** Onde os registros ficam, um por referência. */
+export type Armazem = {
+  ler: (ref: string) => Promise<Registro | null>;
+  gravar: (registro: Registro) => Promise<void>;
+  apagar: (ref: string) => Promise<void>;
+  /** Referências guardadas, para a varredura (só a pasta precisa: o Durable Object tem alarme). */
+  listar: () => Promise<string[]>;
+};
+
+/** Uma pasta com um arquivo por simulação (desenvolvimento, testes ou servidor Node). */
+export function armazemEmPasta(pasta: string): Armazem {
+  return {
+    async ler(ref) {
+      try {
+        return JSON.parse(await readFile(arquivo(pasta, ref), "utf8")) as Registro;
+      } catch (erro) {
+        if ((erro as NodeJS.ErrnoException).code === "ENOENT") return null;
+        throw erro;
+      }
+    },
+    async gravar(registro) {
+      await mkdir(pasta, { recursive: true, mode: 0o700 });
+      const destino = arquivo(pasta, registro.ref);
+      const temporario = `${destino}.${process.pid}.tmp`;
+      await writeFile(temporario, JSON.stringify(registro), { mode: 0o600 });
+      await rename(temporario, destino);
+    },
+    apagar: (ref) => unlink(arquivo(pasta, ref)),
+    async listar() {
+      try {
+        return (await readdir(pasta))
+          .filter((nome) => nome.endsWith(".json"))
+          .map((nome) => nome.slice(0, -5))
+          .filter((ref) => REF.test(ref));
+      } catch {
+        return [];
+      }
+    },
+  };
 }
 
-async function gravar(pasta: string, registro: Registro) {
-  await mkdir(pasta, { recursive: true, mode: 0o700 });
-  const destino = arquivo(pasta, registro.ref);
-  const temporario = `${destino}.${process.pid}.tmp`;
-  await writeFile(temporario, JSON.stringify(registro), { mode: 0o600 });
-  await rename(temporario, destino);
+/** Aceita a pasta (atalho) ou um armazém pronto. */
+const armazem = (onde: string | Armazem) =>
+  typeof onde === "string" ? armazemEmPasta(onde) : onde;
+
+export function lerRegistro(onde: string | Armazem, ref: string): Promise<Registro | null> {
+  return armazem(onde).ler(ref);
 }
 
 /** Envio novo: pendente agora, ou desativado quando o destino não está configurado. */
@@ -97,10 +130,13 @@ export function novoEnvio(ativo: boolean, agora = Date.now()): Envio {
  * Grava o lead. `false` quando a referência já existe: repetição de clique, de
  * recarga ou de pedido não gera segundo lead.
  */
-export async function guardarLead(pasta: string, registro: Registro): Promise<boolean> {
-  if (await lerRegistro(pasta, registro.ref)) return false;
-  await gravar(pasta, registro);
-  return true;
+export async function guardarLead(onde: string | Armazem, registro: Registro): Promise<boolean> {
+  const a = armazem(onde);
+  return comTrava(registro.ref, async () => {
+    if (await a.ler(registro.ref)) return false;
+    await a.gravar(registro);
+    return true;
+  });
 }
 
 /**
@@ -108,13 +144,14 @@ export async function guardarLead(pasta: string, registro: Registro): Promise<bo
  * não existe; "limite" quando já recebeu `limite` tarefas do mesmo tipo e destino.
  */
 export async function acrescentarTarefas(
-  pasta: string,
+  onde: string | Armazem,
   ref: string,
   limite: number,
   tarefas: Tarefa[],
 ): Promise<boolean | "limite"> {
+  const a = armazem(onde);
   return comTrava(ref, async () => {
-    const registro = await lerRegistro(pasta, ref);
+    const registro = await a.ler(ref);
     if (!registro) return false;
     const chave = tarefas[0]?.chave;
     if (chave && registro.tarefas.some((t) => t.chave === chave)) return true;
@@ -122,7 +159,7 @@ export async function acrescentarTarefas(
     const jaTem = registro.tarefas.filter((t) => t.tipo === tipo && t.destino === "central").length;
     if (jaTem >= limite) return "limite";
     registro.tarefas.push(...tarefas);
-    await gravar(pasta, registro);
+    await a.gravar(registro);
     return true;
   });
 }
@@ -142,13 +179,14 @@ const terminou = (t: Tarefa) => t.envio.estado !== "pendente";
 
 /** Tenta as tarefas vencidas de uma simulação, na ordem em que entraram. */
 export function processar(
-  pasta: string,
+  onde: string | Armazem,
   ref: string,
   entregar: Entregador,
   agora = () => Date.now(),
 ): Promise<Registro | null> {
+  const a = armazem(onde);
   return comTrava(ref, async () => {
-    const registro = await lerRegistro(pasta, ref);
+    const registro = await a.ler(ref);
     if (!registro) return null;
 
     // Cada destino recebe na ordem em que as tarefas entraram: o interesse nunca chega
@@ -179,7 +217,9 @@ export function processar(
         tarefa.envio = { ...tarefa.envio, proxima: agora() + espera(0) };
       } else if (!resultado.retentar || agora() - tarefa.criadaEm > DESISTIR_APOS_MS) {
         tarefa.envio = { ...tarefa.envio, estado: "desistiu", erro: resultado.erro };
-        console.error(`[leads] ${ref}: desisti de entregar ${tarefa.tipo} a ${tarefa.destino}`);
+        console.error(
+          `[leads] ${ref}: desisti de entregar ${tarefa.tipo} a ${tarefa.destino} (${resultado.erro})`,
+        );
       } else {
         const tentativas = tarefa.envio.tentativas + 1;
         tarefa.envio = {
@@ -191,7 +231,7 @@ export function processar(
       }
       if (tarefa.envio.estado === "entregue") tarefa.dados = null;
       if (tarefa.envio.estado === "pendente") destinosEmEspera.add(tarefa.destino);
-      await gravar(pasta, registro);
+      await a.gravar(registro);
     }
 
     // Tudo entregue (ou sem destino): só o resumo fica, sem dados pessoais.
@@ -202,32 +242,41 @@ export function processar(
     ) {
       if (registro.tarefas.some((t) => t.dados !== null)) {
         registro.tarefas.forEach((t) => (t.dados = null));
-        await gravar(pasta, registro);
+        await a.gravar(registro);
       }
     }
     return registro;
   });
 }
 
+/** Resolvido, sem dados pessoais e com o resumo vencido: pode sair da caixa. */
+export function podeEsquecer(registro: Registro, agora = Date.now()) {
+  const resolvido = registro.tarefas.every((t) => t.envio.estado !== "pendente");
+  const semDados = registro.tarefas.every((t) => t.dados === null);
+  return resolvido && semDados && agora - registro.criadoEm > MANTER_RESUMO_MS;
+}
+
+/**
+ * Próximo instante em que a simulação precisa de atenção: a tarefa pendente mais
+ * próxima ou, sem pendências, o fim do prazo do resumo. Usado pelo alarme do Durable Object.
+ */
+export function proximaVez(registro: Registro): number {
+  const pendentes = registro.tarefas.filter((t) => t.envio.estado === "pendente");
+  if (pendentes.length) return Math.min(...pendentes.map((t) => t.envio.proxima));
+  return registro.criadoEm + MANTER_RESUMO_MS + 1;
+}
+
 /** Passa por todas as simulações: entrega o que venceu e apaga resumos antigos. */
-export async function varrer(pasta: string, entregar: Entregador, agora = () => Date.now()) {
-  let nomes: string[];
-  try {
-    nomes = await readdir(pasta);
-  } catch {
-    return;
-  }
-  for (const nome of nomes) {
-    if (!nome.endsWith(".json")) continue;
-    const ref = nome.slice(0, -5);
-    if (!REF.test(ref)) continue;
+export async function varrer(
+  onde: string | Armazem,
+  entregar: Entregador,
+  agora = () => Date.now(),
+) {
+  const a = armazem(onde);
+  for (const ref of await a.listar()) {
     try {
-      const registro = await processar(pasta, ref, entregar, agora);
-      const resolvido = registro?.tarefas.every((t) => t.envio.estado !== "pendente");
-      const semDados = registro?.tarefas.every((t) => t.dados === null);
-      if (registro && resolvido && semDados && agora() - registro.criadoEm > MANTER_RESUMO_MS) {
-        await unlink(arquivo(pasta, ref));
-      }
+      const registro = await processar(a, ref, entregar, agora);
+      if (registro && podeEsquecer(registro, agora())) await a.apagar(ref);
     } catch (erro) {
       console.error(`[leads] ${ref}: falha ao processar`, erro);
     }

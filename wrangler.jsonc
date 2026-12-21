@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "adamas-capital-site",
+  "compatibility_date": "2026-11-01",
+  // nodejs_compat: node:fs e afins do servidor (process.env vem preenchido com variáveis e segredos).
+  "compatibility_flags": ["nodejs_compat"],
+  // main e assets são preenchidos pelo Nitro no build (.output/server/wrangler.json).
+  // Só o domínio próprio: o endereço *.workers.dev fica desligado.
+  "workers_dev": false,
+  // Domínio próprio (zona adamascapital.com.br nesta conta). A Cloudflare cria os registros DNS e o
+  // certificado; o www responde 301 para a raiz (src/start.ts). O e-mail (MX do Google) não muda.
+  "routes": [
+    { "pattern": "adamascapital.com.br", "custom_domain": true },
+    { "pattern": "www.adamascapital.com.br", "custom_domain": true },
+  ],
+  "preview_urls": false,
+  // Variáveis e segredos cadastrados no painel não são apagados a cada deploy.
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  // Caixa de saída dos leads da simulação (src/lib/leads/caixa-cloudflare.server.ts): um objeto
+  // por simulação, com novas tentativas por 7 dias se o sistema central ou o Attemics falharem.
+  "durable_objects": { "bindings": [{ "name": "CAIXA_LEADS", "class_name": "CaixaLeads" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CaixaLeads"] }],
+}

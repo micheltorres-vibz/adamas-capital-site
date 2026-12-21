@@ -3,7 +3,7 @@
 Como o lead da simulação da home é registrado e entregue ao sistema central da Adamas
 (`LEADS_WEBHOOK_URL`) e ao Attemics. O padrão técnico é o da landing page já integrada
 (`../opadredoconsorcio`, `src/server/attemics.server.ts` e `src/server/lead-box.server.ts`),
-adaptado a um servidor Node.
+no mesmo formato de hospedagem: um Cloudflare Worker, com a caixa de saída num Durable Object.
 
 ## Fluxo
 
@@ -13,7 +13,8 @@ Home, etapa 1 (categoria e valor; nenhum dado pessoal)
 Home, etapa 2 (resultado + nome e WhatsApp)
   └─ "Ver minha simulação" → POST /api/simulacao  { ref, nome, whatsapp, filtro, rastreamento }
         servidor: valida, refaz a consulta (cache de 1 h), monta o lead
-        grava em LEADS_DIR/<ref>.json  ← daqui em diante o lead não se perde
+        grava na caixa da simulação (Durable Object CAIXA_LEADS; em dev, LEADS_DIR/<ref>.json)
+          ← daqui em diante o lead não se perde
         entrega, cada destino por conta própria:
           • sistema central: POST LEADS_WEBHOOK_URL (formato de /api/contato + bloco `simulacao`)
           • Attemics: contato (upsert pelo WhatsApp) + cartão no painel, com a referência nos metadados
@@ -67,7 +68,11 @@ preenchidos. Campos ausentes no painel são ignorados sem erro.
 - Entregue tudo, os dados pessoais são apagados do arquivo; o resumo sem dados pessoais fica
   30 dias, para associar interesses e recusar repetições. Lead que esgotou as tentativas fica no
   arquivo, com os dados, para recuperação manual.
-- O trabalhador de novas tentativas roda a cada minuto dentro do servidor.
+- No Worker, cada simulação tem um Durable Object (`src/lib/leads/caixa-cloudflare.server.ts`)
+  cujo alarme dispara na próxima tentativa vencida e, sem pendências, apaga o registro ao fim dos
+  30 dias. Em `vite dev`, o trabalhador de novas tentativas roda a cada minuto e usa a pasta.
+- Lead que esgotou as tentativas: no Worker, os dados vão ao log (Workers Logs) com a referência,
+  para recuperação manual, e o registro sai da caixa ao fim dos 30 dias.
 
 ## Mesma integração da outra LP
 
@@ -95,7 +100,7 @@ tudo continua na descrição.
 | `ATTEMICS_RESPONSAVEL` | responsável; padrão `João Pedro Santos` |
 | `ATTEMICS_ETIQUETA` | etiqueta do contato; padrão `SITE ADAMAS` |
 | `ATTEMICS_API` | só para testes: troca a API por um servidor falso |
-| `LEADS_DIR` | pasta da caixa de saída (padrão `.data/leads`, fora do git) |
+| `LEADS_DIR` | só em `vite dev`: pasta da caixa de saída (padrão `.data/leads`, fora do git) |
 
 Sem nenhum destino, `/api/simulacao` responde 503 em produção (como `/api/contato`). Em
 desenvolvimento o lead só aparece no terminal. **Em desenvolvimento a integração recusa a API de
@@ -116,9 +121,10 @@ Os testes automáticos (`src/lib/leads/*.test.ts`) usam `fetch` simulado e pasta
 
 ## Limitações
 
-- **Disco persistente**: a caixa de saída é um arquivo por simulação. Em hospedagem sem disco
-  persistente, um lead ainda não entregue se perde se o servidor reiniciar. Com mais de uma
-  instância, use volume compartilhado ou troque `caixa.server.ts` por uma fila.
+- **Caixa de saída**: no Worker, um Durable Object por simulação (binding `CAIXA_LEADS` no
+  `wrangler.jsonc`). A janela de 15 minutos contra reenvio e o limite por endereço vivem na memória
+  de cada instância do Worker: freiam repetições e robôs, mas não são exatos entre instâncias. A
+  duplicidade de verdade é barrada pela referência (uma caixa por referência).
 - **Limite por endereço** em memória (8 simulações e 20 interesses a cada 10 minutos por IP).
 - **Parcela reduzida e simulação por parcela**: o sistema interno não tem as regras por grupo
   (percentuais, períodos). O controle "Valor do crédito / Valor da parcela" não foi implementado.

@@ -1,6 +1,7 @@
 # Adamas Capital — website
 
-Site da Adamas Capital em TanStack Start (SSR), Vite, Tailwind 4 e Nitro.
+Site da Adamas Capital em TanStack Start (SSR), Vite, Tailwind 4 e Nitro, hospedado como
+Cloudflare Worker (`wrangler.jsonc`; o Nitro gera a config final em `.output/server/wrangler.json`).
 
 ## Desenvolvimento
 
@@ -9,12 +10,15 @@ npm install
 npm run dev
 ```
 
-Outros comandos: `npm run build`, `npm start` (serve `.output`), `npm run typecheck`,
-`npm run lint`, `npm run format`.
+Outros comandos: `npm run build` (Worker em `.output/`), `npm run preview` (build + `wrangler dev`,
+o Worker no runtime da Cloudflare), `npm run deploy` (build + `wrangler deploy`), `npm run typecheck`,
+`npm run lint`, `npm run format`, `npm test`.
 
 ## Configuração
 
-Copie `.env.example` para `.env`.
+Em desenvolvimento, copie `.env.example` para `.env`. Em produção, as mesmas variáveis (menos
+`VITE_SITE_URL`, lida no build) ficam no painel do Worker (Settings → Variables and Secrets), como
+segredos; `keep_vars` no `wrangler.jsonc` impede que um deploy as apague.
 
 - `VITE_SITE_URL`: URL pública, usada em canonical, JSON-LD, robots e sitemap.
 - `LEADS_WEBHOOK_URL`: destino dos contatos do formulário. Sem ela, `/api/contato`

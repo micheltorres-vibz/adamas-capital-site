@@ -1,6 +1,23 @@
 import { createMiddleware, createStart } from "@tanstack/react-start";
 
 /**
+ * `www.` → domínio sem `www`, com 301: um endereço só para o Google e para os
+ * leads (o Attemics só recebe o que vem do domínio oficial). Os dois nomes
+ * apontam para o mesmo Worker (Custom Domains no wrangler.jsonc).
+ */
+const wwwMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const url = new URL(request.url);
+  if (url.hostname.startsWith("www.")) {
+    url.hostname = url.hostname.slice(4);
+    return new Response(null, {
+      status: 301,
+      headers: { Location: url.toString(), "Cache-Control": "public, max-age=86400" },
+    });
+  }
+  return next();
+});
+
+/**
  * `/pagina/` → `/pagina` com 301 (permanente).
  *
  * Sem isto o roteador responde 307 (temporário), e o Google trata as duas
@@ -58,5 +75,5 @@ const edgeCacheMiddleware = createMiddleware().server(async ({ next, request, ha
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [trailingSlashMiddleware, edgeCacheMiddleware],
+  requestMiddleware: [wwwMiddleware, trailingSlashMiddleware, edgeCacheMiddleware],
 }));

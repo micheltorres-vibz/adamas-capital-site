@@ -33,6 +33,7 @@ export function criarLimite(maximo: number, janelaMs: number) {
   const vistos = new Map<string, number[]>();
   return (request: Request) => {
     const ip =
+      request.headers.get("cf-connecting-ip") ||
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       request.headers.get("x-real-ip") ||
       "local";

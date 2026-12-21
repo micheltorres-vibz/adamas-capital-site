@@ -27,6 +27,7 @@ import {
   type Registro,
   type Tarefa,
 } from "@/lib/leads/caixa.server";
+import { caixaNoCloudflare, pedirACaixa } from "@/lib/leads/caixa-remota.server";
 import type { FiltroSimulacao, PedidoInteresse, PedidoSimulacao } from "@/lib/leads/simulacao";
 
 /** Interesses aceitos por simulação: o bastante para quem compara, pouco para abuso. */
@@ -277,9 +278,11 @@ const memoria = globalThis as Global;
 
 /**
  * Novas tentativas a cada minuto enquanto o servidor estiver de pé. Um só por
- * processo, mesmo quando o módulo é recarregado em desenvolvimento.
+ * processo, mesmo quando o módulo é recarregado em desenvolvimento. No Worker
+ * não roda: cada simulação tem o alarme do seu Durable Object.
  */
 export function iniciarTrabalhador() {
+  if (caixaNoCloudflare()) return;
   memoria.__entregarLeads = entregar;
   if (memoria.__trabalhadorLeads) return;
   const pasta = pastaDosLeads();
@@ -287,6 +290,42 @@ export function iniciarTrabalhador() {
   rodar();
   memoria.__trabalhadorLeads = setInterval(rodar, 60_000);
   memoria.__trabalhadorLeads.unref?.();
+}
+
+/**
+ * Grava o lead na caixa e dispara a primeira entrega. No Worker, a caixa é o
+ * Durable Object da simulação (o alarme entrega); fora dele, a pasta LEADS_DIR.
+ */
+async function guardar(registro: Registro): Promise<boolean> {
+  const caixas = caixaNoCloudflare();
+  if (caixas) {
+    const { novo } = await pedirACaixa<{ novo: boolean }>(caixas, registro.ref, {
+      acao: "guardar",
+      registro,
+    });
+    return novo;
+  }
+  const pasta = pastaDosLeads();
+  const novo = await guardarLead(pasta, registro);
+  if (novo) void processar(pasta, registro.ref, entregar);
+  return novo;
+}
+
+async function acrescentar(ref: string, limite: number, tarefas: Tarefa[]) {
+  const caixas = caixaNoCloudflare();
+  if (caixas) {
+    const { resultado } = await pedirACaixa<{ resultado: boolean | "limite" }>(caixas, ref, {
+      acao: "acrescentar",
+      ref,
+      limite,
+      tarefas,
+    });
+    return resultado;
+  }
+  const pasta = pastaDosLeads();
+  const resultado = await acrescentarTarefas(pasta, ref, limite, tarefas);
+  if (resultado === true) void processar(pasta, ref, entregar);
+  return resultado;
 }
 
 function tarefa(
@@ -322,7 +361,6 @@ const chaveDeRepeticao = (p: PedidoSimulacao) =>
  * é a referência que vale (a do pedido ou a do envio repetido).
  */
 export async function registrarSimulacao(pedido: PedidoSimulacao, origemPedido: string) {
-  const pasta = pastaDosLeads();
   const agora = Date.now();
   for (const [chave, r] of recentes) if (agora - r.em > JANELA_REPETICAO_MS) recentes.delete(chave);
   const repetido = recentes.get(chaveDeRepeticao(pedido));
@@ -357,22 +395,20 @@ export async function registrarSimulacao(pedido: PedidoSimulacao, origemPedido: 
       ),
     ],
   };
-  const novo = await guardarLead(pasta, registro);
+  const novo = await guardar(registro);
   recentes.set(chaveDeRepeticao(pedido), { ref: lead.ref, em: agora });
-  if (novo) void processar(pasta, registro.ref, entregar);
   return { novo, ref: lead.ref, estado: lead.estado };
 }
 
 /** Interesse numa condição do radar, ligado ao lead da simulação. `false` = lead não encontrado. */
 export async function registrarInteresse(pedido: PedidoInteresse, filtro: FiltroSimulacao) {
-  const pasta = pastaDosLeads();
   const { publico, origens } = await consultarParaAtendimento(filtro);
   const condicao = publico.condicoes[pedido.condicao];
   if (!condicao) return { ok: false as const, motivo: "condicao" as const };
   const descricao = descreverCondicao({ ...condicao, ...origens[pedido.condicao] });
   const texto = `Interesse em condição do Radar (${nomeCategoria(filtro.segmento)}, ${formatarValor(publico.credito)}): ${descricao}`;
   const agora = new Date().toISOString();
-  const ok = await acrescentarTarefas(pasta, pedido.ref, LIMITE_INTERESSES, [
+  const ok = await acrescentar(pedido.ref, LIMITE_INTERESSES, [
     tarefa(
       "interesse",
       "central",
@@ -397,6 +433,5 @@ export async function registrarInteresse(pedido: PedidoInteresse, filtro: Filtro
       ok: false as const,
       motivo: ok === "limite" ? ("limite" as const) : ("lead" as const),
     };
-  void processar(pasta, pedido.ref, entregar);
   return { ok: true as const };
 }
