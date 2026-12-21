@@ -456,6 +456,15 @@ function PaginaRadar() {
                 Os indicadores são calculados pela Adamas Capital. A administradora e o grupo de
                 cada condição são apresentados no atendimento.
               </p>
+              <p>
+                <a
+                  href="/duvidas#taxa-de-administracao"
+                  className="inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px] text-navy"
+                >
+                  O que é taxa de administração?{" "}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </a>
+              </p>
             </div>
           </div>
           <dl className="border-b border-line">

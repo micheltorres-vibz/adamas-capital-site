@@ -72,10 +72,7 @@ function casa(campo: readonly string[], raiz: string): boolean {
  * menos pertinente (empate: ordem original). `null` quando a consulta não tem palavra
  * significativa: a página mostra tudo.
  */
-export function buscarDuvidas(
-  itens: readonly ItemBuscavel[],
-  consulta: string,
-): string[] | null {
+export function buscarDuvidas(itens: readonly ItemBuscavel[], consulta: string): string[] | null {
   const raizes = tokens(consulta)
     .filter((p) => p.length >= 3 && !PALAVRAS_VAZIAS.has(p))
     .map(radical);

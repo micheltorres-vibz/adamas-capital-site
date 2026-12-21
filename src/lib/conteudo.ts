@@ -160,6 +160,11 @@ export const MENU_PRINCIPAL: readonly GrupoMenu[] = [
       { rotulo: "Tecnologia", href: null },
       { rotulo: "Metodologia", href: null },
       { rotulo: "Como trabalhamos", href: "/#como-funciona" },
+      {
+        rotulo: "Dúvidas frequentes",
+        descricao: "Consórcio explicado em respostas diretas",
+        href: "/duvidas",
+      },
       { rotulo: "Administradoras credenciadas", href: "/#administradoras" },
       { rotulo: "Parceiros", href: null },
     ],
@@ -181,6 +186,7 @@ export const NAVEGACAO = [
   { href: "/quem-somos", rotulo: "Quem Somos" },
   { href: "/simulador-de-lance", rotulo: "Simulador de lance" },
   { href: "/radar-de-grupos", rotulo: "Radar de grupos" },
+  { href: "/duvidas", rotulo: "Dúvidas frequentes" },
   { href: "/#caminhos", rotulo: "O que você procura" },
   { href: "/#como-funciona", rotulo: "Como funciona" },
 ] as const;

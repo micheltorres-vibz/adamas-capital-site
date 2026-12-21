@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 
 import { Contato } from "@/components/sections/Contato";
 import { SimuladorLance } from "@/components/sections/SimuladorLance";
@@ -75,6 +76,14 @@ function PaginaSimuladorLance() {
               O lance é um adiantamento de parte do saldo devedor, oferecido para antecipar a
               contemplação. Pode sair de recursos próprios ou, no lance embutido, da própria carta
               de crédito. As regras e os limites variam por administradora.
+            </p>
+            <p className="mt-5">
+              <a
+                href="/duvidas#lance-embutido"
+                className="inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px]"
+              >
+                O que é lance embutido? <ArrowRight aria-hidden="true" className="size-4" />
+              </a>
             </p>
           </div>
           <dl className="border-b border-line">
