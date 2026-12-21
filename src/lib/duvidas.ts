@@ -1,5 +1,6 @@
 import type { ItemBuscavel } from "@/lib/duvidas-busca";
 import { PERGUNTAS } from "@/lib/quem-somos";
+import { absoluteUrl, IDS } from "@/lib/seo";
 
 /**
  * Perguntas e respostas da página /duvidas. Daqui saem a página, o FAQPage, o
@@ -732,4 +733,22 @@ export function textoDaDuvida(d: Duvida): string {
 
 export function itemBuscavel(d: Duvida): ItemBuscavel {
   return { id: d.id, pergunta: d.pergunta, termos: d.termos ?? [], corpo: textoDaDuvida(d) };
+}
+
+const CAMINHO = "/duvidas";
+
+/** FAQPage da /duvidas: só as perguntas próprias (as da Quem Somos já são marcadas lá). */
+export function faqJsonLd() {
+  return {
+    "@type": "FAQPage",
+    "@id": `${absoluteUrl(CAMINHO)}#perguntas`,
+    isPartOf: { "@id": IDS.pagina(CAMINHO) },
+    inLanguage: "pt-BR",
+    mainEntity: DUVIDAS_PROPRIAS.map((d) => ({
+      "@type": "Question",
+      name: d.pergunta,
+      url: absoluteUrl(`${CAMINHO}#${d.id}`),
+      acceptedAnswer: { "@type": "Answer", text: textoDaDuvida(d) },
+    })),
+  };
 }

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { textoLlms } from "@/lib/llms";
 import { LISTA_DE_PAGINAS, PAGINAS } from "@/lib/paginas";
 import { PERGUNTAS } from "@/lib/quem-somos";
-import { DESCRICAO_INSTITUCIONAL, headDaPagina, jsonLdScript } from "@/lib/seo";
+import { faqJsonLd } from "@/lib/duvidas";
+import { absoluteUrl, DESCRICAO_INSTITUCIONAL, headDaPagina, jsonLdScript } from "@/lib/seo";
 
 describe("jsonLdScript", () => {
   it("não deixa o conteúdo fechar a tag script", () => {
@@ -81,5 +82,31 @@ describe("perguntas da Quem Somos", () => {
       expect(item.pergunta.endsWith("?")).toBe(true);
       expect(item.resposta).not.toMatch(/undefined|null/);
     }
+  });
+});
+
+describe("página de dúvidas", () => {
+  it("está no registro e no sitemap", () => {
+    expect(LISTA_DE_PAGINAS.map((p) => p.caminho)).toContain("/duvidas");
+  });
+
+  it("marca no FAQPage só as perguntas próprias, com endereço de cada uma", () => {
+    const faq = faqJsonLd() as {
+      "@type": string;
+      mainEntity: { name: string; url: string; acceptedAnswer: { text: string } }[];
+    };
+    expect(faq["@type"]).toBe("FAQPage");
+    expect(faq.mainEntity).toHaveLength(31);
+    const daQuemSomos = new Set(PERGUNTAS.map((p) => p.pergunta));
+    for (const q of faq.mainEntity) expect(daQuemSomos.has(q.name)).toBe(false);
+    expect(faq.mainEntity.map((q) => q.url)).toContain(absoluteUrl("/duvidas#lance-embutido"));
+  });
+
+  it("entra no llms.txt com cada pergunta, antes da seção Optional", () => {
+    const texto = textoLlms("https://x");
+    expect(texto).toContain("## Perguntas frequentes");
+    expect(texto).toContain("(https://x/duvidas#lance-embutido)");
+    expect(texto).not.toContain("(https://x/duvidas#o-que-e-a-adamas)");
+    expect(texto.indexOf("## Perguntas frequentes")).toBeLessThan(texto.indexOf("## Optional"));
   });
 });
