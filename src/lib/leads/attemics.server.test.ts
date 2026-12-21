@@ -26,12 +26,16 @@ const cadastro: CadastroAttemics = {
 describe("configuração", () => {
   const env = { ATTEMICS_TOKEN: "t", ATTEMICS_PAINEL_ID: "p" };
 
-  test("sem token, não entrega; com token, usa painel, fase e responsável da outra LP", () => {
+  test("sem token, não entrega; com token, painel SITE ADAMAS, fase e responsável da outra LP", () => {
     expect(configAttemics({}, false)).toBeNull();
+    expect(configAttemics({ ATTEMICS_TOKEN: "t", ATTEMICS_PAINEL_ID: "x" }, false)).toMatchObject({
+      painelId: "x",
+    });
     expect(configAttemics({ ATTEMICS_TOKEN: "t" }, false)).toEqual({
       api: "https://api.wts.chat",
       token: "t",
-      painelId: "cc9c7b97-e2a6-4339-b46d-1ed52909b13e",
+      painelNome: "SITE ADAMAS",
+      painelReserva: "cc9c7b97-e2a6-4339-b46d-1ed52909b13e",
       fase: "Lead Novo",
       responsavel: "João Pedro Santos",
       etiqueta: "SITE ADAMAS",
@@ -95,6 +99,7 @@ describe("entrega (API falsa)", () => {
   function apiFalsa(
     cartoes: unknown[] = [],
     recusar: { etiqueta?: boolean; campos?: boolean } = {},
+    paineis: unknown = { items: [] },
   ) {
     const chamadas: { metodo: string; caminho: string; corpo?: unknown }[] = [];
     vi.stubGlobal(
@@ -104,14 +109,21 @@ describe("entrega (API falsa)", () => {
         const corpo = init.body ? JSON.parse(String(init.body)) : undefined;
         chamadas.push({ metodo: init.method ?? "GET", caminho, corpo });
         const r = (dados: unknown) => new Response(JSON.stringify(dados), { status: 200 });
-        if (caminho.startsWith("/crm/v1/panel/p?"))
+        if (caminho.startsWith("/crm/v2/panel?")) {
+          if (paineis instanceof Response) return paineis;
+          return r(paineis);
+        }
+        const painel = caminho.match(/^\/crm\/v1\/panel\/([^/?]+)/)?.[1];
+        if (painel && painel !== "p" && painel !== "reserva" && painel !== "site")
+          return new Response("não encontrado", { status: 404 });
+        if (painel && caminho.includes("?"))
           return r({
             steps: [
               { id: "s0", isInitial: true },
               { id: "s1", title: "Lead novo" },
             ],
           });
-        if (caminho === "/crm/v1/panel/p/custom-fields") return r([{ key: "k1", name: "Origem" }]);
+        if (painel && caminho.endsWith("/custom-fields")) return r([{ key: "k1", name: "Origem" }]);
         if (caminho === "/core/v1/contact") {
           if (recusar.etiqueta && corpo?.tagNames) return new Response("etiqueta", { status: 400 });
           return r({ id: "c1" });
@@ -141,6 +153,49 @@ describe("entrega (API falsa)", () => {
       contactIds: ["c1"],
       customFields: { k1: "Site Adamas Capital" },
       metadata: { simulacao: cadastro.ref, procedencia: "Site Adamas Capital" },
+    });
+  });
+
+  describe("painel pelo nome", () => {
+    const porNome = {
+      ...cfg,
+      painelId: undefined,
+      painelNome: "SITE ADAMAS",
+      painelReserva: "reserva",
+    };
+    const busca = (chamadas: { caminho: string }[]) =>
+      chamadas.find((c) => c.caminho.startsWith("/crm/v2/panel?"))?.caminho;
+    const usado = (chamadas: { caminho: string }[]) =>
+      chamadas.find((c) => c.caminho.startsWith("/crm/v2/panel/card?"))?.caminho;
+
+    test("usa o painel ativo com o mesmo título", async () => {
+      const chamadas = apiFalsa(
+        [],
+        {},
+        {
+          items: [
+            { id: "velho", title: "Site Adamas", archived: true },
+            { id: "outro", title: "SITE ADAMAS 2" },
+            { id: "site", title: "Site Adamas" },
+          ],
+        },
+      );
+      await entregarAoAttemics(porNome, cadastro);
+      expect(busca(chamadas)).toContain("Title=SITE+ADAMAS");
+      expect(usado(chamadas)).toContain("PanelId=site");
+      expect(chamadas.some((c) => c.caminho.startsWith("/crm/v1/panel/site?"))).toBe(true);
+    });
+
+    test("sem o painel, usa o de reserva", async () => {
+      const chamadas = apiFalsa();
+      await entregarAoAttemics(porNome, cadastro);
+      expect(usado(chamadas)).toContain("PanelId=reserva");
+    });
+
+    test("busca fora do ar: erro para nova tentativa, não vai para a reserva", async () => {
+      const chamadas = apiFalsa([], {}, new Response("fora", { status: 503 }));
+      await expect(entregarAoAttemics(porNome, cadastro)).rejects.toMatchObject({ retentar: true });
+      expect(chamadas.some((c) => c.caminho === "/crm/v2/panel/card")).toBe(false);
     });
   });
 

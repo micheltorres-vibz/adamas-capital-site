@@ -5,14 +5,15 @@
  * painel do CRM, com fase, responsável e campos personalizados procurados pelo
  * nome e guardados em cache por uma hora.
  *
- * Usa a mesma conta, painel, fase e responsável da outra LP (mesma empresa). O
- * que identifica o lead como vindo do site da Adamas: etiqueta do contato, título
- * e primeira linha da descrição do cartão, campo "Origem" e metadados.
+ * Usa a mesma conta, fase e responsável da outra LP (mesma empresa). O painel é o
+ * "SITE ADAMAS", procurado pelo nome; sem ele, o painel GOOGLE ADS da LP. O que
+ * identifica o lead como vindo do site da Adamas: etiqueta do contato, título e
+ * primeira linha da descrição do cartão, campo "Origem" e metadados.
  *
  * Configuração só no servidor (nunca com prefixo VITE_). Só o token é obrigatório;
  * os demais têm como padrão os valores da outra LP e podem ser trocados:
  * - ATTEMICS_TOKEN: token da API (Attemics → Ajustes → Integrações → Integração via API).
- * - ATTEMICS_PAINEL_ID: id do painel do CRM (aparece na URL do painel).
+ * - ATTEMICS_PAINEL_ID: id do painel do CRM (aparece na URL do painel); dispensa a busca pelo nome.
  * - ATTEMICS_FASE: nome da fase de entrada.
  * - ATTEMICS_RESPONSAVEL: nome do usuário responsável.
  * - ATTEMICS_ETIQUETA: etiqueta do contato.
@@ -25,8 +26,10 @@ export const ATTEMICS_API_PRODUCAO = "https://api.wts.chat";
 
 /** Os mesmos da LP integrada (`../opadredoconsorcio/src/server/attemics.server.ts`). */
 export const PADRAO_ATTEMICS = {
-  /** CRM → Painéis → GOOGLE ADS. */
-  painelId: "cc9c7b97-e2a6-4339-b46d-1ed52909b13e",
+  /** Painel próprio do site, procurado pelo título (CRM → Painéis → SITE ADAMAS). */
+  painelNome: "SITE ADAMAS",
+  /** Reserva enquanto o painel do site não for encontrado: CRM → Painéis → GOOGLE ADS. */
+  painelReserva: "cc9c7b97-e2a6-4339-b46d-1ed52909b13e",
   fase: "Lead Novo",
   responsavel: "João Pedro Santos",
   /** Etiqueta própria do site, para separar estes contatos dos que vêm dos anúncios da LP. */
@@ -40,7 +43,11 @@ const HOSTS_DE_PRODUCAO = ["api.wts.chat", "api.helena.run"];
 export type ConfigAttemics = {
   api: string;
   token: string;
-  painelId: string;
+  /** Id fixo do painel. Sem ele, o painel é procurado por `painelNome`. */
+  painelId?: string;
+  painelNome?: string;
+  /** Painel usado quando `painelNome` não existe na conta. */
+  painelReserva?: string;
   fase?: string;
   responsavel?: string;
   etiqueta?: string;
@@ -65,7 +72,7 @@ export function configAttemics(
   desenvolvimento = Boolean(import.meta.env.DEV),
 ): ConfigAttemics | null {
   const token = env.ATTEMICS_TOKEN?.trim();
-  const painelId = env.ATTEMICS_PAINEL_ID?.trim() || PADRAO_ATTEMICS.painelId;
+  const painelId = env.ATTEMICS_PAINEL_ID?.trim() || undefined;
   const api = (env.ATTEMICS_API?.trim() || ATTEMICS_API_PRODUCAO).replace(/\/+$/, "");
   if (!token) return null;
   if (desenvolvimento && apontaParaProducao(api)) {
@@ -77,7 +84,9 @@ export function configAttemics(
   return {
     api,
     token,
-    painelId,
+    ...(painelId
+      ? { painelId }
+      : { painelNome: PADRAO_ATTEMICS.painelNome, painelReserva: PADRAO_ATTEMICS.painelReserva }),
     fase: env.ATTEMICS_FASE?.trim() || PADRAO_ATTEMICS.fase,
     responsavel: env.ATTEMICS_RESPONSAVEL?.trim() || PADRAO_ATTEMICS.responsavel,
     etiqueta: env.ATTEMICS_ETIQUETA?.trim() || PADRAO_ATTEMICS.etiqueta,
@@ -126,7 +135,13 @@ async function chamar<T>(cfg: ConfigAttemics, metodo: string, caminho: string, c
   return (await resposta.json()) as T;
 }
 
-type Preparo = { faseId: string; usuarioId?: string; campos: Map<string, string> };
+type Preparo = {
+  painelId: string;
+  faseId: string;
+  usuarioId?: string;
+  campos: Map<string, string>;
+};
+type Painel = { id: string; title?: string; archived?: boolean };
 type Fase = { id: string; title?: string; archived?: boolean; isInitial?: boolean };
 type Campo = { key?: string; name?: string; children?: Campo[] };
 type Agente = { id?: string; userId?: string; name?: string };
@@ -141,14 +156,40 @@ export const normalizar = (s: unknown) =>
     .trim()
     .toLowerCase();
 
+/**
+ * Painel que recebe o lead: o id fixo, senão o painel ativo com o título procurado,
+ * senão a reserva. Falha da busca (rede, 5xx) sobe como erro para nova tentativa:
+ * o lead não vai para o painel de reserva só porque a API oscilou.
+ */
+async function resolverPainel(cfg: ConfigAttemics): Promise<string> {
+  if (cfg.painelId) return cfg.painelId;
+  if (cfg.painelNome) {
+    const busca = new URLSearchParams({ Title: cfg.painelNome, PageSize: "100" });
+    const pagina = await chamar<{ items?: Painel[] } | Painel[]>(
+      cfg,
+      "GET",
+      `/crm/v2/panel?${busca}`,
+    );
+    const paineis = Array.isArray(pagina) ? pagina : (pagina.items ?? []);
+    const painel = paineis.find(
+      (p) => !p.archived && normalizar(p.title) === normalizar(cfg.painelNome),
+    );
+    if (painel) return painel.id;
+    console.error(`[attemics] painel "${cfg.painelNome}" não encontrado; usando o de reserva`);
+  }
+  if (cfg.painelReserva) return cfg.painelReserva;
+  throw new ErroAttemics("nenhum painel configurado para receber o lead", false);
+}
+
 async function preparar(cfg: ConfigAttemics): Promise<Preparo> {
-  const chave = `${cfg.api}|${cfg.painelId}`;
+  const chave = `${cfg.api}|${cfg.painelId ?? cfg.painelNome}|${cfg.painelReserva}`;
   if (preparoEmCache?.chave === chave && Date.now() - preparoEmCache.em < VALIDADE_PREPARO) {
     return preparoEmCache.preparo;
   }
+  const painelId = await resolverPainel(cfg);
   const [painel, campos, agentes] = await Promise.all([
-    chamar<{ steps?: Fase[] }>(cfg, "GET", `/crm/v1/panel/${cfg.painelId}?IncludeDetails=Steps`),
-    chamar<Campo[]>(cfg, "GET", `/crm/v1/panel/${cfg.painelId}/custom-fields`),
+    chamar<{ steps?: Fase[] }>(cfg, "GET", `/crm/v1/panel/${painelId}?IncludeDetails=Steps`),
+    chamar<Campo[]>(cfg, "GET", `/crm/v1/panel/${painelId}/custom-fields`),
     cfg.responsavel ? chamar<Agente[]>(cfg, "GET", "/core/v1/agent") : Promise.resolve([]),
   ]);
   const fases = (painel.steps ?? []).filter((f) => !f.archived);
@@ -174,7 +215,12 @@ async function preparar(cfg: ConfigAttemics): Promise<Preparo> {
       if (c.children) percorrer(c.children);
     });
   percorrer(campos);
-  const preparo = { faseId: fase.id, usuarioId: agente?.userId ?? agente?.id, campos: porNome };
+  const preparo = {
+    painelId,
+    faseId: fase.id,
+    usuarioId: agente?.userId ?? agente?.id,
+    campos: porNome,
+  };
   preparoEmCache = { em: Date.now(), chave, preparo };
   return preparo;
 }
@@ -217,9 +263,14 @@ type Cartao = {
  * da criação se perdeu: procura entre os cartões recentes do contato a referência
  * gravada nos metadados (ou na descrição).
  */
-async function cartaoExistente(cfg: ConfigAttemics, contatoId: string, ref: string) {
+async function cartaoExistente(
+  cfg: ConfigAttemics,
+  painelId: string,
+  contatoId: string,
+  ref: string,
+) {
   const busca = new URLSearchParams({
-    PanelId: cfg.painelId,
+    PanelId: painelId,
     ContactId: contatoId,
     IncludeDetails: "CustomFields",
     PageSize: "50",
@@ -268,11 +319,13 @@ export async function entregarAoAttemics(
     return chamar<{ id: string }>(cfg, "POST", "/core/v1/contact", corpoContato);
   });
 
-  const existente = await cartaoExistente(cfg, contato.id, cadastro.ref).catch((erro) => {
-    // Sem a busca, criar é melhor que perder o lead; a referência no cartão permite juntar depois.
-    console.error("[attemics] não foi possível procurar cartão anterior:", erro);
-    return undefined;
-  });
+  const existente = await cartaoExistente(cfg, preparo.painelId, contato.id, cadastro.ref).catch(
+    (erro) => {
+      // Sem a busca, criar é melhor que perder o lead; a referência no cartão permite juntar depois.
+      console.error("[attemics] não foi possível procurar cartão anterior:", erro);
+      return undefined;
+    },
+  );
   if (existente) return { contatoId: contato.id, cartaoId: existente.id };
 
   const corpoCartao = {

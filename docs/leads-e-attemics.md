@@ -76,8 +76,17 @@ preenchidos. Campos ausentes no painel são ignorados sem erro.
 
 ## Mesma integração da outra LP
 
-Mesma conta, painel (CRM → Painéis → GOOGLE ADS), fase "Lead Novo" e responsável (João Pedro
-Santos) da LP integrada, que é da mesma empresa. O que identifica o lead como vindo deste site:
+Mesma conta, fase "Lead Novo" e responsável (João Pedro Santos) da LP integrada, que é da mesma
+empresa.
+
+**Painel:** o "SITE ADAMAS", procurado pelo título (`GET /crm/v2/panel?Title=…`, painel ativo com o
+mesmo nome, sem diferenciar maiúsculas e acentos) e guardado em cache por uma hora. Se não existir
+na conta, o cartão vai para o painel GOOGLE ADS da LP. Se a busca falhar por rede ou 5xx, a entrega
+é tentada de novo depois, em vez de cair no painel de reserva. Se o painel não tiver a fase
+"Lead Novo", o cartão entra na fase inicial dele (e o log registra o aviso).
+`ATTEMICS_PAINEL_ID` fixa um painel e dispensa a busca.
+
+O que identifica o lead como vindo deste site:
 
 - etiqueta `SITE ADAMAS` no contato (a LP usa `GOOGLE ADS`);
 - título do cartão "Nome · Site Adamas Capital" (a LP usa "Nome · LP Consórcio");
@@ -95,7 +104,7 @@ tudo continua na descrição.
 |---|---|
 | `LEADS_WEBHOOK_URL` | sistema central (o mesmo do formulário de contato) |
 | `ATTEMICS_TOKEN` | token da API (Attemics → Ajustes → Integrações → API) |
-| `ATTEMICS_PAINEL_ID` | id do painel; padrão: o painel GOOGLE ADS da outra LP (`cc9c7b97-…`) |
+| `ATTEMICS_PAINEL_ID` | id fixo do painel; vazio: busca o painel "SITE ADAMAS" pelo título, com o GOOGLE ADS da outra LP como reserva |
 | `ATTEMICS_FASE` | fase de entrada; padrão `Lead Novo` |
 | `ATTEMICS_RESPONSAVEL` | responsável; padrão `João Pedro Santos` |
 | `ATTEMICS_ETIQUETA` | etiqueta do contato; padrão `SITE ADAMAS` |
@@ -130,8 +139,7 @@ Os testes automáticos (`src/lib/leads/*.test.ts`) usam `fetch` simulado e pasta
   (percentuais, períodos). O controle "Valor do crédito / Valor da parcela" não foi implementado.
 - **Política de privacidade**: `/politica-de-privacidade`, com link no rodapé e nos avisos dos
   formulários. Ao mudar o que o site coleta, guarda ou compartilha, atualize a página e a data.
-- **Token do Attemics**: é o mesmo da outra LP, mas lá ele existe só como segredo do Worker na
-  Cloudflare, que não pode ser lido de volta. Precisa ser copiado do Attemics (Ajustes →
-  Integrações → Integração via API) para a variável `ATTEMICS_TOKEN` da hospedagem deste site.
+- **Token do Attemics**: cadastrado como segredo `ATTEMICS_TOKEN` do Worker na Cloudflare. A busca
+  do painel e a criação do cartão só são vistas de verdade no primeiro lead em produção.
 - Se o cache do radar for renovado entre a etapa 2 e o envio, os números do lead podem diferir
   levemente dos exibidos; o Radar da etapa 3 usa o mesmo cache e mostra o que foi registrado.
