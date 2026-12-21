@@ -158,8 +158,7 @@ export const SOCIOS: readonly Socio[] = [
       proporcao: 4 / 5,
       alt: "Retrato de Henrique Verardo, sócio-fundador da Adamas Capital",
     },
-    // Endereço do LinkedIn ainda não informado.
-    linkedin: null,
+    linkedin: "https://www.linkedin.com/in/henrique-pereira-verardo-3687182ba/",
   },
   {
     id: "michel-torres",

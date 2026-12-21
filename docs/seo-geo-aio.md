@@ -117,7 +117,7 @@ Search Console e Bing Webmaster com o sitemap; validação das prévias no Whats
 
 ### 4.1 Dados institucionais a confirmar
 
-Razão social · data de fundação · endereço comercial (se puder ser público) · telefone/WhatsApp e e-mail institucional oficiais · perfis sociais da empresa (LinkedIn, Instagram) · LinkedIn do Henrique · se `opadredoconsorcio.com.br` e `micheltorres.com.br` entram como `sameAs` de cada sócio (os dois respondem 200) · se a matéria da Ego Brazil entra como `subjectOf` do Henrique.
+Razão social · data de fundação · endereço comercial (se puder ser público) · telefone/WhatsApp e e-mail institucional oficiais · perfis sociais da empresa (LinkedIn, Instagram) · se `opadredoconsorcio.com.br` e `micheltorres.com.br` entram como `sameAs` de cada sócio (os dois respondem 200) · se a matéria da Ego Brazil entra como `subjectOf` do Henrique.
 
 ### 4.2 Decisões
 
