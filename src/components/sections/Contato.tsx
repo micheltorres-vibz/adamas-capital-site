@@ -3,13 +3,15 @@ import { ArrowRight } from "lucide-react";
 
 import { botao } from "@/components/ui/botao";
 import { CAMINHOS, INTERESSE_OUTRO } from "@/lib/conteudo";
-import { contatoSchema } from "@/lib/contato";
+import { contatoSchema, type ContextoContato } from "@/lib/contato";
 
 type ContatoProps = {
   interesse: string;
   onInteresse: (valor: string) => void;
   mensagem: string;
   onMensagem: (valor: string) => void;
+  /** Origem e dados da simulação, enviados junto com o contato. */
+  contexto?: ContextoContato;
 };
 
 type Estado = "parado" | "enviando" | "enviado" | "erro";
@@ -17,7 +19,7 @@ type Estado = "parado" | "enviando" | "enviado" | "erro";
 const CAMPO =
   "mt-1.5 w-full rounded-lg border border-white/25 bg-white/5 px-3.5 py-3 text-white placeholder:text-mist/70 transition-colors duration-200 hover:border-white/45 focus:border-gold focus:outline-none aria-invalid:border-gold-300";
 
-export function Contato({ interesse, onInteresse, mensagem, onMensagem }: ContatoProps) {
+export function Contato({ interesse, onInteresse, mensagem, onMensagem, contexto }: ContatoProps) {
   const id = useId();
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
@@ -27,7 +29,14 @@ export function Contato({ interesse, onInteresse, mensagem, onMensagem }: Contat
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const resultado = contatoSchema.safeParse({ nome, telefone, email, interesse, mensagem });
+    const resultado = contatoSchema.safeParse({
+      nome,
+      telefone,
+      email,
+      interesse,
+      mensagem,
+      contexto,
+    });
     if (!resultado.success) {
       const campos = resultado.error.flatten().fieldErrors;
       setErros(Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, v?.[0] ?? ""])));
@@ -169,7 +178,14 @@ export function Contato({ interesse, onInteresse, mensagem, onMensagem }: Contat
                 <ArrowRight aria-hidden="true" />
               </button>
               <p className="text-[0.8125rem] text-mist">
-                Ao enviar, você concorda em ser contatado pela Adamas Capital.
+                Ao enviar, você concorda em ser contatado pela Adamas Capital. Veja a nossa{" "}
+                <a
+                  href="/politica-de-privacidade"
+                  className="text-white underline decoration-gold decoration-[1.5px] underline-offset-4"
+                >
+                  Política de Privacidade
+                </a>
+                .
               </p>
             </div>
             {estado === "erro" ? (

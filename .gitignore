@@ -31,3 +31,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Caixa de saída dos leads (dados pessoais): nunca no repositório.
+.data

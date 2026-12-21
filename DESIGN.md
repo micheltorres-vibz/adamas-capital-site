@@ -47,7 +47,10 @@ Escala em uso: título principal 2,375rem → 3,6rem; título de seção 1,875re
 2,5rem; título de item 1,25rem/600; texto 1rem a 1,1875rem; apoio 0,8125rem a
 0,875rem. Medida do texto corrido até ~66 caracteres.
 
-Não há rótulo em caixa alta acima de títulos, nem itálico de destaque.
+Não há itálico de destaque. Rótulo em caixa alta acima de título só existe na
+primeira dobra da home ("Consórcios multimarca e operações estruturadas",
+pedido do briefing da etapa 01, 21/12/2026): Figtree 600, 0,75–0,8125rem,
+espaçamento 0,12em, `gold-700`. Não repetir o recurso em outras seções.
 
 ## Forma e componentes
 
@@ -92,3 +95,56 @@ Favicon: `favicon.svg`. Não recolorir fora das variações existentes.
 ## Condições em destaque (Radar de grupos)
 
 Lista em linhas com fios, sem cartões e sem numeração. Cada linha é uma condição, nunca um grupo identificado: a parcela estimada abre a linha em tamanho maior, seguida de prazo, taxa de administração e contemplações por mês. Em telas largas há cabeçalho de colunas com fio azul embaixo; em telas estreitas, a linha vira uma grade de duas colunas com o rótulo acima do valor. Números em `tabular-nums`. A ação da linha ("Quero esta condição") é um link em `gold-700` com seta, não um botão. Abaixo da lista vão sempre a fonte, a data-base e as ressalvas, em texto pequeno `muted`.
+
+## Logos de terceiros
+
+Faixa "Administradoras credenciadas" (`src/components/sections/Administradoras.tsx`):
+carrossel horizontal contínuo, sem molduras, com as pontas esmaecidas
+(`faixa-logos`) e a animação `rolagem` (48s, linear). Pausa no hover; com `prefers-reduced-motion` a faixa fica parada e rola à mão.
+Os logos ficam em
+`public/administradoras/` em cinza escuro neutro (`#4d4d4d`) sobre o claro.
+Logos de terceiros nunca levam as cores da Adamas; as opções aceitas são cores
+originais, branco sobre o azul ou cinza escuro sobre o claro (decisão do Michel
+em 07/12/2026). O tamanho de cada um é ajustado pela área ótica (`proporcao` e
+`peso` em `src/lib/conteudo.ts`).
+
+## Cabeçalho
+
+Logo à esquerda; menu à direita em grupos com painel suspenso (botão em pílula
+com seta `gold-700`, fundo `stone` quando aberto; painel branco com filete,
+raio de 0,75rem e sombra deslocada); "Falar com especialista" em `contorno`,
+para não competir com o botão dourado da busca. No celular, botão "Menu" abre
+um painel com os grupos listados (rótulo do grupo em `gold-700`) e o botão azul
+de atendimento. A estrutura vem de `MENU_PRINCIPAL` (`src/lib/conteudo.ts`):
+item sem `href` não aparece; grupo sem item com destino some.
+
+## Simulação de consórcio (primeira dobra)
+
+Bloco azul flutuante (`SimuladorConsorcio.tsx`) em três etapas no mesmo cartão,
+sem modal nem troca de página até o lead existir:
+
+1. **Configurar**: título "Simule seu consórcio" em Gloock numa linha
+   (`clamp`, quebra em vez de vazar), categorias em quatro botões com ícone
+   lucide de 20px (selecionado em dourado; "Outros" abre pílulas brancas), valor
+   em campo digitável grande com "R$" em `mist` e botões −/+, controle de
+   escala progressiva (`src/lib/mercado/escalas.ts`) com as pontas rotuladas,
+   linha de ajuda só para avisos e erros, botão dourado de largura total com
+   seta e a nota "Simulação gratuita e sem compromisso." O carregamento fica no
+   próprio botão ("Analisando grupos de consórcio...").
+2. **Resultado**: faixa-resumo no topo (categoria · valor, "Alterar simulação"
+   sublinhado), título Gloock menor, frase com os números da consulta, até três
+   observações com marca de verificação dourada, nome e WhatsApp lado a lado a
+   partir de 40rem, botão dourado e o aviso de contato em `mist` 0,75rem.
+3. **Recebido** (estruturação, sem grupos, dados indisponíveis): rótulo
+   "Pedido recebido" em dourado, agradecimento em Gloock e um botão de
+   contorno claro para nova simulação. Com oportunidades, a etapa 3 é o Radar.
+
+A altura do cartão acompanha o conteúdo com transição de 300ms e cada etapa
+entra com `animate-surgir` (opacidade e 0,5rem), ambos desligados com
+movimento reduzido. O foco vai ao título da etapa nova ou, ao voltar, ao campo
+de valor. No desktop o cartão cabe na primeira dobra de 1366×768 nas duas
+etapas. Na área de texto, um único botão azul e um link sublinhado como ação
+secundária.
+
+No Radar, o crédito usa o `DeslizanteProgressivo` (mesma escala da home, trilho
+azul em fundo claro); o valor exibido é sempre o pedido, mesmo fora da escala.

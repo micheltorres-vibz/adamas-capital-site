@@ -27,6 +27,25 @@
   --color-mist: #c5cbdb;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Faixa de logos: a trilha tem a lista duas vezes e desliza metade de si. */
+  --animate-rolagem: rolagem 48s linear infinite;
+
+  /* Entrada de cada etapa do simulador da home. */
+  --animate-surgir: surgir 360ms var(--ease-out-expo) both;
+
+  @keyframes surgir {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes rolagem {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @layer base {
@@ -104,5 +123,48 @@
 
   @media (width >= 48rem) {
     padding-inline: 2.25rem;
+  }
+}
+
+/* Esmaece as pontas da faixa de logos, para que entrem e saiam sem corte seco. */
+@utility faixa-logos {
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+/* Texto corrido de páginas institucionais (Política de Privacidade). */
+@utility texto-legal {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+
+  & > p,
+  & > ul,
+  & > h3 {
+    max-width: 66ch;
+  }
+}
+
+/* Lista com marcador pequeno em dourado escuro, dentro do texto-legal. */
+@utility lista {
+  display: grid;
+  gap: 0.625rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+
+  & li::marker {
+    color: var(--color-gold-700);
+  }
+}
+
+/* Link no meio do texto em fundo claro. */
+@utility link {
+  font-weight: 600;
+  color: var(--color-navy);
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold-700);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration-color: var(--color-navy);
   }
 }

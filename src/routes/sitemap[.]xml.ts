@@ -7,6 +7,7 @@ const PAGINAS = [
   { path: "/", priority: "1.0", changefreq: "monthly" },
   { path: "/simulador-de-lance", priority: "0.8", changefreq: "monthly" },
   { path: "/radar-de-grupos", priority: "0.8", changefreq: "monthly" },
+  { path: "/politica-de-privacidade", priority: "0.3", changefreq: "yearly" },
 ];
 
 export const Route = createFileRoute("/sitemap.xml")({

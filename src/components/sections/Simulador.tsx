@@ -19,10 +19,7 @@ export function Simulador({ onSolicitar }: SimuladorProps) {
   const nomeModalidade = MODALIDADES.find((m) => m.id === modalidade)?.nome ?? "";
 
   return (
-    <div
-      id="simulador"
-      className="sobre-azul rounded-2xl bg-navy p-6 text-white shadow-[0_34px_50px_-30px_rgb(17_27_52/0.6)] md:p-7"
-    >
+    <div className="sobre-azul rounded-2xl bg-navy p-6 text-white shadow-[0_34px_50px_-30px_rgb(17_27_52/0.6)] md:p-7">
       <h2 className="text-lg font-semibold">Simule sua operação</h2>
 
       <div

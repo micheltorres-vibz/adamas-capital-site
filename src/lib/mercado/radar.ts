@@ -4,6 +4,8 @@
  * sistema interno), derivados da base de consórcios do Banco Central.
  */
 
+import { ESCALAS, limitesDaEscala } from "@/lib/mercado/escalas";
+
 /** Linha de `v_site_grupos`. */
 export type GrupoSite = {
   cnpj8: string;
@@ -87,7 +89,18 @@ export type LinhaRadar = {
   dadosDe: string | null;
 };
 
+/**
+ * Como a consulta terminou:
+ * - `resultados`: há grupos na faixa do crédito pedido;
+ * - `estruturar`: nenhum grupo, e o pedido passa do maior crédito médio do segmento
+ *   (uma única cota não basta; a operação é avaliada no atendimento);
+ * - `sem-ofertas`: nenhum grupo, dentro dos créditos que o segmento tem;
+ * - `indisponivel`: os dados não puderam ser lidos.
+ */
+export type EstadoRadar = "resultados" | "estruturar" | "sem-ofertas" | "indisponivel";
+
 export type ResultadoRadar = {
+  estado: EstadoRadar;
   segmento: SegmentoId;
   fase: FaseId;
   ordem: OrdemId;
@@ -142,7 +155,9 @@ export function montarRadar(grupos: GrupoSite[], filtro: FiltroRadar): Resultado
   // Faixa do controle: do 5º ao 95º percentil, para os extremos não esticarem o trilho.
   const min = Math.max(passo, arredondar(percentil(valores, 0.05), passo));
   const max = Math.max(min + passo, arredondar(percentil(valores, 0.95), passo));
-  const credito = Math.min(max, Math.max(min, arredondar(filtro.credito ?? mediana, passo)));
+  // O valor pedido nunca é limitado pelo controle: o visitante pode querer mais
+  // do que uma cota oferece. Só o valor sugerido (a mediana) cabe na faixa.
+  const credito = filtro.credito ?? Math.min(max, Math.max(min, arredondar(mediana, passo)));
 
   const naFaixa = doSegmento.filter(
     (g) =>
@@ -183,7 +198,16 @@ export function montarRadar(grupos: GrupoSite[], filtro: FiltroRadar): Resultado
     null,
   );
 
+  const maiorCredito = valores.length > 0 ? valores[valores.length - 1] : null;
+  const estado: EstadoRadar =
+    linhas.length > 0
+      ? "resultados"
+      : maiorCredito !== null && credito > maiorCredito
+        ? "estruturar"
+        : "sem-ofertas";
+
   return {
+    estado,
     segmento: filtro.segmento,
     fase: filtro.fase,
     ordem: filtro.ordem,
@@ -204,9 +228,72 @@ export type CondicaoPublica = Pick<
   "mesesRestantes" | "taxaAdm" | "ritmo" | "parcelaEstimada"
 >;
 
-export type RadarPublico = Omit<ResultadoRadar, "linhas"> & { condicoes: CondicaoPublica[] };
+/**
+ * Fato verificável sobre a consulta, para a tela dizer o que os dados mostram. Os
+ * números são agregados (média de todos os grupos da faixa) ou já estão nas
+ * condições exibidas; nenhum identifica um grupo.
+ */
+export type Observacao =
+  | { tipo: "taxa"; menor: number; media: number }
+  | { tipo: "contemplacoes"; maior: number; media: number }
+  | { tipo: "prazos"; menor: number; maior: number };
+
+export type RadarPublico = Omit<ResultadoRadar, "linhas"> & {
+  condicoes: CondicaoPublica[];
+  observacoes: Observacao[];
+};
 
 const casas = (valor: number, n: number) => Math.round(valor * 10 ** n) / 10 ** n;
+
+/** Com menos grupos que isto, "média dos grupos analisados" não diz nada. */
+const MINIMO_PARA_MEDIA = 3;
+/** A menor taxa precisa ficar pelo menos 1 ponto abaixo da média para virar observação. */
+const DIFERENCA_TAXA = 1;
+/** A melhor média de contemplações precisa passar 25% da média geral. */
+const FOLGA_CONTEMPLACOES = 1.25;
+/** Prazos só viram observação quando as opções diferem em pelo menos 2 anos. */
+const AMPLITUDE_PRAZOS = 24;
+
+const media = (valores: number[]) => valores.reduce((a, b) => a + b, 0) / valores.length;
+
+/**
+ * Observações comerciais, só quando os dados as sustentam: a menor taxa das opções
+ * contra a média de todos os grupos da faixa, a maior média histórica de
+ * contemplações das opções contra a média da faixa, e a amplitude de prazos entre as
+ * opções. Histórico não é previsão: quem exibe deve dizer isso.
+ */
+export function observacoesDe(linhas: LinhaRadar[], condicoes: CondicaoPublica[]): Observacao[] {
+  const observacoes: Observacao[] = [];
+
+  const taxas = linhas.map((l) => l.taxaAdm).filter((t): t is number => t !== null);
+  const taxasExibidas = condicoes.map((c) => c.taxaAdm).filter((t): t is number => t !== null);
+  if (taxas.length >= MINIMO_PARA_MEDIA && taxasExibidas.length > 0) {
+    const menor = Math.min(...taxasExibidas);
+    const mediaTaxa = casas(media(taxas), 1);
+    if (menor <= mediaTaxa - DIFERENCA_TAXA) {
+      observacoes.push({ tipo: "taxa", menor, media: mediaTaxa });
+    }
+  }
+
+  const ritmos = linhas.map((l) => l.ritmo).filter((r): r is number => r !== null);
+  const ritmosExibidos = condicoes.map((c) => c.ritmo).filter((r): r is number => r !== null);
+  if (ritmos.length >= MINIMO_PARA_MEDIA && ritmosExibidos.length > 0) {
+    const maior = Math.max(...ritmosExibidos);
+    const mediaRitmo = casas(media(ritmos), 2);
+    if (mediaRitmo > 0 && maior >= mediaRitmo * FOLGA_CONTEMPLACOES) {
+      observacoes.push({ tipo: "contemplacoes", maior, media: mediaRitmo });
+    }
+  }
+
+  if (condicoes.length >= 2) {
+    const prazos = condicoes.map((c) => c.mesesRestantes);
+    const menor = Math.min(...prazos);
+    const maior = Math.max(...prazos);
+    if (maior - menor >= AMPLITUDE_PRAZOS) observacoes.push({ tipo: "prazos", menor, maior });
+  }
+
+  return observacoes;
+}
 
 /**
  * As melhores condições distintas, na ordem pedida, sem nada que identifique o grupo.
@@ -216,22 +303,57 @@ const casas = (valor: number, n: number) => Math.round(valor * 10 ** n) / 10 ** 
  */
 export function condicoesPublicas(resultado: ResultadoRadar): RadarPublico {
   const { linhas, ...resto } = resultado;
+  const condicoes = selecionarCondicoes(resultado).map((s) => s.condicao);
+  return { ...resto, condicoes, observacoes: observacoesDe(linhas, condicoes) };
+}
+
+/**
+ * Cada condição pública com a linha de onde saiu. Só para o servidor: a linha traz
+ * administradora e grupo, que vão ao atendimento (CRM), nunca ao navegador.
+ */
+export function selecionarCondicoes(
+  resultado: ResultadoRadar,
+): { linha: LinhaRadar; condicao: CondicaoPublica }[] {
   const vistas = new Set<string>();
-  const condicoes: CondicaoPublica[] = [];
-  for (const l of linhas) {
+  const selecionadas: { linha: LinhaRadar; condicao: CondicaoPublica }[] = [];
+  for (const l of resultado.linhas) {
     const taxaAdm = l.taxaAdm === null ? null : casas(l.taxaAdm, 1);
     const chave = `${taxaAdm}|${l.mesesRestantes}`;
     if (vistas.has(chave)) continue;
     vistas.add(chave);
     const parcela =
       taxaAdm === null ? null : parcelaEstimada(resultado.credito, taxaAdm, l.mesesRestantes);
-    condicoes.push({
-      mesesRestantes: l.mesesRestantes,
-      taxaAdm,
-      ritmo: l.ritmo === null ? null : casas(l.ritmo, 2),
-      parcelaEstimada: parcela === null ? null : casas(parcela, 2),
+    selecionadas.push({
+      linha: l,
+      condicao: {
+        mesesRestantes: l.mesesRestantes,
+        taxaAdm,
+        ritmo: l.ritmo === null ? null : casas(l.ritmo, 2),
+        parcelaEstimada: parcela === null ? null : casas(parcela, 2),
+      },
     });
-    if (condicoes.length === LIMITE_CONDICOES) break;
+    if (selecionadas.length === LIMITE_CONDICOES) break;
   }
-  return { ...resto, condicoes };
+  return selecionadas;
+}
+
+/**
+ * Resposta quando os dados de mercado não puderam ser lidos: preserva o pedido do
+ * visitante e usa a escala da busca como faixa do controle, sem nenhuma condição.
+ */
+export function radarIndisponivel(filtro: FiltroRadar): RadarPublico {
+  const escala = ESCALAS[filtro.segmento];
+  const { min, max } = limitesDaEscala(escala);
+  return {
+    estado: "indisponivel",
+    segmento: filtro.segmento,
+    fase: filtro.fase,
+    ordem: filtro.ordem,
+    credito: filtro.credito ?? escala.padrao,
+    faixa: { min, max, passo: escala.trechos[0].passo },
+    total: 0,
+    dataBase: null,
+    condicoes: [],
+    observacoes: [],
+  };
 }

@@ -29,8 +29,21 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-site flex flex-col gap-2 py-6 text-[0.8125rem] md:flex-row md:justify-between">
-          <p>© {new Date().getFullYear()} Adamas Capital. Todos os direitos reservados.</p>
-          <p>Operações sujeitas a análise e aprovação das instituições parceiras.</p>
+          <div className="grid gap-2">
+            <p>© {new Date().getFullYear()} Adamas Capital. Todos os direitos reservados.</p>
+            <p>ADAMAS INTERMEDIAÇÕES LTDA. · CNPJ 55.716.712/0001-01 · Vitória (ES)</p>
+          </div>
+          <div className="grid gap-2 md:text-right">
+            <p>
+              <a
+                href="/politica-de-privacidade"
+                className="font-medium text-white underline-offset-8 decoration-gold decoration-[1.5px] hover:underline"
+              >
+                Política de Privacidade
+              </a>
+            </p>
+            <p>Operações sujeitas a análise e aprovação das instituições parceiras.</p>
+          </div>
         </div>
       </div>
     </footer>

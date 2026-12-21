@@ -28,6 +28,26 @@ export const FAIXAS_SIMULADOR = {
   prazo: { min: 12, max: 240, passo: 12, padrao: 180 },
 } as const;
 
+/**
+ * Administradoras de consórcio credenciadas pela Adamas (lista do Michel,
+ * 07/12/2026). Os logos ficam em `public/administradoras/`, em cinza escuro
+ * neutro sobre fundo claro: nunca nas cores da Adamas, para não alterar a marca
+ * de terceiros (decisão do Michel). `proporcao` é largura/altura do
+ * desenho e `peso` compensa logos de massa cheia (como o quadrado do Itaú),
+ * para que todos pareçam do mesmo tamanho.
+ */
+export const ADMINISTRADORAS = [
+  { id: "bradesco", nome: "Bradesco Consórcios", proporcao: 123 / 23.1, peso: 1 },
+  { id: "canopus", nome: "Consórcio Canopus", proporcao: 420 / 224, peso: 1.45 },
+  { id: "itau", nome: "Itaú Consórcio", proporcao: 300 / 303.75, peso: 0.9 },
+  { id: "magalu", nome: "Consórcio Magalu", proporcao: 490 / 140, peso: 1 },
+  { id: "mycon", nome: "Mycon", proporcao: 124 / 42, peso: 1 },
+  { id: "rodobens", nome: "Rodobens Consórcio", proporcao: 154 / 24, peso: 0.9 },
+  { id: "servopa", nome: "Consórcio Servopa", proporcao: 166 / 43, peso: 1 },
+  { id: "tradicao", nome: "Consórcio Tradição", proporcao: 227 / 60, peso: 0.92 },
+  { id: "volkswagen", nome: "Consórcio Volkswagen", proporcao: 1900 / 306, peso: 1.08 },
+] as const;
+
 const moeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -50,6 +70,107 @@ export function formatarPercentual(valor: number): string {
   return `${percentual.format(valor)}%`;
 }
 
+/**
+ * Categorias de consórcio como o visitante as chama. Os ids são os segmentos do
+ * radar (`SEGMENTOS` em `src/lib/mercado/radar.ts`); "outros" agrupa as demais.
+ */
+export const CATEGORIAS = [
+  { id: "imoveis", nome: "Imóveis", grupo: "principal" },
+  { id: "automoveis", nome: "Carros", grupo: "principal" },
+  { id: "motocicletas", nome: "Motos", grupo: "principal" },
+  { id: "pesados", nome: "Veículos pesados", grupo: "outros" },
+  { id: "servicos", nome: "Serviços", grupo: "outros" },
+  { id: "outros-bens", nome: "Outros bens", grupo: "outros" },
+] as const;
+
+type ItemMenu = {
+  rotulo: string;
+  /** null = página ainda não existe; o item fica fora do menu até ganhar destino. */
+  href: string | null;
+  descricao?: string;
+};
+
+type GrupoMenu = { id: string; rotulo: string; itens: readonly ItemMenu[] };
+
+/**
+ * Arquitetura completa do menu principal (docs/estrategia-site-adamas.md, seção 8).
+ * Só aparecem os itens com destino; um grupo sem nenhum item com destino some.
+ * Para publicar uma página nova, basta preencher o `href` do item.
+ */
+export const MENU_PRINCIPAL: readonly GrupoMenu[] = [
+  {
+    id: "consorcios",
+    rotulo: "Consórcios",
+    itens: [
+      ...CATEGORIAS.map((c) => ({ rotulo: c.nome, href: `/radar-de-grupos?segmento=${c.id}` })),
+      { rotulo: "Máquinas e equipamentos", href: null },
+    ],
+  },
+  {
+    id: "solucoes",
+    rotulo: "Soluções",
+    itens: [
+      {
+        rotulo: "Home equity",
+        descricao: "Crédito com garantia de imóvel",
+        // Sem página própria por enquanto: o simulador saiu da home e o endereço antigo
+        // (/?simulacao=home-equity) leva ao contato. Volta a ter destino com a página.
+        href: null,
+      },
+      { rotulo: "Operações estruturadas", href: null },
+      { rotulo: "Investimento imobiliário", href: null },
+      { rotulo: "Estratégias patrimoniais", href: null },
+    ],
+  },
+  {
+    id: "oportunidades",
+    rotulo: "Oportunidades",
+    itens: [
+      { rotulo: "Cartas contempladas", href: null },
+      { rotulo: "Imóveis disponíveis", href: null },
+    ],
+  },
+  {
+    id: "simuladores",
+    rotulo: "Simuladores",
+    itens: [
+      {
+        rotulo: "Radar de grupos",
+        descricao: "Compare condições de consórcio",
+        href: "/radar-de-grupos",
+      },
+      {
+        rotulo: "Simulador de lance",
+        descricao: "Veja quanto sai do bolso e como ficam as parcelas",
+        href: "/simulador-de-lance",
+      },
+    ],
+  },
+  {
+    id: "a-adamas",
+    rotulo: "A Adamas",
+    itens: [
+      { rotulo: "Empresa", href: null },
+      { rotulo: "Tecnologia", href: null },
+      { rotulo: "Metodologia", href: null },
+      { rotulo: "Como trabalhamos", href: "/#como-funciona" },
+      { rotulo: "Administradoras credenciadas", href: "/#administradoras" },
+      { rotulo: "Parceiros", href: null },
+    ],
+  },
+];
+
+export type ItemMenuPublicado = ItemMenu & { href: string };
+
+/** O menu como é exibido: só itens com destino e grupos não vazios. */
+export function menuPublicado() {
+  return MENU_PRINCIPAL.map((grupo) => ({
+    ...grupo,
+    itens: grupo.itens.filter((item): item is ItemMenuPublicado => item.href !== null),
+  })).filter((grupo) => grupo.itens.length > 0);
+}
+
+/** Lista simples usada no rodapé. */
 export const NAVEGACAO = [
   { href: "/simulador-de-lance", rotulo: "Simulador de lance" },
   { href: "/radar-de-grupos", rotulo: "Radar de grupos" },

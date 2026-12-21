@@ -16,9 +16,14 @@ títulos, Figtree no resto. Listas em linhas com filete, botões em pílula.
 STORY: entende que a Adamas estrutura a operação e conecta às instituições;
 acredita que há um caminho para o seu caso; simula ou pede contato.
 
-FIRST VIEWPORT: cabeçalho claro com logo horizontal à esquerda e botão azul à
-direita. Abaixo, título em Gloock (até 3,6rem) e dois botões à esquerda; à
-direita o simulador em bloco azul com abas, dois controles e botão dourado.
+FIRST VIEWPORT (etapa 01, 21/12/2026): cabeçalho claro com logo, menu em grupos
+com painéis suspensos e "Falar com especialista" em contorno. Abaixo, à esquerda,
+rótulo em caixa alta, título em Gloock (até 4,375rem), texto de apoio, botão azul
+e link; à direita, "Simule seu consórcio" em bloco azul (categorias com ícone,
+valor digitável com controle progressivo, botão dourado). Refinamento de
+21/12/2026: três etapas no mesmo cartão (configurar; resultado da consulta com
+nome e WhatsApp; Radar ou confirmação), sem atalhos de lance e home equity. No
+celular o simulador vem logo após o título; o texto de apoio desce para depois.
 
 FORM: lista de intenções ("O que você procura?") logo após a primeira dobra.
 seed: none (pinned) — "Aprovadíssimo a direção visual. Vamos de B." e

@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { condicoesPublicas, montarRadar, parcelaEstimada, type GrupoSite } from "./radar";
+import {
+  condicoesPublicas,
+  montarRadar,
+  observacoesDe,
+  parcelaEstimada,
+  radarIndisponivel,
+  type GrupoSite,
+} from "./radar";
 
 const grupo = (parcial: Partial<GrupoSite>): GrupoSite => ({
   cnpj8: "11111111",
@@ -76,12 +83,43 @@ describe("montarRadar", () => {
     expect(montarRadar(grupos, filtro).credito).toBe(200_000);
   });
 
-  test("crédito fora da faixa do controle é trazido para dentro", () => {
+  test("crédito pedido não é limitado pela faixa do controle", () => {
     const grupos = [100_000, 200_000, 300_000].map((v, i) =>
       grupo({ codigo_grupo: `G${i}`, valor_medio_bem: v }),
     );
-    const r = montarRadar(grupos, { ...filtro, credito: 9_000_000 });
-    expect(r.credito).toBe(r.faixa.max);
+    expect(montarRadar(grupos, { ...filtro, credito: 9_000_000 }).credito).toBe(9_000_000);
+    expect(montarRadar(grupos, { ...filtro, credito: 10_000 }).credito).toBe(10_000);
+    expect(montarRadar(grupos, { ...filtro, credito: 123_456 }).credito).toBe(123_456);
+  });
+
+  test("com grupos na faixa, o estado é 'resultados'", () => {
+    expect(montarRadar([grupo({})], { ...filtro, credito: 300_000 }).estado).toBe("resultados");
+  });
+
+  test("acima do maior crédito do segmento, sem grupos, o estado é 'estruturar'", () => {
+    const grupos = [200_000, 400_000].map((v, i) =>
+      grupo({ codigo_grupo: `G${i}`, valor_medio_bem: v }),
+    );
+    const r = montarRadar(grupos, { ...filtro, credito: 5_000_000 });
+    expect(r.total).toBe(0);
+    expect(r.estado).toBe("estruturar");
+  });
+
+  test("até 30% acima do maior crédito ainda mostra resultados", () => {
+    const r = montarRadar([grupo({ valor_medio_bem: 400_000 })], { ...filtro, credito: 550_000 });
+    expect(r.estado).toBe("resultados");
+  });
+
+  test("abaixo dos créditos do segmento ou num vão da faixa, o estado é 'sem-ofertas'", () => {
+    const grupos = [100_000, 1_000_000].map((v, i) =>
+      grupo({ codigo_grupo: `G${i}`, valor_medio_bem: v }),
+    );
+    expect(montarRadar(grupos, { ...filtro, credito: 20_000 }).estado).toBe("sem-ofertas");
+    expect(montarRadar(grupos, { ...filtro, credito: 400_000 }).estado).toBe("sem-ofertas");
+  });
+
+  test("segmento sem nenhum grupo não sugere estruturação", () => {
+    expect(montarRadar([], { ...filtro, credito: 5_000_000 }).estado).toBe("sem-ofertas");
   });
 
   test("ordena por taxa, com taxa não informada por último", () => {
@@ -161,7 +199,26 @@ describe("montarRadar", () => {
   });
 });
 
+describe("radarIndisponivel", () => {
+  test("preserva o pedido e não traz condições", () => {
+    const r = radarIndisponivel({ ...filtro, credito: 2_500_000 });
+    expect(r.estado).toBe("indisponivel");
+    expect(r.credito).toBe(2_500_000);
+    expect(r.condicoes).toEqual([]);
+    expect(r.dataBase).toBeNull();
+    expect(r.faixa.max).toBeGreaterThan(r.faixa.min);
+  });
+
+  test("sem crédito informado usa o valor de referência da categoria", () => {
+    expect(radarIndisponivel(filtro).credito).toBeGreaterThan(0);
+  });
+});
+
 describe("condicoesPublicas", () => {
+  test("leva o estado da consulta", () => {
+    expect(condicoesPublicas(montarRadar([grupo({})], filtro)).estado).toBe("resultados");
+  });
+
   test("não leva administradora, grupo, CNPJ nem crédito médio", () => {
     const publico = condicoesPublicas(montarRadar([grupo({})], filtro));
     const texto = JSON.stringify(publico);
@@ -197,5 +254,63 @@ describe("condicoesPublicas", () => {
       ritmo: 1.69,
       parcelaEstimada: 2212,
     });
+  });
+});
+
+describe("observacoesDe", () => {
+  const condicao = (c: Partial<{ taxaAdm: number; ritmo: number; mesesRestantes: number }>) => ({
+    mesesRestantes: 180,
+    taxaAdm: 15,
+    ritmo: 0.3,
+    parcelaEstimada: 2000,
+    ...c,
+  });
+  const linhas = (taxas: number[], ritmos: number[] = taxas.map(() => 0.3)) =>
+    montarRadar(
+      taxas.map((t, i) =>
+        grupo({ codigo_grupo: `G${i}`, taxa_adm: t, ritmo_12m: ritmos[i] ?? null }),
+      ),
+      filtro,
+    ).linhas;
+
+  test("taxa abaixo da média só com diferença de 1 ponto ou mais", () => {
+    expect(observacoesDe(linhas([14, 18, 22]), [condicao({ taxaAdm: 14 })])).toContainEqual({
+      tipo: "taxa",
+      menor: 14,
+      media: 18,
+    });
+    expect(
+      observacoesDe(linhas([17.5, 18, 18.5]), [condicao({ taxaAdm: 17.5 })]).map((o) => o.tipo),
+    ).not.toContain("taxa");
+  });
+
+  test("sem grupos suficientes não compara com a média", () => {
+    expect(observacoesDe(linhas([10, 30]), [condicao({ taxaAdm: 10 })])).toEqual([]);
+  });
+
+  test("contemplações acima da média só com folga de 25%", () => {
+    const l = linhas([15, 15, 15], [0.2, 0.2, 0.8]);
+    expect(observacoesDe(l, [condicao({ ritmo: 0.8 })])).toContainEqual({
+      tipo: "contemplacoes",
+      maior: 0.8,
+      media: 0.4,
+    });
+    const iguais = linhas([15, 15, 15], [0.3, 0.3, 0.33]);
+    expect(observacoesDe(iguais, [condicao({ ritmo: 0.33 })]).map((o) => o.tipo)).not.toContain(
+      "contemplacoes",
+    );
+  });
+
+  test("prazos só quando as opções diferem em 2 anos ou mais", () => {
+    expect(
+      observacoesDe([], [condicao({ mesesRestantes: 150 }), condicao({ mesesRestantes: 200 })]),
+    ).toEqual([{ tipo: "prazos", menor: 150, maior: 200 }]);
+    expect(
+      observacoesDe([], [condicao({ mesesRestantes: 150 }), condicao({ mesesRestantes: 160 })]),
+    ).toEqual([]);
+  });
+
+  test("o contrato público leva as observações", () => {
+    expect(condicoesPublicas(montarRadar([grupo({})], filtro)).observacoes).toEqual([]);
   });
 });

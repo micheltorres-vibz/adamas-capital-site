@@ -1,0 +1,131 @@
+# Leads da simulação e integração com o Attemics
+
+Como o lead da simulação da home é registrado e entregue ao sistema central da Adamas
+(`LEADS_WEBHOOK_URL`) e ao Attemics. O padrão técnico é o da landing page já integrada
+(`../opadredoconsorcio`, `src/server/attemics.server.ts` e `src/server/lead-box.server.ts`),
+adaptado a um servidor Node.
+
+## Fluxo
+
+```
+Home, etapa 1 (categoria e valor; nenhum dado pessoal)
+  └─ "Simular agora" → server function consultarRadar (mesmo motor e cache do Radar)
+Home, etapa 2 (resultado + nome e WhatsApp)
+  └─ "Ver minha simulação" → POST /api/simulacao  { ref, nome, whatsapp, filtro, rastreamento }
+        servidor: valida, refaz a consulta (cache de 1 h), monta o lead
+        grava em LEADS_DIR/<ref>.json  ← daqui em diante o lead não se perde
+        entrega, cada destino por conta própria:
+          • sistema central: POST LEADS_WEBHOOK_URL (formato de /api/contato + bloco `simulacao`)
+          • Attemics: contato (upsert pelo WhatsApp) + cartão no painel, com a referência nos metadados
+Etapa 3: /radar-de-grupos?…&origem=home&ref=<ref>#resultados
+  └─ "Quero esta condição" → POST /api/simulacao/interesse { ref, filtro, condicao }
+        sistema central: evento `interesse-condicao` com a referência
+        Attemics: anotação no cartão do lead (POST /crm/v1/panel/card/{id}/note)
+```
+
+Estruturação (valor acima do crédito de uma cota, ou acima de R$ 50 mi, o teto do motor), sem
+grupos e dados indisponíveis também registram o lead, com o estado na carga, e terminam numa tela
+de confirmação no próprio cartão.
+
+## Campos enviados
+
+| Campo | Origem |
+|---|---|
+| Nome, WhatsApp (e E.164) | formulário da etapa 2 |
+| Origem `Site Adamas Capital`, ponto de conversão `Home / Hero` | constantes em `registro.server.ts` |
+| Categoria, tipo de simulação (`Valor do crédito`), crédito pretendido | filtro da simulação |
+| Parcela pretendida, interesse em parcela reduzida | sempre nulos: o motor não simula por parcela (ver Limitações) |
+| Grupos analisados, oportunidades selecionadas, data-base | consulta refeita no servidor |
+| Possível operação multicotas | `Sim` quando o estado é estruturação |
+| Referência da simulação | UUID gerado no navegador ao abrir a etapa 2 |
+| UTMs, gclid, gbraid, wbraid, fbclid | `src/lib/rastreamento.ts`, guardados 90 dias no navegador |
+| Data/hora | horário de Brasília |
+
+As oportunidades vão ao CRM com administradora e grupo, que nunca saem para o navegador.
+
+No Attemics tudo vai na descrição do cartão ("Rótulo: valor"). Os campos personalizados do
+painel cujo nome coincide com um rótulo (ex.: "Origem", "Crédito pretendido") também são
+preenchidos. Campos ausentes no painel são ignorados sem erro.
+
+## Duplicidade
+
+- Navegador: trava síncrona no envio e no interesse (clique duplo não gera segundo pedido).
+- Servidor: a referência é a chave do arquivo. Pedido repetido com a mesma referência não cria
+  outro lead. Mesmo WhatsApp, categoria, valor e fase em 15 minutos (recarregou e enviou de novo)
+  reaproveitam a referência anterior.
+- Attemics: antes de criar o cartão, procura entre os cartões do contato um com a mesma referência
+  (metadados ou descrição). Uma nova tentativa depois de uma resposta perdida não duplica.
+- Interesse: a mesma condição entra uma vez por simulação; no máximo 10 interesses por simulação.
+
+## Falhas e novas tentativas
+
+- O lead é gravado antes de qualquer entrega. Cada destino tem a sua tentativa: o Attemics fora do
+  ar não impede a entrega ao sistema central, e vice-versa.
+- Rede, 408, 429 e 5xx: nova tentativa com espera crescente (30 s, 1 min, 2 min… até 3 h), por
+  até 7 dias. Erro 4xx: para e registra no log (pede correção de configuração).
+- Em cada destino as tarefas saem na ordem: o interesse nunca chega antes do lead.
+- Entregue tudo, os dados pessoais são apagados do arquivo; o resumo sem dados pessoais fica
+  30 dias, para associar interesses e recusar repetições. Lead que esgotou as tentativas fica no
+  arquivo, com os dados, para recuperação manual.
+- O trabalhador de novas tentativas roda a cada minuto dentro do servidor.
+
+## Mesma integração da outra LP
+
+Mesma conta, painel (CRM → Painéis → GOOGLE ADS), fase "Lead Novo" e responsável (João Pedro
+Santos) da LP integrada, que é da mesma empresa. O que identifica o lead como vindo deste site:
+
+- etiqueta `SITE ADAMAS` no contato (a LP usa `GOOGLE ADS`);
+- título do cartão "Nome · Site Adamas Capital" (a LP usa "Nome · LP Consórcio");
+- primeira linha da descrição "Procedência: Site Adamas Capital";
+- campo personalizado "Origem" = `Site Adamas Capital`;
+- metadados do cartão `{ simulacao: <ref>, procedencia: "Site Adamas Capital" }`.
+
+Se o Attemics recusar a etiqueta (por exemplo, por não criar etiquetas novas pela API), o contato
+é criado sem ela. Se recusar um campo personalizado (lista fixa), o cartão é criado sem os campos:
+tudo continua na descrição.
+
+## Configuração (servidor; nunca com prefixo `VITE_`)
+
+| Variável | Uso |
+|---|---|
+| `LEADS_WEBHOOK_URL` | sistema central (o mesmo do formulário de contato) |
+| `ATTEMICS_TOKEN` | token da API (Attemics → Ajustes → Integrações → API) |
+| `ATTEMICS_PAINEL_ID` | id do painel; padrão: o painel GOOGLE ADS da outra LP (`cc9c7b97-…`) |
+| `ATTEMICS_FASE` | fase de entrada; padrão `Lead Novo` |
+| `ATTEMICS_RESPONSAVEL` | responsável; padrão `João Pedro Santos` |
+| `ATTEMICS_ETIQUETA` | etiqueta do contato; padrão `SITE ADAMAS` |
+| `ATTEMICS_API` | só para testes: troca a API por um servidor falso |
+| `LEADS_DIR` | pasta da caixa de saída (padrão `.data/leads`, fora do git) |
+
+Sem nenhum destino, `/api/simulacao` responde 503 em produção (como `/api/contato`). Em
+desenvolvimento o lead só aparece no terminal. **Em desenvolvimento a integração recusa a API de
+produção** (`api.wts.chat`, `api.helena.run`): só funciona com `ATTEMICS_API` apontando para um
+servidor de teste. Com `VITE_SITE_URL` definida, só pedidos vindos desse domínio vão ao Attemics.
+
+## Como testar sem tocar no Attemics de produção
+
+Suba um servidor falso que responda às rotas usadas (painel, campos, contato, busca e criação de
+cartão, anotação) e o site com:
+
+```
+ATTEMICS_TOKEN=teste ATTEMICS_PAINEL_ID=painel-teste ATTEMICS_API=http://localhost:9911 \
+LEADS_WEBHOOK_URL=http://localhost:9911/central LEADS_DIR=/tmp/leads npm run dev
+```
+
+Os testes automáticos (`src/lib/leads/*.test.ts`) usam `fetch` simulado e pasta temporária.
+
+## Limitações
+
+- **Disco persistente**: a caixa de saída é um arquivo por simulação. Em hospedagem sem disco
+  persistente, um lead ainda não entregue se perde se o servidor reiniciar. Com mais de uma
+  instância, use volume compartilhado ou troque `caixa.server.ts` por uma fila.
+- **Limite por endereço** em memória (8 simulações e 20 interesses a cada 10 minutos por IP).
+- **Parcela reduzida e simulação por parcela**: o sistema interno não tem as regras por grupo
+  (percentuais, períodos). O controle "Valor do crédito / Valor da parcela" não foi implementado.
+- **Política de privacidade**: `/politica-de-privacidade`, com link no rodapé e nos avisos dos
+  formulários. Ao mudar o que o site coleta, guarda ou compartilha, atualize a página e a data.
+- **Token do Attemics**: é o mesmo da outra LP, mas lá ele existe só como segredo do Worker na
+  Cloudflare, que não pode ser lido de volta. Precisa ser copiado do Attemics (Ajustes →
+  Integrações → Integração via API) para a variável `ATTEMICS_TOKEN` da hospedagem deste site.
+- Se o cache do radar for renovado entre a etapa 2 e o envio, os números do lead podem diferir
+  levemente dos exibidos; o Radar da etapa 3 usa o mesmo cache e mostra o que foi registrado.

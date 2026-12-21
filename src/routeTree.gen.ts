@@ -10,15 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as RadarDeGruposRouteImport } from './routes/radar-de-grupos'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SimuladorDeLanceRouteImport } from './routes/simulador-de-lance'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiContatoRouteImport } from './routes/api/contato'
+import { Route as ApiSimulacaoRouteImport } from './routes/api/simulacao'
+import { Route as ApiSimulacaoInteresseRouteImport } from './routes/api/simulacao.interesse'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
+  id: '/politica-de-privacidade',
+  path: '/politica-de-privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RadarDeGruposRoute = RadarDeGruposRouteImport.update({
@@ -46,66 +54,96 @@ const ApiContatoRoute = ApiContatoRouteImport.update({
   path: '/api/contato',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSimulacaoRoute = ApiSimulacaoRouteImport.update({
+  id: '/api/simulacao',
+  path: '/api/simulacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSimulacaoInteresseRoute = ApiSimulacaoInteresseRouteImport.update({
+  id: '/interesse',
+  path: '/interesse',
+  getParentRoute: () => ApiSimulacaoRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
+  '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
+  '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
+  '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/politica-de-privacidade'
     | '/radar-de-grupos'
     | '/robots.txt'
     | '/simulador-de-lance'
     | '/sitemap.xml'
     | '/api/contato'
+    | '/api/simulacao'
+    | '/api/simulacao/interesse'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/politica-de-privacidade'
     | '/radar-de-grupos'
     | '/robots.txt'
     | '/simulador-de-lance'
     | '/sitemap.xml'
     | '/api/contato'
+    | '/api/simulacao'
+    | '/api/simulacao/interesse'
   id:
     | '__root__'
     | '/'
+    | '/politica-de-privacidade'
     | '/radar-de-grupos'
     | '/robots.txt'
     | '/simulador-de-lance'
     | '/sitemap.xml'
     | '/api/contato'
+    | '/api/simulacao'
+    | '/api/simulacao/interesse'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   RadarDeGruposRoute: typeof RadarDeGruposRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SimuladorDeLanceRoute: typeof SimuladorDeLanceRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiContatoRoute: typeof ApiContatoRoute
+  ApiSimulacaoRoute: typeof ApiSimulacaoRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -115,6 +153,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politica-de-privacidade': {
+      id: '/politica-de-privacidade'
+      path: '/politica-de-privacidade'
+      fullPath: '/politica-de-privacidade'
+      preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/radar-de-grupos': {
@@ -152,16 +197,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiContatoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/simulacao': {
+      id: '/api/simulacao'
+      path: '/api/simulacao'
+      fullPath: '/api/simulacao'
+      preLoaderRoute: typeof ApiSimulacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/simulacao/interesse': {
+      id: '/api/simulacao/interesse'
+      path: '/interesse'
+      fullPath: '/api/simulacao/interesse'
+      preLoaderRoute: typeof ApiSimulacaoInteresseRouteImport
+      parentRoute: typeof ApiSimulacaoRoute
+    }
   }
 }
 
+interface ApiSimulacaoRouteChildren {
+  ApiSimulacaoInteresseRoute: typeof ApiSimulacaoInteresseRoute
+}
+
+const ApiSimulacaoRouteChildren: ApiSimulacaoRouteChildren = {
+  ApiSimulacaoInteresseRoute: ApiSimulacaoInteresseRoute,
+}
+
+const ApiSimulacaoRouteWithChildren = ApiSimulacaoRoute._addFileChildren(
+  ApiSimulacaoRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   RadarDeGruposRoute: RadarDeGruposRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SimuladorDeLanceRoute: SimuladorDeLanceRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiContatoRoute: ApiContatoRoute,
+  ApiSimulacaoRoute: ApiSimulacaoRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
