@@ -42,8 +42,13 @@ Em desenvolvimento, copie `.env.example` para `.env`. Em produção, as mesmas v
 segredos; `keep_vars` no `wrangler.jsonc` impede que um deploy as apague.
 
 - `VITE_SITE_URL`: URL pública, usada em canonical, JSON-LD, robots e sitemap.
-- `LEADS_WEBHOOK_URL`: destino dos contatos do formulário. Sem ela, `/api/contato`
-  só registra no console em desenvolvimento e responde 503 em produção.
+- `RESEND_API_KEY`: envio dos contatos do formulário por e-mail, pelo Resend, para
+  `administrativo@adamascapital.com.br` (remetente: o mesmo endereço; "responder" vai ao
+  visitante). `CONTATO_EMAIL_PARA` e `CONTATO_EMAIL_DE` trocam destino e remetente em testes e
+  ficam vazias em produção.
+- `LEADS_WEBHOOK_URL`: opcional, sistema central que também recebe os contatos. Basta um dos
+  dois destinos entregar; sem nenhum, `/api/contato` só registra no console em desenvolvimento
+  e responde 503 em produção.
 - `ATTEMICS_TOKEN`, `ATTEMICS_PAINEL_ID` e afins, `LEADS_DIR`: leads da simulação da home
   (ver `docs/leads-e-attemics.md`).
 
