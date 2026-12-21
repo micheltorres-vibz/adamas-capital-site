@@ -4,11 +4,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Contato } from "@/components/sections/Contato";
 import { SimuladorLance } from "@/components/sections/SimuladorLance";
 import { INTERESSE_OUTRO } from "@/lib/conteudo";
-import { SITE_URL, absoluteUrl } from "@/lib/seo";
+import { PAGINAS } from "@/lib/paginas";
+import { ferramentaJsonLd, headDaPagina } from "@/lib/seo";
 
-const TITULO = "Simulador de lance de consórcio | Adamas Capital";
-const DESCRICAO =
-  "Calcule o lance do seu consórcio: quanto sai do bolso, quanto pode sair da própria carta, o saldo que resta e como ficam as parcelas depois do lance.";
+const PAGINA = PAGINAS.simuladorDeLance;
 
 const CONTA = [
   {
@@ -37,17 +36,15 @@ const CONTA = [
 ];
 
 export const Route = createFileRoute("/simulador-de-lance")({
-  head: () => ({
-    meta: [
-      { title: TITULO },
-      { name: "description", content: DESCRICAO },
-      { property: "og:title", content: TITULO },
-      { property: "og:description", content: DESCRICAO },
-      { name: "twitter:title", content: TITULO },
-      { name: "twitter:description", content: DESCRICAO },
-    ],
-    links: SITE_URL ? [{ rel: "canonical", href: absoluteUrl("/simulador-de-lance") }] : [],
-  }),
+  head: () =>
+    headDaPagina(PAGINA, {
+      entidades: [
+        ferramentaJsonLd(PAGINA, {
+          nome: "Simulador de lance de consórcio",
+          descricao: PAGINA.descricao,
+        }),
+      ],
+    }),
   component: PaginaSimuladorLance,
 });
 

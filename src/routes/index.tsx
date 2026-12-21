@@ -9,7 +9,8 @@ import { Contato } from "@/components/sections/Contato";
 import { Hero } from "@/components/sections/Hero";
 import { CAMINHOS, INTERESSE_OUTRO } from "@/lib/conteudo";
 import type { ContextoContato } from "@/lib/contato";
-import { SITE_URL, absoluteUrl } from "@/lib/seo";
+import { PAGINAS } from "@/lib/paginas";
+import { headDaPagina } from "@/lib/seo";
 
 const buscaHome = z.object({
   /**
@@ -23,9 +24,7 @@ const PEDIDO_HOME_EQUITY = "Quero saber mais sobre crédito com garantia de imó
 
 export const Route = createFileRoute("/")({
   validateSearch: (busca) => buscaHome.parse(busca),
-  head: () => ({
-    links: SITE_URL ? [{ rel: "canonical", href: absoluteUrl("/") }] : [],
-  }),
+  head: () => headDaPagina(PAGINAS.home),
   component: Home,
 });
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 
 import { Contato } from "@/components/sections/Contato";
@@ -15,21 +15,21 @@ import {
 import {
   ASSEMBLEIAS_GRUPO_NOVO,
   FASES,
+  FILTRO_PADRAO,
   ORDENS,
   SEGMENTOS,
   TOLERANCIA_CREDITO,
   type CondicaoPublica,
 } from "@/lib/mercado/radar";
-import { consultarRadar, filtroRadarSchema } from "@/lib/mercado/radar.functions";
+import { consultarRadar, filtroRadarSchema, type FiltroRadar } from "@/lib/mercado/radar.functions";
 import { ESCALAS } from "@/lib/mercado/escalas";
 import { CHAVE_SESSAO_LEAD, ENDPOINT_INTERESSE, type LeadDaSessao } from "@/lib/leads/simulacao";
 import type { ContextoContato } from "@/lib/contato";
 import { enviarEvento } from "@/lib/gtm";
-import { SITE_URL, absoluteUrl } from "@/lib/seo";
+import { PAGINAS } from "@/lib/paginas";
+import { ferramentaJsonLd, headDaPagina } from "@/lib/seo";
 
-const TITULO = "Radar de grupos de consórcio | Adamas Capital";
-const DESCRICAO =
-  "Veja as condições de consórcio mais atrativas para o crédito que você procura: parcela estimada, prazo, taxa de administração e ritmo de contemplação, com dados do Banco Central.";
+const PAGINA = PAGINAS.radarDeGrupos;
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
@@ -45,20 +45,25 @@ const ritmoFormatado = new Intl.NumberFormat("pt-BR", {
 });
 
 export const Route = createFileRoute("/radar-de-grupos")({
-  validateSearch: (busca) => filtroRadarSchema.parse(busca),
+  validateSearch: (busca: Partial<FiltroRadar>): FiltroRadar => filtroRadarSchema.parse(busca),
+  /*
+   * Os filtros padrão ficam implícitos no endereço. Sem isto o servidor responde 307
+   * de `/radar-de-grupos` para a versão com `?segmento=…&fase=…&ordem=…`, e o
+   * endereço do sitemap e do canonical deixa de responder 200.
+   */
+  search: { middlewares: [stripSearchParams(FILTRO_PADRAO)] },
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) => consultarRadar({ data: deps }),
-  head: () => ({
-    meta: [
-      { title: TITULO },
-      { name: "description", content: DESCRICAO },
-      { property: "og:title", content: TITULO },
-      { property: "og:description", content: DESCRICAO },
-      { name: "twitter:title", content: TITULO },
-      { name: "twitter:description", content: DESCRICAO },
-    ],
-    links: SITE_URL ? [{ rel: "canonical", href: absoluteUrl("/radar-de-grupos") }] : [],
-  }),
+  // O canonical é sempre o endereço sem filtros: as combinações não viram páginas novas.
+  head: () =>
+    headDaPagina(PAGINA, {
+      entidades: [
+        ferramentaJsonLd(PAGINA, {
+          nome: "Radar de grupos de consórcio",
+          descricao: PAGINA.descricao,
+        }),
+      ],
+    }),
   component: PaginaRadar,
 });
 

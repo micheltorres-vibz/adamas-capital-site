@@ -27,6 +27,19 @@ export type GrupoSite = {
   defasada: boolean;
 };
 
+/**
+ * Filtros que valem quando o endereço não traz nenhum. Ficam implícitos na URL do radar:
+ * `/radar-de-grupos` já é imóveis, grupos novos, menor taxa.
+ */
+export const FILTRO_PADRAO = { segmento: "imoveis", fase: "novos", ordem: "taxa" } as const;
+
+/** Endereço do radar para um tipo de bem, sem o parâmetro quando é o padrão. */
+export function enderecoDoRadar(segmento: string) {
+  return segmento === FILTRO_PADRAO.segmento
+    ? "/radar-de-grupos"
+    : `/radar-de-grupos?segmento=${segmento}`;
+}
+
 export const SEGMENTOS = [
   { id: "imoveis", codigo: 1, nome: "Imóveis" },
   { id: "automoveis", codigo: 3, nome: "Automóveis" },

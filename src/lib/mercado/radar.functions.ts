@@ -3,16 +3,16 @@ import { z } from "zod";
 
 import { CREDITO_MAXIMO } from "@/lib/mercado/escalas";
 import { consultarCondicoes } from "@/lib/mercado/consulta.server";
-import { FASES, ORDENS, SEGMENTOS } from "@/lib/mercado/radar";
+import { FASES, FILTRO_PADRAO, ORDENS, SEGMENTOS } from "@/lib/mercado/radar";
 
 const ids = <T extends string>(lista: ReadonlyArray<{ id: T }>) =>
   lista.map((item) => item.id) as [T, ...T[]];
 
 export const filtroRadarSchema = z.object({
-  segmento: z.enum(ids(SEGMENTOS)).catch("imoveis"),
+  segmento: z.enum(ids(SEGMENTOS)).catch(FILTRO_PADRAO.segmento),
   credito: z.coerce.number().int().positive().max(CREDITO_MAXIMO).optional().catch(undefined),
-  fase: z.enum(ids(FASES)).catch("novos"),
-  ordem: z.enum(ids(ORDENS)).catch("taxa"),
+  fase: z.enum(ids(FASES)).catch(FILTRO_PADRAO.fase),
+  ordem: z.enum(ids(ORDENS)).catch(FILTRO_PADRAO.ordem),
   /** De onde o visitante veio (ex.: "home"); segue para o lead, não para a consulta. */
   origem: z
     .string()
@@ -22,6 +22,8 @@ export const filtroRadarSchema = z.object({
   /** Referência da simulação que gerou um lead (busca da home). */
   ref: z.string().uuid().optional().catch(undefined),
 });
+
+export type FiltroRadar = z.infer<typeof filtroRadarSchema>;
 
 export const consultarRadar = createServerFn({ method: "GET" })
   .inputValidator((entrada: unknown) => filtroRadarSchema.parse(entrada))

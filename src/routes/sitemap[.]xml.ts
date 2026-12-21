@@ -1,27 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { LISTA_DE_PAGINAS } from "@/lib/paginas";
 import { origemDoSite } from "@/lib/seo";
-
-/** Páginas estáticas. Acrescente aqui cada rota nova; o blog entrará via CMS. */
-const PAGINAS = [
-  { path: "/", priority: "1.0", changefreq: "monthly" },
-  { path: "/simulador-de-lance", priority: "0.8", changefreq: "monthly" },
-  { path: "/radar-de-grupos", priority: "0.8", changefreq: "monthly" },
-  { path: "/quem-somos", priority: "0.7", changefreq: "monthly" },
-  { path: "/politica-de-privacidade", priority: "0.3", changefreq: "yearly" },
-];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async ({ request }) => {
         const origem = origemDoSite(request);
-        const urls = PAGINAS.map((pagina) =>
+        // Só páginas do registro (src/lib/paginas.ts): públicas, canônicas e prontas.
+        const urls = LISTA_DE_PAGINAS.map((pagina) =>
           [
             "  <url>",
-            `    <loc>${origem}${pagina.path}</loc>`,
-            `    <changefreq>${pagina.changefreq}</changefreq>`,
-            `    <priority>${pagina.priority}</priority>`,
+            `    <loc>${origem}${pagina.caminho}</loc>`,
+            `    <lastmod>${pagina.atualizadoEm}</lastmod>`,
+            `    <changefreq>${pagina.sitemap.frequencia}</changefreq>`,
+            `    <priority>${pagina.sitemap.prioridade}</priority>`,
             "  </url>",
           ].join("\n"),
         );

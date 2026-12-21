@@ -14,64 +14,46 @@ import {
 import { Contato } from "@/components/sections/Contato";
 import { INTERESSE_OUTRO } from "@/lib/conteudo";
 import type { ContextoContato } from "@/lib/contato";
-import { SOCIOS } from "@/lib/quem-somos";
+import { SOCIOS, srcPadrao } from "@/lib/quem-somos";
 import { capturarRastreamento } from "@/lib/rastreamento";
-import { ORG_NAME, SITE_URL, absoluteUrl, jsonLdScript } from "@/lib/seo";
+import { PAGINAS } from "@/lib/paginas";
+import { IDS, absoluteUrl, headDaPagina } from "@/lib/seo";
 
-const CAMINHO = "/quem-somos";
-const TITULO = "Quem Somos | Adamas Capital";
-const DESCRICAO =
-  "Conheça a história da Adamas Capital, nossa liderança e como unimos experiência, tecnologia e inteligência de mercado para ajudar você a construir patrimônio.";
+const PAGINA = PAGINAS.quemSomos;
 
 /** O formulário desta página identifica a Quem Somos como ponto de origem do contato. */
 const CONTEXTO: ContextoContato = { origem: "quem-somos" };
 
 /**
- * AboutPage ligada à Organization que o __root já publica (mesmo @id), com os dois
- * sócios. Só fatos do conteúdo aprovado: nada de datas, endereços ou números extras.
+ * Os dois sócios, com os mesmos `@id` que a Organization do __root usa em `founder`.
+ * Só fatos do conteúdo aprovado e perfis confirmados: nada de datas, endereços ou
+ * números extras.
  */
-function aboutPageJsonLd() {
-  const org = SITE_URL ? { "@id": `${SITE_URL}/#organization` } : { name: ORG_NAME };
-  const pessoas = SOCIOS.map((socio) => ({
+function pessoasJsonLd() {
+  return SOCIOS.map((socio) => ({
     "@type": "Person",
-    ...(SITE_URL ? { "@id": `${absoluteUrl(CAMINHO)}#${socio.id}` } : {}),
+    "@id": IDS.pessoa(socio.id),
     name: socio.nome,
-    jobTitle: socio.cargo,
     ...(socio.id === "henrique-verardo" ? { alternateName: "O Padre do Consórcio" } : {}),
-    worksFor: org,
+    jobTitle: socio.cargo,
+    description: socio.bio[0],
+    url: `${absoluteUrl(PAGINA.caminho)}#${socio.id}`,
+    ...(socio.foto ? { image: absoluteUrl(srcPadrao(socio.foto)) } : {}),
+    worksFor: { "@id": IDS.organizacao },
     ...(socio.linkedin ? { sameAs: [socio.linkedin] } : {}),
   }));
-  return {
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
-    name: TITULO,
-    description: DESCRICAO,
-    inLanguage: "pt-BR",
-    ...(SITE_URL ? { url: absoluteUrl(CAMINHO) } : {}),
-    about: {
-      "@type": "Organization",
-      ...org,
-      name: ORG_NAME,
-      founder: pessoas[0],
-    },
-    mentions: pessoas,
-  };
 }
 
 export const Route = createFileRoute("/quem-somos")({
-  head: () => ({
-    meta: [
-      { title: TITULO },
-      { name: "description", content: DESCRICAO },
-      { property: "og:title", content: TITULO },
-      { property: "og:description", content: DESCRICAO },
-      ...(SITE_URL ? [{ property: "og:url", content: absoluteUrl(CAMINHO) }] : []),
-      { name: "twitter:title", content: TITULO },
-      { name: "twitter:description", content: DESCRICAO },
-    ],
-    links: SITE_URL ? [{ rel: "canonical", href: absoluteUrl(CAMINHO) }] : [],
-    scripts: [jsonLdScript(aboutPageJsonLd())],
-  }),
+  head: () =>
+    headDaPagina(PAGINA, {
+      sobreAPagina: {
+        about: { "@id": IDS.organizacao },
+        mainEntity: { "@id": IDS.organizacao },
+        mentions: SOCIOS.map((socio) => ({ "@id": IDS.pessoa(socio.id) })),
+      },
+      entidades: pessoasJsonLd(),
+    }),
   component: PaginaQuemSomos,
 });
 

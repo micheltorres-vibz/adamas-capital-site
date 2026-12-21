@@ -1,3 +1,5 @@
+import { enderecoDoRadar } from "@/lib/mercado/radar";
+
 /** Situações em que o visitante se reconhece. A ordem é a da página inicial. */
 export const CAMINHOS = [
   { id: "adquirir-bem", texto: "Quero adquirir um imóvel ou outro bem" },
@@ -102,7 +104,7 @@ export const MENU_PRINCIPAL: readonly GrupoMenu[] = [
     id: "consorcios",
     rotulo: "Consórcios",
     itens: [
-      ...CATEGORIAS.map((c) => ({ rotulo: c.nome, href: `/radar-de-grupos?segmento=${c.id}` })),
+      ...CATEGORIAS.map((c) => ({ rotulo: c.nome, href: enderecoDoRadar(c.id) })),
       { rotulo: "Máquinas e equipamentos", href: null },
     ],
   },

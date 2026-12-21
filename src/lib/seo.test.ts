@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+
+import { textoLlms } from "@/lib/llms";
+import { LISTA_DE_PAGINAS, PAGINAS } from "@/lib/paginas";
+import { headDaPagina, jsonLdScript } from "@/lib/seo";
+
+describe("jsonLdScript", () => {
+  it("não deixa o conteúdo fechar a tag script", () => {
+    const { children } = jsonLdScript({ nome: "</script><script>alert(1)</script>" });
+    expect(children).not.toContain("<");
+    expect(JSON.parse(children)).toEqual({ nome: "</script><script>alert(1)</script>" });
+  });
+});
+
+describe("registro de páginas", () => {
+  it("tem títulos, descrições e caminhos únicos", () => {
+    for (const campo of ["caminho", "titulo", "descricao"] as const) {
+      const valores = LISTA_DE_PAGINAS.map((p) => p[campo]);
+      expect(new Set(valores).size).toBe(valores.length);
+    }
+  });
+
+  it("usa datas reais no formato AAAA-MM-DD", () => {
+    for (const pagina of LISTA_DE_PAGINAS) {
+      expect(pagina.atualizadoEm).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+});
+
+describe("headDaPagina", () => {
+  const head = headDaPagina(PAGINAS.quemSomos);
+  const valor = (chave: string) =>
+    head.meta.find((m) => m.name === chave || m.property === chave)?.content;
+
+  it("traz título, descrição e cartão grande de compartilhamento", () => {
+    expect(head.meta[0]).toEqual({ title: PAGINAS.quemSomos.titulo });
+    expect(valor("description")).toBe(PAGINAS.quemSomos.descricao);
+    expect(valor("twitter:card")).toBe("summary_large_image");
+    expect(valor("og:image:width")).toBe("1200");
+    expect(valor("og:image:height")).toBe("630");
+    expect(valor("robots")).toContain("max-image-preview:large");
+  });
+
+  it("publica a página e a trilha num só grafo", () => {
+    const grafo = JSON.parse(head.scripts[0].children) as { "@graph": { "@type": string }[] };
+    expect(grafo["@graph"].map((e) => e["@type"])).toEqual(["AboutPage", "BreadcrumbList"]);
+  });
+
+  it("a home não tem trilha", () => {
+    const grafo = JSON.parse(headDaPagina(PAGINAS.home).scripts[0].children) as {
+      "@graph": { "@type": string }[];
+    };
+    expect(grafo["@graph"].map((e) => e["@type"])).toEqual(["WebPage"]);
+  });
+});
+
+describe("textoLlms", () => {
+  it("lista todas as páginas do registro com endereço absoluto", () => {
+    const texto = textoLlms("https://exemplo.com.br");
+    expect(texto.startsWith("# Adamas Capital\n")).toBe(true);
+    for (const pagina of LISTA_DE_PAGINAS) {
+      expect(texto).toContain(`(https://exemplo.com.br${pagina.caminho})`);
+    }
+  });
+});

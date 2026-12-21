@@ -1,27 +1,14 @@
 import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SITE_URL, absoluteUrl } from "@/lib/seo";
-
-const TITULO = "Política de Privacidade | Adamas Capital";
-const DESCRICAO =
-  "Como a Adamas Capital trata as informações de quem usa o site: medição das visitas, dados dos formulários e simulações, e o compromisso de não compartilhar os seus dados.";
+import { PAGINAS } from "@/lib/paginas";
+import { headDaPagina } from "@/lib/seo";
 
 const ATUALIZACAO = "21 de dezembro de 2026";
 const EMAIL = "privacidade@adamascapital.com.br";
 
 export const Route = createFileRoute("/politica-de-privacidade")({
-  head: () => ({
-    meta: [
-      { title: TITULO },
-      { name: "description", content: DESCRICAO },
-      { property: "og:title", content: TITULO },
-      { property: "og:description", content: DESCRICAO },
-      { name: "twitter:title", content: TITULO },
-      { name: "twitter:description", content: DESCRICAO },
-    ],
-    links: SITE_URL ? [{ rel: "canonical", href: absoluteUrl("/politica-de-privacidade") }] : [],
-  }),
+  head: () => headDaPagina(PAGINAS.politicaDePrivacidade),
   component: PaginaPrivacidade,
 });
 
