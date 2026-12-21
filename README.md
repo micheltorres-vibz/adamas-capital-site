@@ -27,6 +27,7 @@ Cada push no `main` publica o site em adamascapital.com.br pelo **Workers Builds
 | Deploy command | `npx wrangler deploy --config .output/server/wrangler.json` |
 | Root directory | `/` |
 | Builds de outras branches | desligado (sem `workers.dev` nem URLs de prévia) |
+| Token de API | `adamas-capital-site build token` (criado pelo painel, só para este Worker) |
 
 O Node da build é o de `.node-version` (24). As variáveis públicas do build (`VITE_*`) vêm do
 `.env.production` versionado; os segredos continuam no painel do Worker. Teste falhando interrompe
