@@ -46,7 +46,7 @@ type IdSecao = (typeof SECOES)[number]["id"];
 const RESUMO = [
   "Pedimos só o necessário para responder ao seu pedido: nome e telefone ou WhatsApp, e o que você procura.",
   "Usamos os dados para atender você e montar a proposta. Não vendemos dados pessoais.",
-  "O site não usa cookies de publicidade nem de estatística de terceiros.",
+  "Cookies de estatística e de publicidade só são usados se você permitir, e você pode mudar de ideia quando quiser.",
   "Você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento, sem custo.",
 ];
 
@@ -66,6 +66,13 @@ const FINALIDADES = [
     finalidade: "Saber de qual campanha ou anúncio a visita veio, para avaliar nossos canais",
     dados: "Parâmetros de campanha e identificadores de clique de anúncios",
     base: "Legítimo interesse (art. 7º, IX)",
+  },
+  {
+    finalidade:
+      "Medir as visitas ao site e o resultado das nossas campanhas, com ferramentas do Google e de plataformas de anúncio",
+    dados:
+      "Páginas visitadas, dados técnicos do navegador e do aparelho, identificadores de cookies e eventos como o envio de um formulário, sem nome, telefone ou e-mail",
+    base: "Consentimento (art. 7º, I), dado no aviso de cookies e revogável a qualquer momento",
   },
   {
     finalidade: "Manter o site seguro, evitar envios automáticos e abusos",
@@ -193,6 +200,19 @@ function PaginaPrivacidade() {
                 identificadores de clique do Google e da Meta que vêm no endereço, para saber de
                 onde veio o contato.
               </li>
+              <li>
+                <strong className="font-semibold">Estatística e publicidade:</strong> somente se
+                você permitir no aviso de cookies, as páginas que você visita e as ações no site
+                (como enviar um formulário) são medidas por ferramentas do Google e de plataformas
+                de anúncio. Veja a seção{" "}
+                <a
+                  href="#navegador"
+                  className="font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-4"
+                >
+                  Cookies e armazenamento no navegador
+                </a>
+                .
+              </li>
             </ul>
 
             <h3 className="mt-2 font-semibold">O que o site não pede</h3>
@@ -252,6 +272,12 @@ function PaginaPrivacidade() {
                 contratado.
               </li>
               <li>
+                <strong className="font-semibold">Google e plataformas de anúncio</strong> (como a
+                Meta), somente se você permitir os cookies de estatística ou de publicidade. Eles
+                recebem dados de navegação e de uso do site, nunca o seu nome, telefone ou e-mail, e
+                tratam esses dados também de acordo com as políticas de privacidade deles.
+              </li>
+              <li>
                 <strong className="font-semibold">
                   Administradoras de consórcio e instituições parceiras
                 </strong>
@@ -277,10 +303,14 @@ function PaginaPrivacidade() {
 
           <Secao id="navegador">
             <p>
-              O site não usa cookies de publicidade nem ferramentas de estatística de terceiros.
-              Para funcionar, ele guarda duas informações no armazenamento do seu próprio navegador:
+              Para funcionar, o site guarda três informações no armazenamento do seu próprio
+              navegador:
             </p>
             <ul className="lista">
+              <li>
+                <strong className="font-semibold">Sua escolha sobre cookies</strong>, por até 12
+                meses, para não perguntar de novo a cada visita.
+              </li>
               <li>
                 <strong className="font-semibold">Origem da visita</strong> (parâmetros de campanha
                 e identificadores de clique), por até 90 dias. Assim, se você voltar depois e pedir
@@ -293,12 +323,26 @@ function PaginaPrivacidade() {
               </li>
             </ul>
             <p>
-              Você pode apagar essas informações a qualquer momento nas configurações do navegador,
-              limpando os dados do site. O site continua funcionando normalmente.
+              O site carrega o Google Tag Manager, a ferramenta que organiza os códigos de medição.
+              Ele não grava cookies por conta própria. Os cookies de terceiros só são gravados se
+              você permitir no aviso que aparece na primeira visita:
             </p>
+            <ul className="lista">
+              <li>
+                <strong className="font-semibold">Estatística:</strong> contam visitas e páginas
+                vistas, para entendermos o que funciona no site (por exemplo, Google Analytics).
+              </li>
+              <li>
+                <strong className="font-semibold">Publicidade:</strong> medem o resultado dos
+                anúncios e permitem mostrar anúncios a quem já visitou o site (por exemplo, Google
+                Ads e Meta).
+              </li>
+            </ul>
             <p>
-              Se no futuro passarmos a usar cookies de estatística ou de publicidade, esta política
-              será atualizada antes, e pediremos o seu consentimento quando a lei exigir.
+              Enquanto você não permitir, essas ferramentas não gravam cookies no seu navegador.
+              Recusar não muda nada no uso do site. Você pode mudar a sua escolha a qualquer momento
+              pelo link &ldquo;Preferências de cookies&rdquo;, no rodapé de todas as páginas, ou
+              apagar tudo limpando os dados do site nas configurações do navegador.
             </p>
           </Secao>
 

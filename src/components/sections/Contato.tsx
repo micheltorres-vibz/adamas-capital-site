@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { botao } from "@/components/ui/botao";
 import { CAMINHOS, INTERESSE_OUTRO } from "@/lib/conteudo";
 import { contatoSchema, type ContextoContato } from "@/lib/contato";
+import { enviarEvento } from "@/lib/gtm";
 
 type ContatoProps = {
   interesse: string;
@@ -51,6 +52,14 @@ export function Contato({ interesse, onInteresse, mensagem, onMensagem, contexto
         body: JSON.stringify(resultado.data),
       });
       setEstado(resposta.ok ? "enviado" : "erro");
+      if (resposta.ok) {
+        // Só categorias: nada de nome, telefone ou e-mail no dataLayer.
+        enviarEvento("generate_lead", {
+          formulario: "contato",
+          interesse: resultado.data.interesse,
+          origem: resultado.data.contexto?.origem,
+        });
+      }
     } catch {
       setEstado("erro");
     }

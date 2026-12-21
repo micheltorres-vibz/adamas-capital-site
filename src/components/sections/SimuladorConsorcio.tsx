@@ -44,6 +44,7 @@ import {
 } from "@/lib/mercado/escalas";
 import type { Observacao, RadarPublico, SegmentoId } from "@/lib/mercado/radar";
 import { consultarRadar } from "@/lib/mercado/radar.functions";
+import { enviarEvento } from "@/lib/gtm";
 import { capturarRastreamento } from "@/lib/rastreamento";
 import { cn } from "@/lib/utils";
 
@@ -294,6 +295,12 @@ export function SimuladorConsorcio() {
       // Envio repetido da mesma simulação: o servidor devolve a referência que já existia.
       const { ref } = (await resposta.json().catch(() => ({}))) as { ref?: string };
       const referencia = ref ?? etapa.ref;
+      enviarEvento("generate_lead", {
+        formulario: "simulacao",
+        segmento: etapa.filtro.segmento,
+        credito: etapa.filtro.credito,
+        resultado: etapa.consulta.estado,
+      });
       const primeiroNome = nome.trim().split(/\s+/)[0];
       try {
         const lead: LeadDaSessao = { ref: referencia, primeiroNome };

@@ -1,4 +1,5 @@
 import { Logo } from "@/components/layout/Logo";
+import { GTM_ATIVO, abrirPreferenciasDeCookies } from "@/lib/gtm";
 import { NAVEGACAO } from "@/lib/conteudo";
 
 export function Footer() {
@@ -41,6 +42,18 @@ export function Footer() {
               >
                 Política de Privacidade
               </a>
+              {GTM_ATIVO ? (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <button
+                    type="button"
+                    onClick={abrirPreferenciasDeCookies}
+                    className="cursor-pointer font-medium text-white underline-offset-8 decoration-gold decoration-[1.5px] hover:underline"
+                  >
+                    Preferências de cookies
+                  </button>
+                </>
+              ) : null}
             </p>
             <p>Operações sujeitas a análise e aprovação das instituições parceiras.</p>
           </div>

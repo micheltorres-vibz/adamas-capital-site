@@ -1,10 +1,13 @@
-import { Outlet, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { Outlet, createRootRoute, HeadContent, Scripts, useRouter } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { AvisoCookies } from "@/components/layout/AvisoCookies";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PaginaAviso } from "@/components/layout/PaginaAviso";
 import { botao } from "@/components/ui/botao";
+import { GTM_ATIVO, enderecoSemDadosPrivados, enviarEvento, scriptInicialGtm } from "@/lib/gtm";
 import { ORG_NAME, SITE_DESCRIPTION, SITE_TITLE, buildOrgJsonLd, jsonLdScript } from "@/lib/seo";
 
 function NotFoundComponent() {
@@ -56,6 +59,18 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang="pt-BR">
       <head>
         <HeadContent />
+        {/*
+         * GTM fica no shell, fora do `head` das rotas: lá o roteador recria os scripts
+         * a cada troca de página, e o contêiner carregaria de novo (visitas em dobro).
+         * Aqui o React só hidrata e não executa outra vez.
+         */}
+        {GTM_ATIVO ? (
+          <script
+            id="gtm-inicial"
+            dangerouslySetInnerHTML={{ __html: scriptInicialGtm() }}
+            suppressHydrationWarning
+          />
+        ) : null}
       </head>
       <body>
         {children}
@@ -65,7 +80,31 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * A primeira página o próprio GTM conta (gtm.js). As trocas de página feitas
+ * pelo roteador, sem recarregar, viram `virtual_page_view` no dataLayer. Só
+ * conta mudança de caminho: filtros do radar e âncoras não são página nova.
+ */
+function useVisualizacoesDePagina() {
+  const router = useRouter();
+  useEffect(() => {
+    if (!GTM_ATIVO) return;
+    return router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
+      if (!fromLocation || !pathChanged) return;
+      // O título da página nova é aplicado logo depois da renderização.
+      requestAnimationFrame(() =>
+        enviarEvento("virtual_page_view", {
+          page_location: enderecoSemDadosPrivados(),
+          page_path: location.pathname,
+          page_title: document.title,
+        }),
+      );
+    });
+  }, [router]);
+}
+
 function RootComponent() {
+  useVisualizacoesDePagina();
   return (
     <>
       <Header />
@@ -73,6 +112,7 @@ function RootComponent() {
         <Outlet />
       </main>
       <Footer />
+      <AvisoCookies />
     </>
   );
 }

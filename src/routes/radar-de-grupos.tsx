@@ -24,6 +24,7 @@ import { consultarRadar, filtroRadarSchema } from "@/lib/mercado/radar.functions
 import { ESCALAS } from "@/lib/mercado/escalas";
 import { CHAVE_SESSAO_LEAD, ENDPOINT_INTERESSE, type LeadDaSessao } from "@/lib/leads/simulacao";
 import type { ContextoContato } from "@/lib/contato";
+import { enviarEvento } from "@/lib/gtm";
 import { SITE_URL, absoluteUrl } from "@/lib/seo";
 
 const TITULO = "Radar de grupos de consórcio | Adamas Capital";
@@ -119,6 +120,13 @@ function PaginaRadar() {
         }),
       });
       setInteresses((atual) => ({ ...atual, [chave]: resposta.ok ? "ok" : "erro" }));
+      if (resposta.ok) {
+        enviarEvento("interesse_condicao", {
+          segmento: radar.segmento,
+          credito: radar.credito,
+          fase: radar.fase,
+        });
+      }
     } catch {
       setInteresses((atual) => ({ ...atual, [chave]: "erro" }));
     } finally {
