@@ -14,6 +14,26 @@ Outros comandos: `npm run build` (Worker em `.output/`), `npm run preview` (buil
 o Worker no runtime da Cloudflare), `npm run deploy` (build + `wrangler deploy`), `npm run typecheck`,
 `npm run lint`, `npm run format`, `npm test`.
 
+## Publicação
+
+Cada push no `main` publica o site em adamascapital.com.br pelo **Workers Builds** da Cloudflare
+(painel → Workers & Pages → `adamas-capital-site` → Settings → Build), ligado ao repositório
+`micheltorres-vibz/adamas-capital-site`:
+
+| Campo | Valor |
+|---|---|
+| Branch de produção | `main` |
+| Build command | `npm test && npm run build` |
+| Deploy command | `npx wrangler deploy --config .output/server/wrangler.json` |
+| Root directory | `/` |
+| Builds de outras branches | desligado (sem `workers.dev` nem URLs de prévia) |
+
+O Node da build é o de `.node-version` (24). As variáveis públicas do build (`VITE_*`) vêm do
+`.env.production` versionado; os segredos continuam no painel do Worker. Teste falhando interrompe
+a publicação. `npm run deploy` segue funcionando para publicar à mão desta máquina.
+
+Como o `main` vai direto para produção, trabalho em revisão fica numa branch até ser aprovado.
+
 ## Configuração
 
 Em desenvolvimento, copie `.env.example` para `.env`. Em produção, as mesmas variáveis (menos
