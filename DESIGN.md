@@ -96,6 +96,35 @@ Favicon: `favicon.svg`. Não recolorir fora das variações existentes.
 
 Lista em linhas com fios, sem cartões e sem numeração. Cada linha é uma condição, nunca um grupo identificado: a parcela estimada abre a linha em tamanho maior, seguida de prazo, taxa de administração e contemplações por mês. Em telas largas há cabeçalho de colunas com fio azul embaixo; em telas estreitas, a linha vira uma grade de duas colunas com o rótulo acima do valor. Números em `tabular-nums`. A ação da linha ("Quero esta condição") é um link em `gold-700` com seta, não um botão. Abaixo da lista vão sempre a fonte, a data-base e as ressalvas, em texto pequeno `muted`.
 
+## Página Quem Somos (`/quem-somos`)
+
+Ritmo próprio, alternando claro e azul: abertura tipográfica (papel, com a frase
+final num bloco azul flutuante e a flor-de-lis dourada como marca-d'água),
+faixa de indicadores, história (branco), como trabalhamos (faixa azul),
+liderança (papel), parcerias (branco), valores (papel), propósito (bloco azul
+flutuante) e o formulário de contato. Conteúdo atualizável em
+`src/lib/quem-somos.ts`; seções em `src/components/quem-somos/`.
+
+Exceções a este documento, pedidas no briefing da página (21/12/2026):
+
+- **Rótulo em caixa alta** acima do título de todas as seções
+  (`Rotulo.tsx`): mesmo desenho do rótulo da home, com filete de 1,5rem à
+  frente; `gold-700` no claro, `gold` no azul. Fora desta página, continua
+  restrito à primeira dobra da home.
+- **Números institucionais em Gloock**, por serem títulos: patrimônio em
+  destaque (até 7,25rem), os demais menores, com filetes verticais. O prefixo
+  "+R$" fica em Figtree 600 `gold-700`, porque o "$" da Gloock se confunde com
+  um "S". O valor final está no HTML; a contagem (900ms, uma vez) só roda se a
+  faixa estiver abaixo da dobra e sem movimento reduzido.
+
+Fotos reais em `public/quem-somos/` (WebP, `srcset`, `width`/`height`):
+retratos dos sócios em preto e branco, 4:5, fundo escuro, com o mesmo peso; na
+história, a foto atual (colorida, 3:2) manda e a de 2016 (P&B) entra menor,
+sobreposta com moldura branca. Sem foto, o retrato vira o símbolo azul sobre
+`stone`. Competências: lista numerada 2×2 com filetes sobre o azul. Valores:
+lista de definição com o nome em Gloock à esquerda. Parcerias: grade fixa 3×3,
+filetes só entre as marcas, sem movimento.
+
 ## Logos de terceiros
 
 Faixa "Administradoras credenciadas" (`src/components/sections/Administradoras.tsx`):

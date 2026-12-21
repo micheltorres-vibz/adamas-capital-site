@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as QuemSomosRouteImport } from './routes/quem-somos'
 import { Route as RadarDeGruposRouteImport } from './routes/radar-de-grupos'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SimuladorDeLanceRouteImport } from './routes/simulador-de-lance'
@@ -27,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
   id: '/politica-de-privacidade',
   path: '/politica-de-privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuemSomosRoute = QuemSomosRouteImport.update({
+  id: '/quem-somos',
+  path: '/quem-somos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RadarDeGruposRoute = RadarDeGruposRouteImport.update({
@@ -68,6 +74,7 @@ const ApiSimulacaoInteresseRoute = ApiSimulacaoInteresseRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/politica-de-privacidade'
+    | '/quem-somos'
     | '/radar-de-grupos'
     | '/robots.txt'
     | '/simulador-de-lance'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/politica-de-privacidade'
+    | '/quem-somos'
     | '/radar-de-grupos'
     | '/robots.txt'
     | '/simulador-de-lance'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/politica-de-privacidade'
+    | '/quem-somos'
     | '/radar-de-grupos'
     | '/robots.txt'
     | '/simulador-de-lance'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  QuemSomosRoute: typeof QuemSomosRoute
   RadarDeGruposRoute: typeof RadarDeGruposRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SimuladorDeLanceRoute: typeof SimuladorDeLanceRoute
@@ -160,6 +173,13 @@ declare module '@tanstack/react-router' {
       path: '/politica-de-privacidade'
       fullPath: '/politica-de-privacidade'
       preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quem-somos': {
+      id: '/quem-somos'
+      path: '/quem-somos'
+      fullPath: '/quem-somos'
+      preLoaderRoute: typeof QuemSomosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/radar-de-grupos': {
@@ -229,6 +249,7 @@ const ApiSimulacaoRouteWithChildren = ApiSimulacaoRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  QuemSomosRoute: QuemSomosRoute,
   RadarDeGruposRoute: RadarDeGruposRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SimuladorDeLanceRoute: SimuladorDeLanceRoute,

@@ -70,6 +70,8 @@ O Michel confirmou que existem, mas ainda não foram entregues ao projeto:
 
 Até serem fornecidos, nenhum número, depoimento, nome de parceiro ou logo de terceiro pode aparecer no site. Não fabricar.
 
+Entregues em 21/12/2026, no briefing da página Quem Somos: três indicadores da Adamas (+R$ 100 milhões em patrimônio estruturado, +150 clientes atendidos, 5 anos de experiência no mercado de consórcios), centralizados em `src/lib/quem-somos.ts`. "Patrimônio estruturado" não é patrimônio sob gestão, e os 5 anos são de mercado, não idade do CNPJ. Instituições parceiras: por ora, só as administradoras credenciadas. Depoimentos seguem pendentes.
+
 ## Product Principles
 
 1. Cada página leva a uma ação: simular, diagnosticar ou falar com a empresa.

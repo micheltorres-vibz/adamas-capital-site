@@ -150,7 +150,11 @@ export const MENU_PRINCIPAL: readonly GrupoMenu[] = [
     id: "a-adamas",
     rotulo: "A Adamas",
     itens: [
-      { rotulo: "Empresa", href: null },
+      {
+        rotulo: "Quem Somos",
+        descricao: "História, liderança e como trabalhamos",
+        href: "/quem-somos",
+      },
       { rotulo: "Tecnologia", href: null },
       { rotulo: "Metodologia", href: null },
       { rotulo: "Como trabalhamos", href: "/#como-funciona" },
@@ -172,6 +176,7 @@ export function menuPublicado() {
 
 /** Lista simples usada no rodapé. */
 export const NAVEGACAO = [
+  { href: "/quem-somos", rotulo: "Quem Somos" },
   { href: "/simulador-de-lance", rotulo: "Simulador de lance" },
   { href: "/radar-de-grupos", rotulo: "Radar de grupos" },
   { href: "/#caminhos", rotulo: "O que você procura" },
