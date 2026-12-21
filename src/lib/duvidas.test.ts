@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  CATEGORIAS,
+  DUVIDAS,
+  DUVIDAS_PROPRIAS,
+  itemBuscavel,
+  textoDaDuvida,
+  type Duvida,
+} from "@/lib/duvidas";
+import { LISTA_DE_PAGINAS } from "@/lib/paginas";
+import { PERGUNTAS } from "@/lib/quem-somos";
+
+describe("base de dúvidas", () => {
+  it("tem ids únicos, estáveis e no formato", () => {
+    const ids = DUVIDAS.map((d) => d.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    expect(ids).toContain("lance-embutido");
+    expect(DUVIDAS_PROPRIAS).toHaveLength(31);
+    expect(DUVIDAS.filter((d) => d.categoria === "adamas")).toHaveLength(PERGUNTAS.length);
+  });
+
+  it("toda categoria tem dúvida e toda dúvida tem categoria conhecida", () => {
+    const categorias = new Set(CATEGORIAS.map((c) => c.id));
+    for (const d of DUVIDAS) expect(categorias.has(d.categoria)).toBe(true);
+    for (const c of CATEGORIAS) expect(DUVIDAS.some((d) => d.categoria === c.id)).toBe(true);
+  });
+
+  it("abre com uma resposta curta: até 2 frases e 320 caracteres", () => {
+    for (const d of DUVIDAS_PROPRIAS) {
+      expect(d.resposta.length, d.id).toBeLessThanOrEqual(320);
+      const frases = d.resposta.split(/[.!?](?:\s|$)/).filter((f) => f.trim());
+      expect(frases.length, d.id).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("aponta só para páginas que existem", () => {
+    const caminhos = new Set(LISTA_DE_PAGINAS.map((p) => p.caminho));
+    for (const d of DUVIDAS) {
+      if (!d.acao || !("href" in d.acao) || !d.acao.href.startsWith("/")) continue;
+      expect(caminhos.has(d.acao.href.split("#")[0]), `${d.id}: ${d.acao.href}`).toBe(true);
+    }
+  });
+
+  it("usa assuntos de contato que cabem no formulário", () => {
+    for (const d of DUVIDAS) {
+      if (d.acao && "contato" in d.acao) expect(d.acao.contato.length).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it("não promete nem afirma o que a Adamas não faz", () => {
+    const proibidas = [
+      /garant(e|imos|ir)\s+(a\s+)?(sua\s+)?contempla/i,
+      /a adamas (empresta|financia|administra)/i,
+      /sem risco/i,
+      /melhor (taxa|condição) do mercado/i,
+    ];
+    for (const d of DUVIDAS_PROPRIAS) {
+      for (const re of proibidas) expect(textoDaDuvida(d), d.id).not.toMatch(re);
+    }
+  });
+});
+
+describe("textoDaDuvida", () => {
+  it("junta resposta, parágrafo, lista e tabela em texto corrido", () => {
+    const duvida: Duvida = {
+      id: "x",
+      categoria: "custos",
+      pergunta: "?",
+      resposta: "Resposta.",
+      detalhe: [
+        { tipo: "paragrafo", texto: "Parágrafo." },
+        { tipo: "lista", itens: ["um", "dois"] },
+        {
+          tipo: "tabela",
+          legenda: "Exemplo hipotético",
+          linhas: [
+            ["Carta", "R$ 100.000"],
+            ["Lance", "R$ 25.000"],
+          ],
+        },
+      ],
+    };
+    expect(textoDaDuvida(duvida)).toBe(
+      "Resposta. Parágrafo. um; dois. Exemplo hipotético: Carta R$ 100.000; Lance R$ 25.000.",
+    );
+  });
+
+  it("serve de corpo para a busca", () => {
+    const d = DUVIDAS.find((x) => x.id === "lance-embutido")!;
+    expect(itemBuscavel(d).corpo).toBe(textoDaDuvida(d));
+  });
+});

@@ -211,6 +211,8 @@ export const VALORES = [
 export const PARCEIROS: readonly (typeof ADMINISTRADORAS)[number][] = ADMINISTRADORAS;
 
 export type Pergunta = {
+  /** Âncora permanente na página de dúvidas (/duvidas#id). Não muda depois de publicado. */
+  id: string;
   pergunta: string;
   /** Texto corrido, igual na página e nos dados estruturados (FAQPage). */
   resposta: string;
@@ -231,40 +233,48 @@ const [HENRIQUE, MICHEL] = SOCIOS;
  */
 export const PERGUNTAS: readonly Pergunta[] = [
   {
+    id: "o-que-e-a-adamas",
     pergunta: "O que é a Adamas Capital?",
     resposta: DESCRICAO_INSTITUCIONAL.join(" "),
   },
   {
+    id: "quem-fundou-a-adamas",
     pergunta: "Quem fundou a Adamas Capital?",
     resposta:
       "Henrique Verardo, especialista em consórcios e estruturação de operações patrimoniais. Antes do mercado de consórcios, dedicou quase dez anos à formação religiosa como irmão consagrado.",
   },
   {
+    id: "padre-do-consorcio",
     pergunta: "Quem é O Padre do Consórcio?",
     resposta:
       "É Henrique Verardo, fundador da Adamas Capital. Com esse nome, construiu sua reputação ajudando pessoas a enxergar novas possibilidades de aquisição de bens, construção patrimonial e geração de renda por meio de operações planejadas.",
     link: { href: "https://opadredoconsorcio.com.br/", rotulo: "Site O Padre do Consórcio" },
   },
   {
+    id: "responsaveis-pela-adamas",
     pergunta: "Quem são os responsáveis pela empresa?",
     resposta: `Os sócios ${HENRIQUE.nome} (${HENRIQUE.area.toLowerCase()}) e ${MICHEL.nome} (${MICHEL.area.toLowerCase()}).`,
   },
   {
+    id: "como-a-adamas-trabalha",
     pergunta: "Como a Adamas Capital trabalha?",
     resposta:
       "Entende os objetivos e o momento financeiro de cada cliente, compara alternativas, estrutura a operação e cuida da documentação, do relacionamento com as administradoras e do acompanhamento das operações contratadas.",
   },
   {
+    id: "solucoes-da-adamas",
     pergunta: "Quais soluções a Adamas Capital oferece?",
     resposta:
       "Consórcios de imóveis, veículos e outros bens; home equity; compra e venda de cartas contempladas; e operações estruturadas que combinam essas modalidades. As operações estão sujeitas a análise e aprovação das instituições parceiras.",
   },
   {
+    id: "tecnologia-da-adamas",
     pergunta: "Como a Adamas Capital utiliza tecnologia?",
     resposta:
       "Com soluções próprias que integram dados de mercado, automação e inteligência artificial para apoiar análises e decisões. Duas delas estão abertas no site: o Radar de grupos, que compara condições de consórcio com dados do Banco Central, e o Simulador de lance.",
   },
   {
+    id: "instituicoes-parceiras",
     pergunta: "Com quais instituições a Adamas Capital trabalha?",
     resposta: `Com as administradoras credenciadas: ${emLista(PARCEIROS.map((p) => p.nome))}.`,
   },
