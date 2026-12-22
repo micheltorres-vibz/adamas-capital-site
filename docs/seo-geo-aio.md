@@ -99,6 +99,12 @@ Escopo original:
 - Parágrafo explicativo citável no radar e no simulador.
 - Pré-requisito: decidir a descrição institucional definitiva (intermediária ou corretora).
 
+### Página de dúvidas frequentes (publicada em 22/12/2026)
+
+`/duvidas`, a partir da proposta de "Central de Conhecimento" (desenho em `docs/superpowers/specs/2026-12-21-duvidas-design.md`). Uma página central com 31 respostas próprias em cinco temas, mais as perguntas da Quem Somos, todas no HTML do servidor. Base única em `src/lib/duvidas.ts`, que alimenta a página, o `FAQPage` (só as 31 próprias) e a seção "Perguntas frequentes" do `llms.txt`. Busca local em `src/lib/duvidas-busca.ts`. Cada pergunta tem âncora permanente (`/duvidas#id`), que vira o endereço de uma página própria se um dia ela existir.
+
+Decisões: sem assinatura de autor e sem data visível (Michel, 21/12/2026); sem páginas por pergunta para temas que as páginas de solução da Fase 2 vão cobrir, para não haver canibalização; Home Equity e operações estruturadas ficam fora até a pendência 4.2.4. Buscas sem resposta vão ao GA4 como `busca_duvidas_sem_resultado`, só com consentimento (configuração do painel em `docs/google-tag-manager.md`, ainda a fazer).
+
 ### Fase 2: páginas de solução, uma por vez, com a estrutura editorial completa
 
 Ordem sugerida, pela proximidade com as perguntas-alvo e com a venda:
