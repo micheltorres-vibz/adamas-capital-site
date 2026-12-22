@@ -72,6 +72,14 @@ export function formatarPercentual(valor: number): string {
   return `${percentual.format(valor)}%`;
 }
 
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+/** "2026-09-01" → "set/2026". */
+export function mesAno(data: string) {
+  const [ano, mes] = data.split("-");
+  return `${MESES[Number(mes) - 1] ?? mes}/${ano}`;
+}
+
 /**
  * Categorias de consórcio como o visitante as chama. Os ids são os segmentos do
  * radar (`SEGMENTOS` em `src/lib/mercado/radar.ts`); "outros" agrupa as demais.

@@ -11,6 +11,7 @@ import {
   formatarParcela,
   formatarPercentual,
   formatarValor,
+  mesAno,
 } from "@/lib/conteudo";
 import {
   ASSEMBLEIAS_GRUPO_NOVO,
@@ -53,14 +54,6 @@ const INDICADORES_DO_RADAR = [
     texto: `Grupos com até ${ASSEMBLEIAS_GRUPO_NOVO} assembleias e ainda na primeira metade do prazo.`,
   },
 ];
-
-const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-
-/** "2026-09-01" → "set/2026". */
-function mesAno(data: string) {
-  const [ano, mes] = data.split("-");
-  return `${MESES[Number(mes) - 1] ?? mes}/${ano}`;
-}
 
 const ritmoFormatado = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 2,
