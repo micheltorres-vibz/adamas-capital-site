@@ -5,6 +5,7 @@ import {
   DUVIDAS,
   DUVIDAS_DA_HOME,
   DUVIDAS_PROPRIAS,
+  faqJsonLd,
   itemBuscavel,
   textoDaDuvida,
   type Duvida,
@@ -43,6 +44,35 @@ describe("base de dúvidas", () => {
       if (!d.acao || !("href" in d.acao) || !d.acao.href.startsWith("/")) continue;
       expect(caminhos.has(d.acao.href.split("#")[0]), `${d.id}: ${d.acao.href}`).toBe(true);
     }
+  });
+
+  it("aprofunda só em páginas que existem", () => {
+    const caminhos = new Set(LISTA_DE_PAGINAS.map((p) => p.caminho));
+    for (const d of DUVIDAS) {
+      if (!d.aprofundar) continue;
+      expect(caminhos.has(d.aprofundar.href.split("#")[0]), `${d.id}: ${d.aprofundar.href}`).toBe(
+        true,
+      );
+    }
+  });
+
+  it("liga as respostas de patrimônio ao guia de investimento imobiliário", () => {
+    const ids = [
+      "construir-patrimonio",
+      "aluguel-paga-parcela",
+      "a-vista-ou-consorcio",
+      "mais-de-um-imovel",
+      "quanto-por-mes",
+      "riscos",
+    ];
+    for (const id of ids) {
+      const d = DUVIDAS.find((x) => x.id === id);
+      expect(d?.aprofundar?.href, id).toBe("/investimento-imobiliario");
+      expect(d?.acao, id).toBeDefined();
+    }
+    expect(JSON.stringify(faqJsonLd())).not.toMatch(
+      /investimento-imobiliario|Guia de investimento/,
+    );
   });
 
   it("usa assuntos de contato que cabem no formulário", () => {

@@ -35,6 +35,8 @@ export type Duvida = {
   /** Como o visitante diria, quando não está no texto. Só para a busca. */
   termos?: readonly string[];
   acao?: AcaoDuvida;
+  /** Página que aprofunda o tema (ex.: um guia de solução), além da `acao`. */
+  aprofundar?: { href: string; rotulo: string };
   fonte?: { href: string; rotulo: string };
 };
 
@@ -79,6 +81,10 @@ export const BCB_INSTITUICOES = {
 };
 
 const RADAR = "/radar-de-grupos";
+const GUIA_IMOVEIS = {
+  href: "/investimento-imobiliario",
+  rotulo: "Guia de investimento imobiliário com consórcio",
+};
 const SIMULADOR = "/simulador-de-lance";
 
 const PROPRIAS: readonly Duvida[] = [
@@ -593,6 +599,7 @@ const PROPRIAS: readonly Duvida[] = [
     ],
     termos: ["investir", "investimento", "renda passiva", "alavancagem", "enriquecer"],
     acao: { contato: "construir-patrimonio", rotulo: "Montar uma estratégia com um especialista" },
+    aprofundar: GUIA_IMOVEIS,
   },
   {
     id: "aluguel-paga-parcela",
@@ -620,6 +627,7 @@ const PROPRIAS: readonly Duvida[] = [
     ],
     termos: ["viver de aluguel", "renda de aluguel", "imovel para alugar", "short stay", "airbnb"],
     acao: { contato: "aluguel-paga-parcela", rotulo: "Montar uma estratégia com um especialista" },
+    aprofundar: GUIA_IMOVEIS,
   },
   {
     id: "a-vista-ou-consorcio",
@@ -642,6 +650,7 @@ const PROPRIAS: readonly Duvida[] = [
       "imobiliario",
     ],
     acao: { contato: "a-vista-ou-consorcio", rotulo: "Fazer a conta com um especialista" },
+    aprofundar: GUIA_IMOVEIS,
   },
   {
     id: "mais-de-um-imovel",
@@ -665,6 +674,7 @@ const PROPRIAS: readonly Duvida[] = [
       "multiplas cotas",
     ],
     acao: { contato: "mais-de-um-imovel", rotulo: "Montar uma estratégia com um especialista" },
+    aprofundar: GUIA_IMOVEIS,
     fonte: lei("art. 15"),
   },
   {
@@ -682,6 +692,7 @@ const PROPRIAS: readonly Duvida[] = [
     ],
     termos: ["por mes", "mensal", "orcamento", "quanto pagar", "salario"],
     acao: { href: RADAR, rotulo: "Ver parcelas no Radar de grupos" },
+    aprofundar: GUIA_IMOVEIS,
   },
   {
     id: "riscos",
@@ -704,6 +715,7 @@ const PROPRIAS: readonly Duvida[] = [
     ],
     termos: ["risco", "perigo", "prejuizo", "cuidados", "alavancagem"],
     acao: { contato: "riscos", rotulo: "Avaliar o meu plano com um especialista" },
+    aprofundar: GUIA_IMOVEIS,
   },
 ];
 

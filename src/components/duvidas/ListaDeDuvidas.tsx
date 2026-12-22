@@ -64,7 +64,7 @@ export function ItemDuvida({
   aberto?: boolean;
   onContato: AoContato;
 }) {
-  const { acao, fonte } = duvida;
+  const { acao, aprofundar, fonte } = duvida;
   return (
     <details
       id={ancora ? duvida.id : undefined}
@@ -85,7 +85,7 @@ export function ItemDuvida({
         {duvida.detalhe?.map((bloco, i) => (
           <BlocoDeTexto key={i} bloco={bloco} />
         ))}
-        {acao || fonte ? (
+        {acao || aprofundar || fonte ? (
           <p className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1 text-[0.9375rem]">
             {acao ? (
               "contato" in acao ? (
@@ -110,6 +110,11 @@ export function ItemDuvida({
                   {acao.rotulo} <ArrowUpRight aria-hidden="true" className="size-4" />
                 </a>
               )
+            ) : null}
+            {aprofundar ? (
+              <a href={aprofundar.href} className={cn(LINK, "text-navy")}>
+                {aprofundar.rotulo} <ArrowRight aria-hidden="true" className="size-4" />
+              </a>
             ) : null}
             {fonte ? (
               <span className="text-[0.875rem]">
