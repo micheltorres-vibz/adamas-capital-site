@@ -30,7 +30,7 @@ export function Busca({
     <div className="grid gap-7">
       <div>
         <label htmlFor={id} className="text-[0.9375rem] font-medium">
-          Busque sua dúvida
+          Busque sua pergunta
         </label>
         <div className="relative mt-2.5 max-w-[40rem]">
           <Search

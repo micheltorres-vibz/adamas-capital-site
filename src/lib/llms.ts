@@ -31,7 +31,8 @@ export function textoLlms(origem: string): string {
     "## Perguntas frequentes",
     "",
     ...DUVIDAS_PROPRIAS.map(
-      (d) => `- [${d.pergunta}](${origem}${PAGINAS.duvidas.caminho}#${d.id}): ${d.resposta}`,
+      (d) =>
+        `- [${d.pergunta}](${origem}${PAGINAS.perguntasFrequentes.caminho}#${d.id}): ${d.resposta}`,
     ),
     "",
     "## Optional",

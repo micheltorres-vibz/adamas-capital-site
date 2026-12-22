@@ -211,7 +211,7 @@ export const VALORES = [
 export const PARCEIROS: readonly (typeof ADMINISTRADORAS)[number][] = ADMINISTRADORAS;
 
 export type Pergunta = {
-  /** Âncora permanente na página de dúvidas (/duvidas#id). Não muda depois de publicado. */
+  /** Âncora permanente na página de perguntas frequentes (/perguntas-frequentes#id). Não muda depois de publicado. */
   id: string;
   pergunta: string;
   /** Texto corrido, igual na página e nos dados estruturados (FAQPage). */

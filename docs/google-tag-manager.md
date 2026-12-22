@@ -42,19 +42,20 @@ Sem `VITE_GTM_ID` não carrega GTM nem mostra aviso. Para testar localmente, cri
 | `generate_lead` | simulação enviada (`/api/simulacao` ok) | `formulario: "simulacao"`, `segmento`, `credito`, `resultado` |
 | `interesse_condicao` | condição marcada no Radar de grupos | `segmento`, `credito`, `fase` |
 | `consentimento_atualizado` | visitante decidiu no aviso | `consentimento_estatistica`, `consentimento_publicidade` |
-| `busca_duvidas_sem_resultado` | busca em `/duvidas` sem resposta, 1,5 s depois de parar de digitar; só com a estatística aceita, uma vez por termo | `termo` (minúsculas, sem números nem e-mail, até 60 caracteres) |
+| `busca_perguntas_sem_resultado` | busca em `/perguntas-frequentes` sem resposta, 1,5 s depois de parar de digitar; só com a estatística aceita, uma vez por termo | `termo` (minúsculas, sem números nem e-mail, até 60 caracteres) |
 
 Nada de nome, telefone ou e-mail vai para o dataLayer (regra do Google e da política de
 privacidade). O parâmetro `ref` (referência da simulação) sai de `page_location`.
 
 ## O que configurar no GTM
 
-**Buscas sem resposta** (`/duvidas`), para saber o que os visitantes procuram e não acham:
-variável de camada de dados `termo`; gatilho de evento personalizado
-`busca_duvidas_sem_resultado`; tag de evento GA4 com o mesmo nome e o parâmetro `termo`; no GA4,
+**Buscas sem resposta** (`/perguntas-frequentes`), para saber o que os visitantes procuram e não
+acham: variável de camada de dados `termo` (`dlv - termo`); gatilho de evento personalizado
+`busca_perguntas_sem_resultado`; tag de evento GA4 com o mesmo nome e o parâmetro `termo`; no GA4,
 dimensão personalizada `termo` com escopo de evento (o relatório só mostra o termo depois dela).
 O site só envia o evento com a estatística aceita, então não sobe `VERSAO_CONSENTIMENTO`: é a
-mesma medição que o visitante já autorizou.
+mesma medição que o visitante já autorizou. Configurado em 22/12/2026: versão 3 do contêiner
+(tag `GA4 - busca_perguntas_sem_resultado`) e dimensão `termo` na propriedade 571213561.
 
 1. **GA4**: tag "Google tag" com o ID de medição, gatilho *Initialization – All Pages*.
    Páginas do roteador: ou deixe a medição otimizada contar "mudanças de histórico", ou crie uma

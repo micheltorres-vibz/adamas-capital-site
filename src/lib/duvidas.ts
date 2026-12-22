@@ -3,7 +3,7 @@ import { PERGUNTAS } from "@/lib/quem-somos";
 import { absoluteUrl, IDS } from "@/lib/seo";
 
 /**
- * Perguntas e respostas da página /duvidas. Daqui saem a página, o FAQPage, o
+ * Perguntas e respostas da página /perguntas-frequentes. Daqui saem a página, o FAQPage, o
  * llms.txt e a busca.
  *
  * Regras de redação (docs/superpowers/specs/2026-12-21-duvidas-design.md, 5.2):
@@ -12,7 +12,7 @@ import { absoluteUrl, IDS } from "@/lib/seo";
  * de contemplação; a Adamas nunca aparece como quem empresta, financia ou administra
  * consórcio. Regra legal só com fonte conferida (Lei 11.795/2008).
  *
- * Os ids são permanentes: viram âncoras (/duvidas#id) e, no futuro, endereços de
+ * Os ids são permanentes: viram âncoras (/perguntas-frequentes#id) e, no futuro, endereços de
  * páginas próprias. Não renomeie um id publicado.
  */
 
@@ -741,9 +741,9 @@ export function itemBuscavel(d: Duvida): ItemBuscavel {
   return { id: d.id, pergunta: d.pergunta, termos: d.termos ?? [], corpo: textoDaDuvida(d) };
 }
 
-const CAMINHO = "/duvidas";
+const CAMINHO = "/perguntas-frequentes";
 
-/** FAQPage da /duvidas: só as perguntas próprias (as da Quem Somos já são marcadas lá). */
+/** FAQPage da /perguntas-frequentes: só as perguntas próprias (as da Quem Somos já são marcadas lá). */
 export function faqJsonLd() {
   return {
     "@type": "FAQPage",

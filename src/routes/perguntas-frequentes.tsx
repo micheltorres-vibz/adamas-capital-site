@@ -21,12 +21,12 @@ import { headDaPagina } from "@/lib/seo";
 
 const ITENS = DUVIDAS.map(itemBuscavel);
 const POR_ID = new Map(DUVIDAS.map((d) => [d.id, d]));
-const ORIGEM = "duvidas";
+const ORIGEM = "perguntas-frequentes";
 /** Tempo sem digitar antes de contar uma busca sem resposta. */
 const ESPERA_MEDICAO_MS = 1500;
 
-export const Route = createFileRoute("/duvidas")({
-  head: () => headDaPagina(PAGINAS.duvidas, { entidades: [faqJsonLd()] }),
+export const Route = createFileRoute("/perguntas-frequentes")({
+  head: () => headDaPagina(PAGINAS.perguntasFrequentes, { entidades: [faqJsonLd()] }),
   component: PaginaDuvidas,
 });
 
@@ -52,12 +52,12 @@ function PaginaDuvidas() {
       const termo = termoParaMedir(busca, resultados, lerConsentimento(), medidos.current);
       if (!termo) return;
       medidos.current.add(termo);
-      enviarEvento("busca_duvidas_sem_resultado", { termo });
+      enviarEvento("busca_perguntas_sem_resultado", { termo });
     }, ESPERA_MEDICAO_MS);
     return () => clearTimeout(espera);
   }, [busca, resultados]);
 
-  // Âncora de uma dúvida (/duvidas#lance-embutido): volta à lista completa e abre a pergunta.
+  // Âncora de uma pergunta (/perguntas-frequentes#lance-embutido): volta à lista completa e abre a pergunta.
   useEffect(() => {
     function lerAncora() {
       const id = decodeURIComponent(location.hash.slice(1));
@@ -88,24 +88,24 @@ function PaginaDuvidas() {
     setContexto({ origem: ORIGEM, assunto });
   }, []);
 
-  /** Só a busca sem resultado vira "dúvida sem resposta", com o termo já na mensagem. */
-  function enviarDuvida() {
+  /** Só a busca sem resultado vira "pergunta sem resposta", com o termo já na mensagem. */
+  function enviarPergunta() {
     const semResposta = resultados !== null && resultados.length === 0;
-    irParaContato(semResposta ? "duvida-sem-resposta" : "duvida");
+    irParaContato(semResposta ? "pergunta-sem-resposta" : "pergunta");
     const termo = busca.trim();
-    if (semResposta && termo) setMensagem((atual) => atual || `Minha dúvida: ${termo}`);
+    if (semResposta && termo) setMensagem((atual) => atual || `Minha pergunta: ${termo}`);
   }
 
   return (
     <>
       <section
-        aria-labelledby="duvidas-titulo"
+        aria-labelledby="perguntas-titulo"
         className="container-site grid gap-10 pt-10 pb-12 md:pt-14 md:pb-16"
       >
         <div>
-          <Rotulo>Dúvidas frequentes</Rotulo>
+          <Rotulo>Perguntas frequentes</Rotulo>
           <h1
-            id="duvidas-titulo"
+            id="perguntas-titulo"
             className="titulo mt-5 max-w-[18ch] text-[2.5rem] sm:text-[3.25rem] lg:text-[4rem]"
           >
             Consórcio explicado em respostas diretas.
@@ -150,14 +150,14 @@ function PaginaDuvidas() {
                 Nenhuma resposta para &ldquo;{busca.trim()}&rdquo;.
               </p>
               <p className="mt-2 text-muted">
-                Tente outras palavras ou envie a sua dúvida: um especialista responde.
+                Tente outras palavras ou envie a sua pergunta: um especialista responde.
               </p>
               <a
                 href="#contato"
-                onClick={enviarDuvida}
+                onClick={enviarPergunta}
                 className="mt-5 inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px]"
               >
-                Enviar minha dúvida <ArrowRight aria-hidden="true" className="size-4" />
+                Enviar minha pergunta <ArrowRight aria-hidden="true" className="size-4" />
               </a>
             </div>
           )
@@ -168,7 +168,7 @@ function PaginaDuvidas() {
 
       <section className="border-t border-line bg-white">
         <div className="container-site grid gap-6 py-14 md:grid-cols-[0.8fr_1.2fr] md:gap-14 md:py-16">
-          <h2 className="titulo text-3xl md:text-[2.5rem]">Não encontrou sua dúvida?</h2>
+          <h2 className="titulo text-3xl md:text-[2.5rem]">Não encontrou sua pergunta?</h2>
           <div className="max-w-[52ch]">
             <p className="text-[1.0625rem] text-muted">
               Escreva para a nossa equipe. Um especialista entende o seu momento e responde com as
@@ -176,10 +176,10 @@ function PaginaDuvidas() {
             </p>
             <a
               href="#contato"
-              onClick={enviarDuvida}
+              onClick={enviarPergunta}
               className="mt-5 inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px]"
             >
-              Enviar minha dúvida <ArrowRight aria-hidden="true" className="size-4" />
+              Enviar minha pergunta <ArrowRight aria-hidden="true" className="size-4" />
             </a>
           </div>
         </div>

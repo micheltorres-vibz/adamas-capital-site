@@ -1,5 +1,7 @@
 import { createMiddleware, createStart } from "@tanstack/react-start";
 
+import { destinoPermanente } from "@/lib/redirecionamentos";
+
 /**
  * `www.` → domínio sem `www`, com 301: um endereço só para o Google e para os
  * leads (o Attemics só recebe o que vem do domínio oficial). Os dois nomes
@@ -34,6 +36,18 @@ const trailingSlashMiddleware = createMiddleware().server(async ({ next, request
         Location: `${semBarra}${url.search}`,
         "Cache-Control": "public, max-age=86400",
       },
+    });
+  }
+  return next();
+});
+
+/** Endereços renomeados depois de publicados → 301 para o atual (src/lib/redirecionamentos.ts). */
+const renomeadosMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const destino = destinoPermanente(new URL(request.url));
+  if (destino) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: destino, "Cache-Control": "public, max-age=86400" },
     });
   }
   return next();
@@ -75,5 +89,10 @@ const edgeCacheMiddleware = createMiddleware().server(async ({ next, request, ha
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [wwwMiddleware, trailingSlashMiddleware, edgeCacheMiddleware],
+  requestMiddleware: [
+    wwwMiddleware,
+    trailingSlashMiddleware,
+    renomeadosMiddleware,
+    edgeCacheMiddleware,
+  ],
 }));

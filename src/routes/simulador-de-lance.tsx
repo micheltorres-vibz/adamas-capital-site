@@ -79,7 +79,7 @@ function PaginaSimuladorLance() {
             </p>
             <p className="mt-5">
               <a
-                href="/duvidas#lance-embutido"
+                href="/perguntas-frequentes#lance-embutido"
                 className="inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px]"
               >
                 O que é lance embutido? <ArrowRight aria-hidden="true" className="size-4" />

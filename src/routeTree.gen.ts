@@ -10,8 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DuvidasRouteImport } from './routes/duvidas'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as PerguntasFrequentesRouteImport } from './routes/perguntas-frequentes'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as QuemSomosRouteImport } from './routes/quem-somos'
 import { Route as RadarDeGruposRouteImport } from './routes/radar-de-grupos'
@@ -27,14 +27,14 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DuvidasRoute = DuvidasRouteImport.update({
-  id: '/duvidas',
-  path: '/duvidas',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   id: '/llms.txt',
   path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerguntasFrequentesRoute = PerguntasFrequentesRouteImport.update({
+  id: '/perguntas-frequentes',
+  path: '/perguntas-frequentes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
@@ -85,8 +85,8 @@ const ApiSimulacaoInteresseRoute = ApiSimulacaoInteresseRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/duvidas': typeof DuvidasRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/perguntas-frequentes': typeof PerguntasFrequentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
@@ -99,8 +99,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/duvidas': typeof DuvidasRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/perguntas-frequentes': typeof PerguntasFrequentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
@@ -114,8 +114,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/duvidas': typeof DuvidasRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/perguntas-frequentes': typeof PerguntasFrequentesRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
@@ -130,8 +130,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/duvidas'
     | '/llms.txt'
+    | '/perguntas-frequentes'
     | '/politica-de-privacidade'
     | '/quem-somos'
     | '/radar-de-grupos'
@@ -144,8 +144,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/duvidas'
     | '/llms.txt'
+    | '/perguntas-frequentes'
     | '/politica-de-privacidade'
     | '/quem-somos'
     | '/radar-de-grupos'
@@ -158,8 +158,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/duvidas'
     | '/llms.txt'
+    | '/perguntas-frequentes'
     | '/politica-de-privacidade'
     | '/quem-somos'
     | '/radar-de-grupos'
@@ -173,8 +173,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DuvidasRoute: typeof DuvidasRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  PerguntasFrequentesRoute: typeof PerguntasFrequentesRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   QuemSomosRoute: typeof QuemSomosRoute
   RadarDeGruposRoute: typeof RadarDeGruposRoute
@@ -194,18 +194,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/duvidas': {
-      id: '/duvidas'
-      path: '/duvidas'
-      fullPath: '/duvidas'
-      preLoaderRoute: typeof DuvidasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/llms.txt': {
       id: '/llms.txt'
       path: '/llms.txt'
       fullPath: '/llms.txt'
       preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perguntas-frequentes': {
+      id: '/perguntas-frequentes'
+      path: '/perguntas-frequentes'
+      fullPath: '/perguntas-frequentes'
+      preLoaderRoute: typeof PerguntasFrequentesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/politica-de-privacidade': {
@@ -288,8 +288,8 @@ const ApiSimulacaoRouteWithChildren = ApiSimulacaoRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DuvidasRoute: DuvidasRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  PerguntasFrequentesRoute: PerguntasFrequentesRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   QuemSomosRoute: QuemSomosRoute,
   RadarDeGruposRoute: RadarDeGruposRoute,

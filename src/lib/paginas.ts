@@ -52,10 +52,10 @@ export const PAGINAS = {
     tipo: "WebPage",
     sitemap: { prioridade: "0.8", frequencia: "monthly" },
   },
-  duvidas: {
-    caminho: "/duvidas",
-    nome: "Dúvidas frequentes",
-    titulo: "Dúvidas sobre Consórcio: Lances, Custos e Cartas Contempladas | Adamas Capital",
+  perguntasFrequentes: {
+    caminho: "/perguntas-frequentes",
+    nome: "Perguntas frequentes",
+    titulo: "Perguntas sobre Consórcio: Lances, Custos e Cartas Contempladas | Adamas Capital",
     descricao:
       "Respostas diretas sobre como funciona o consórcio, custos, lances, contemplação, cartas contempladas e como usá-lo para construir patrimônio.",
     atualizadoEm: "2026-12-21",

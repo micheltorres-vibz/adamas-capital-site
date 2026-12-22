@@ -53,7 +53,7 @@ function PaginaPrivacidade() {
             </p>
             <p>Essa medição não inclui o seu nome, telefone ou e-mail.</p>
             <p>
-              Com a mesma permissão, registramos as palavras buscadas na página de dúvidas
+              Com a mesma permissão, registramos as palavras buscadas na página de perguntas
               frequentes que não encontraram resposta, sem números nem endereços de e-mail, para
               escrever novas respostas.
             </p>

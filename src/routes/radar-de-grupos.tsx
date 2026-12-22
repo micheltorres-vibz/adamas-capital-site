@@ -458,7 +458,7 @@ function PaginaRadar() {
               </p>
               <p>
                 <a
-                  href="/duvidas#taxa-de-administracao"
+                  href="/perguntas-frequentes#taxa-de-administracao"
                   className="inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px] text-navy"
                 >
                   O que é taxa de administração?{" "}

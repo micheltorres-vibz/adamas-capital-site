@@ -85,9 +85,9 @@ describe("perguntas da Quem Somos", () => {
   });
 });
 
-describe("página de dúvidas", () => {
+describe("página de perguntas frequentes", () => {
   it("está no registro e no sitemap", () => {
-    expect(LISTA_DE_PAGINAS.map((p) => p.caminho)).toContain("/duvidas");
+    expect(LISTA_DE_PAGINAS.map((p) => p.caminho)).toContain("/perguntas-frequentes");
   });
 
   it("marca no FAQPage só as perguntas próprias, com endereço de cada uma", () => {
@@ -99,14 +99,16 @@ describe("página de dúvidas", () => {
     expect(faq.mainEntity).toHaveLength(31);
     const daQuemSomos = new Set(PERGUNTAS.map((p) => p.pergunta));
     for (const q of faq.mainEntity) expect(daQuemSomos.has(q.name)).toBe(false);
-    expect(faq.mainEntity.map((q) => q.url)).toContain(absoluteUrl("/duvidas#lance-embutido"));
+    expect(faq.mainEntity.map((q) => q.url)).toContain(
+      absoluteUrl("/perguntas-frequentes#lance-embutido"),
+    );
   });
 
   it("entra no llms.txt com cada pergunta, antes da seção Optional", () => {
     const texto = textoLlms("https://x");
     expect(texto).toContain("## Perguntas frequentes");
-    expect(texto).toContain("(https://x/duvidas#lance-embutido)");
-    expect(texto).not.toContain("(https://x/duvidas#o-que-e-a-adamas)");
+    expect(texto).toContain("(https://x/perguntas-frequentes#lance-embutido)");
+    expect(texto).not.toContain("(https://x/perguntas-frequentes#o-que-e-a-adamas)");
     expect(texto.indexOf("## Perguntas frequentes")).toBeLessThan(texto.indexOf("## Optional"));
   });
 });

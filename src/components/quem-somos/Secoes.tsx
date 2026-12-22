@@ -534,10 +534,10 @@ export function Perguntas() {
           ))}
           <p className="border-t border-line py-7 text-[0.9375rem]">
             <a
-              href="/duvidas"
+              href="/perguntas-frequentes"
               className="inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px]"
             >
-              Mais dúvidas sobre consórcio <ArrowRight aria-hidden="true" className="size-4" />
+              Mais perguntas sobre consórcio <ArrowRight aria-hidden="true" className="size-4" />
             </a>
           </p>
         </div>
