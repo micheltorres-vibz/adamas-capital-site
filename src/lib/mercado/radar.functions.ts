@@ -2,8 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { CREDITO_MAXIMO } from "@/lib/mercado/escalas";
-import { consultarCondicoes } from "@/lib/mercado/consulta.server";
-import { FASES, FILTRO_PADRAO, ORDENS, SEGMENTOS } from "@/lib/mercado/radar";
+import { consultarCondicoes, consultarPanorama } from "@/lib/mercado/consulta.server";
+import { FASES, FILTRO_DO_PANORAMA, FILTRO_PADRAO, ORDENS, SEGMENTOS } from "@/lib/mercado/radar";
 
 const ids = <T extends string>(lista: ReadonlyArray<{ id: T }>) =>
   lista.map((item) => item.id) as [T, ...T[]];
@@ -32,3 +32,8 @@ export const consultarRadar = createServerFn({ method: "GET" })
     const { segmento, credito, fase, ordem } = data;
     return consultarCondicoes({ segmento, credito, fase, ordem });
   });
+
+/** Panorama fixo das páginas de solução (R$ 300 mil, grupos novos de imóveis). Só agregados. */
+export const consultarPanoramaDoMercado = createServerFn({ method: "GET" }).handler(() =>
+  consultarPanorama(FILTRO_DO_PANORAMA),
+);

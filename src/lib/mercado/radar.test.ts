@@ -4,6 +4,7 @@ import {
   condicoesPublicas,
   montarRadar,
   observacoesDe,
+  panoramaDaFaixa,
   parcelaEstimada,
   radarIndisponivel,
   type GrupoSite,
@@ -312,5 +313,49 @@ describe("observacoesDe", () => {
 
   test("o contrato público leva as observações", () => {
     expect(condicoesPublicas(montarRadar([grupo({})], filtro)).observacoes).toEqual([]);
+  });
+});
+
+describe("panoramaDaFaixa", () => {
+  const filtroPanorama = {
+    segmento: "imoveis",
+    credito: 300_000,
+    fase: "novos",
+    ordem: "parcela",
+  } as const;
+  const tres = [
+    grupo({ codigo_grupo: "G1", taxa_adm: 18, meses_restantes: 180 }),
+    grupo({ codigo_grupo: "G2", taxa_adm: 20, meses_restantes: 190 }),
+    grupo({
+      codigo_grupo: "G3",
+      cnpj8: "22222222",
+      nome_exibicao: "Adm B",
+      taxa_adm: 22,
+      meses_restantes: 170,
+    }),
+  ];
+
+  test("resume a faixa só com agregados", () => {
+    const p = panoramaDaFaixa(montarRadar(tres, filtroPanorama));
+    expect(p).not.toBeNull();
+    expect(p!.gruposAnalisados).toBe(3);
+    expect(p!.taxaMedia).toBe(20);
+    expect(p!.mesesRestantes).toEqual({ menor: 170, maior: 190 });
+    expect(p!.parcela.menor).toBeLessThanOrEqual(p!.parcela.maior);
+    expect(p!.dataBase).toBe("2026-09-01");
+    expect(JSON.stringify(p)).not.toMatch(/Adm A|Adm B|G1|G2|G3|11111111|22222222|creditoMedio/);
+  });
+
+  test("com menos de 3 grupos não há panorama", () => {
+    expect(panoramaDaFaixa(montarRadar(tres.slice(0, 2), filtroPanorama))).toBeNull();
+  });
+
+  test("sem taxa informada, a média fica nula", () => {
+    const semTaxa = tres.map((g) => ({ ...g, taxa_adm: 0 }));
+    expect(panoramaDaFaixa(montarRadar(semTaxa, filtroPanorama))?.taxaMedia ?? null).toBeNull();
+  });
+
+  test("fora de `resultados` não há panorama", () => {
+    expect(panoramaDaFaixa(montarRadar([], filtroPanorama))).toBeNull();
   });
 });

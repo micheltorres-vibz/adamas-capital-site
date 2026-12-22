@@ -309,6 +309,57 @@ export function observacoesDe(linhas: LinhaRadar[], condicoes: CondicaoPublica[]
 }
 
 /**
+ * Filtro fixo do bloco "O que os grupos mostram hoje" das páginas de solução: o mesmo
+ * crédito do exemplo hipotético (R$ 300 mil), em grupos novos de imóveis.
+ */
+export const FILTRO_DO_PANORAMA: FiltroRadar = {
+  segmento: "imoveis",
+  credito: 300_000,
+  fase: "novos",
+  ordem: "parcela",
+};
+
+/** Resumo público de uma faixa do radar: só agregados, nada que identifique um grupo. */
+export type PanoramaPublico = {
+  credito: number;
+  dataBase: string | null;
+  gruposAnalisados: number;
+  parcela: { menor: number; maior: number };
+  mesesRestantes: { menor: number; maior: number };
+  taxaMedia: number | null;
+};
+
+const extremos = (valores: number[]) => ({
+  menor: Math.min(...valores),
+  maior: Math.max(...valores),
+});
+
+/**
+ * Panorama da faixa para as páginas de solução. Parcela e prazo vêm das condições já
+ * públicas (arredondadas); a taxa média, de todos os grupos da faixa. Com menos de
+ * `MINIMO_PARA_MEDIA` grupos, ou sem parcela estimada, não há panorama: quem exibe mostra
+ * o texto alternativo.
+ */
+export function panoramaDaFaixa(resultado: ResultadoRadar): PanoramaPublico | null {
+  const { linhas } = resultado;
+  if (resultado.estado !== "resultados" || linhas.length < MINIMO_PARA_MEDIA) return null;
+
+  const condicoes = selecionarCondicoes(resultado).map((s) => s.condicao);
+  const parcelas = condicoes.map((c) => c.parcelaEstimada).filter((p): p is number => p !== null);
+  if (parcelas.length === 0) return null;
+
+  const taxas = linhas.map((l) => l.taxaAdm).filter((t): t is number => t !== null);
+  return {
+    credito: resultado.credito,
+    dataBase: resultado.dataBase,
+    gruposAnalisados: linhas.length,
+    parcela: extremos(parcelas),
+    mesesRestantes: extremos(condicoes.map((c) => c.mesesRestantes)),
+    taxaMedia: taxas.length >= MINIMO_PARA_MEDIA ? casas(media(taxas), 1) : null,
+  };
+}
+
+/**
  * As melhores condições distintas, na ordem pedida, sem nada que identifique o grupo.
  * Os números saem arredondados como aparecem na tela (e a parcela é refeita com a taxa
  * arredondada), para que o valor exato não sirva de impressão digital do grupo na

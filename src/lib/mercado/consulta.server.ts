@@ -1,10 +1,12 @@
 import {
   condicoesPublicas,
   montarRadar,
+  panoramaDaFaixa,
   radarIndisponivel,
   selecionarCondicoes,
   type FiltroRadar,
   type LinhaRadar,
+  type PanoramaPublico,
   type RadarPublico,
 } from "@/lib/mercado/radar";
 import { carregarGrupos } from "@/lib/mercado/supabase.server";
@@ -38,5 +40,18 @@ export async function consultarParaAtendimento(filtro: FiltroRadar): Promise<{
   } catch (erro) {
     console.error("[radar] dados de mercado indisponíveis:", erro);
     return { publico: radarIndisponivel(filtro), origens: [] };
+  }
+}
+
+/**
+ * Panorama agregado da faixa, para as páginas de solução. Falha de leitura vira `null`:
+ * a página mostra o texto alternativo e nunca quebra por causa dos dados.
+ */
+export async function consultarPanorama(filtro: FiltroRadar): Promise<PanoramaPublico | null> {
+  try {
+    return panoramaDaFaixa(montarRadar(await carregarGrupos(), filtro));
+  } catch (erro) {
+    console.error("[radar] dados de mercado indisponíveis:", erro);
+    return null;
   }
 }
