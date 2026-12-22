@@ -93,7 +93,7 @@ const PROPRIAS: readonly Duvida[] = [
       {
         tipo: "paragrafo",
         texto:
-          "Todos pagam até o fim do prazo, inclusive quem já foi contemplado: quem recebe o crédito cedo paga as parcelas restantes com o bem em mãos; quem recebe mais tarde terá formado o valor ao longo do tempo.",
+          "Todos pagam até o fim do prazo, inclusive quem já foi contemplado: quem recebe o crédito cedo paga as parcelas restantes com o bem em mãos; quem é contemplado mais tarde terá pago boa parte do bem antes de recebê-lo.",
       },
       {
         tipo: "paragrafo",
@@ -101,7 +101,7 @@ const PROPRIAS: readonly Duvida[] = [
           "O que cada participante paga é um percentual do valor do bem. Por isso, parcelas e crédito são atualizados juntos, conforme o contrato.",
       },
     ],
-    termos: ["como funciona", "autofinanciamento", "grupo de consorcio"],
+    termos: ["como funciona", "autofinanciamento", "grupo de consorcio", "consorcio imobiliario"],
     acao: { href: RADAR, rotulo: "Comparar condições no Radar de grupos" },
     fonte: lei("arts. 2º e 22"),
   },
@@ -195,7 +195,6 @@ const PROPRIAS: readonly Duvida[] = [
     ],
     termos: ["renda", "nome sujo", "negativado", "spc", "serasa", "analise de credito"],
     acao: { contato: "comprovar-renda", rotulo: "Falar com um especialista" },
-    fonte: lei("art. 14"),
   },
   {
     id: "quando-nao-fazer-consorcio",
@@ -271,7 +270,7 @@ const PROPRIAS: readonly Duvida[] = [
     categoria: "custos",
     pergunta: "O que é fundo de reserva?",
     resposta:
-      "É uma contribuição opcional, prevista em alguns contratos, que forma uma reserva para proteger o grupo, por exemplo contra a inadimplência de participantes. Quando existe, só pode ser usado nas finalidades previstas no contrato.",
+      "É uma contribuição prevista em alguns contratos que forma uma reserva para proteger o grupo, por exemplo contra a inadimplência de participantes. Quando o contrato prevê, ela é obrigatória para todos e só pode ser usada nas finalidades previstas.",
     detalhe: [
       {
         tipo: "paragrafo",
@@ -319,7 +318,7 @@ const PROPRIAS: readonly Duvida[] = [
     categoria: "custos",
     pergunta: "E se eu desistir do consórcio?",
     resposta:
-      "Quem pede para sair ou deixa de pagar é excluído do grupo e tem direito à devolução do que pagou ao fundo comum, mas não de imediato. A devolução acontece quando a cota excluída é sorteada nas assembleias ou, no máximo, no encerramento do grupo.",
+      "Quem pede para sair, ou é excluído por deixar de pagar conforme as regras do contrato, tem direito à devolução do que pagou ao fundo comum, mas não de imediato. A devolução acontece quando a cota excluída é sorteada nas assembleias ou, no máximo, no encerramento do grupo.",
     detalhe: [
       {
         tipo: "paragrafo",
@@ -373,9 +372,9 @@ const PROPRIAS: readonly Duvida[] = [
   {
     id: "lance",
     categoria: "lances",
-    pergunta: "O que é lance, e qual a diferença entre lance livre e lance fixo?",
+    pergunta: "O que é lance e qual a diferença entre lance livre e lance fixo?",
     resposta:
-      "Lance é uma oferta de antecipar parte do valor da cota para ser contemplado antes. No lance livre, vence quem oferece o maior percentual; no lance fixo, o percentual é definido pelo grupo, e o desempate entre os interessados segue o contrato.",
+      "Lance é uma oferta de antecipar parte do valor da cota para ser contemplado antes. No lance livre, vence quem oferece o maior percentual; no lance fixo, o percentual é definido no contrato do grupo, e o desempate entre os interessados segue o contrato.",
     detalhe: [
       {
         tipo: "paragrafo",
@@ -443,9 +442,9 @@ const PROPRIAS: readonly Duvida[] = [
   {
     id: "garantir-contemplacao",
     categoria: "lances",
-    pergunta: "Existe forma de garantir a contemplação?",
+    pergunta: "Dá para garantir a contemplação?",
     resposta:
-      "Não em uma cota ainda não contemplada: sorteio e lance dependem das regras e dos recursos de cada assembleia, e ninguém pode prometer uma data. Quem precisa do crédito com certeza pode avaliar a compra de uma carta já contemplada.",
+      "Não: em uma cota ainda não contemplada, sorteio e lance dependem das regras e dos recursos de cada assembleia, e ninguém pode prometer uma data. Quem precisa do crédito com certeza pode avaliar a compra de uma carta já contemplada.",
     detalhe: [
       {
         tipo: "paragrafo",
@@ -545,7 +544,7 @@ const PROPRIAS: readonly Duvida[] = [
     categoria: "cartas",
     pergunta: "O que é ágio na carta contemplada?",
     resposta:
-      "Ágio é o valor que o comprador paga ao titular, além do que ele já investiu na cota, pela vantagem de ter o crédito disponível imediatamente. O valor é negociado entre as partes.",
+      "Ágio é o valor que o comprador paga ao titular, além do que ele já pagou na cota, pela vantagem de ter o crédito disponível imediatamente. O valor é negociado entre as partes.",
     detalhe: [
       {
         tipo: "paragrafo",
@@ -580,7 +579,7 @@ const PROPRIAS: readonly Duvida[] = [
     categoria: "patrimonio",
     pergunta: "É possível construir patrimônio com consórcio?",
     resposta:
-      "Sim. O consórcio permite adquirir imóveis e outros bens de forma planejada, sem juros, e pode ser combinado com lances, cartas contempladas e a renda dos próprios bens para ampliar o patrimônio ao longo do tempo.",
+      "Sim, com planejamento: o consórcio permite adquirir imóveis e outros bens sem juros e pode ser combinado com lances, cartas contempladas e a renda dos próprios bens para ampliar o patrimônio ao longo do tempo.",
     detalhe: [
       {
         tipo: "paragrafo",
@@ -600,17 +599,17 @@ const PROPRIAS: readonly Duvida[] = [
     categoria: "patrimonio",
     pergunta: "O aluguel pode pagar a parcela do consórcio?",
     resposta:
-      "Pode ajudar e, em alguns casos, cobrir toda a parcela, depois que o imóvel é comprado com o crédito e alugado. Mas o plano precisa funcionar também nos meses sem inquilino.",
+      "Pode ajudar a pagar parte da parcela, e em alguns casos a parcela inteira, depois que o imóvel é comprado com o crédito e alugado. Mas o plano precisa funcionar também nos meses sem inquilino.",
     detalhe: [
       {
         tipo: "tabela",
         legenda: "Exemplo hipotético, por mês",
         linhas: [
-          ["Aluguel recebido", "R$ 4.000"],
-          ["Despesas e provisões (vacância, manutenção, impostos)", "R$ 1.000"],
-          ["Receita líquida", "R$ 3.000"],
-          ["Parcela do consórcio", "R$ 2.500"],
-          ["Sobra", "R$ 500"],
+          ["Aluguel recebido", "R$ 2.500"],
+          ["Despesas e provisões (vacância, manutenção, impostos)", "R$ 500"],
+          ["Receita líquida", "R$ 2.000"],
+          ["Parcela do consórcio", "R$ 3.000"],
+          ["Complemento do seu orçamento", "R$ 1.000"],
         ],
       },
       {
@@ -627,7 +626,7 @@ const PROPRIAS: readonly Duvida[] = [
     categoria: "patrimonio",
     pergunta: "Comprar imóvel à vista ou com consórcio?",
     resposta:
-      "Quem tem o valor total pode comprar à vista e ter o imóvel de imediato, sem taxas. O consórcio pode fazer sentido para preservar parte do dinheiro aplicado, usar parte dele como lance ou adquirir mais de um imóvel com o mesmo recurso.",
+      "Quem tem o valor total pode comprar à vista e ter o imóvel de imediato, sem os custos do consórcio. O consórcio pode fazer sentido para preservar parte do dinheiro aplicado, usar parte dele como lance ou adquirir mais de um imóvel com o mesmo recurso.",
     detalhe: [
       {
         tipo: "paragrafo",
@@ -635,7 +634,13 @@ const PROPRIAS: readonly Duvida[] = [
           "A comparação depende de números concretos: o rendimento do dinheiro aplicado, o custo total do consórcio (taxa de administração e reajustes) e quanto tempo você aceita esperar pela contemplação.",
       },
     ],
-    termos: ["a vista", "dinheiro guardado", "tenho o dinheiro", "aplicar ou comprar"],
+    termos: [
+      "a vista",
+      "dinheiro guardado",
+      "tenho o dinheiro",
+      "aplicar ou comprar",
+      "imobiliario",
+    ],
     acao: { contato: "a-vista-ou-consorcio", rotulo: "Fazer a conta com um especialista" },
   },
   {
@@ -653,6 +658,7 @@ const PROPRIAS: readonly Duvida[] = [
     ],
     termos: [
       "varios imoveis",
+      "imobiliario",
       "mais de uma cota",
       "duas cartas",
       "juntar cartas",
@@ -692,7 +698,7 @@ const PROPRIAS: readonly Duvida[] = [
           "faça o plano funcionar sem contar com contemplação rápida",
           "considere meses sem inquilino e as despesas do imóvel",
           "use no lance recursos que não farão falta no curto prazo",
-          "prefira administradoras autorizadas pelo Banco Central e com informações claras",
+          "contrate só com administradoras autorizadas pelo Banco Central e com informações claras",
         ],
       },
     ],

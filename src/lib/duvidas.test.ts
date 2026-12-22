@@ -8,6 +8,7 @@ import {
   textoDaDuvida,
   type Duvida,
 } from "@/lib/duvidas";
+import { buscarDuvidas } from "@/lib/duvidas-busca";
 import { LISTA_DE_PAGINAS } from "@/lib/paginas";
 import { PERGUNTAS } from "@/lib/quem-somos";
 
@@ -55,6 +56,8 @@ describe("base de dúvidas", () => {
       /a adamas (empresta|financia|administra)/i,
       /sem risco/i,
       /melhor (taxa|condição) do mercado/i,
+      /sem taxas/i,
+      /contribuição opcional/i,
     ];
     for (const d of DUVIDAS_PROPRIAS) {
       for (const re of proibidas) expect(textoDaDuvida(d), d.id).not.toMatch(re);
@@ -90,5 +93,26 @@ describe("textoDaDuvida", () => {
   it("serve de corpo para a busca", () => {
     const d = DUVIDAS.find((x) => x.id === "lance-embutido")!;
     expect(itemBuscavel(d).corpo).toBe(textoDaDuvida(d));
+  });
+});
+
+describe("busca na base real", () => {
+  const itens = DUVIDAS.map(itemBuscavel);
+  const busca = (q: string) => buscarDuvidas(itens, q) ?? [];
+
+  it("põe a definição entre os primeiros para a palavra flexionada", () => {
+    expect(busca("Contemplação").slice(0, 3)).toContain("contemplacao");
+    expect(busca("desistência")).toContain("desistir-do-consorcio");
+  });
+
+  it("não confunde palavras curtas com outras que começam igual", () => {
+    expect(busca("carro")).toEqual([]);
+  });
+
+  it("acha a resposta em perguntas escritas como se fala", () => {
+    expect(busca("o que é carta de crédito e como funciona")[0]).toBe("carta-de-credito");
+    expect(busca("posso usar fgts")).toContain("lance");
+    expect(busca("isso é golpe")).toContain("garantir-contemplacao");
+    expect(busca("consórcio imobiliário")).toContain("mais-de-um-imovel");
   });
 });

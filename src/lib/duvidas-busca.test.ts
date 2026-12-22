@@ -41,14 +41,18 @@ describe("buscarDuvidas", () => {
     expect(buscarDuvidas(ITENS, "IMÓVEIS")).toEqual(["imoveis"]);
   });
 
-  it("exige todas as palavras significativas", () => {
-    expect(buscarDuvidas(ITENS, "lance aluguel")).toEqual([]);
+  it("põe na frente quem tem mais palavras da busca", () => {
+    expect(buscarDuvidas(ITENS, "lance aluguel")).toEqual(["lance-embutido", "imoveis"]);
+    expect(buscarDuvidas(ITENS, "renda aluguel lance")).toEqual(["imoveis"]);
   });
 
   it("usa os termos e ordena pela pontuação", () => {
     expect(buscarDuvidas(ITENS, "própria carta")).toEqual(["lance-embutido"]);
     expect(buscarDuvidas(ITENS, "crédito")).toEqual(["lance-embutido", "contemplacao"]);
-    expect(buscarDuvidas(ITENS, "contemplação crédito")).toEqual(["contemplacao"]);
+    expect(buscarDuvidas(ITENS, "contemplação crédito")).toEqual([
+      "contemplacao",
+      "lance-embutido",
+    ]);
   });
 
   it("põe na frente quem casa na pergunta", () => {

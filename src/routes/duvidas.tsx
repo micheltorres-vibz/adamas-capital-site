@@ -88,10 +88,12 @@ function PaginaDuvidas() {
     setContexto({ origem: ORIGEM, assunto });
   }, []);
 
-  function enviarDuvidaSemResposta() {
-    irParaContato("duvida-sem-resposta");
+  /** Só a busca sem resultado vira "dúvida sem resposta", com o termo já na mensagem. */
+  function enviarDuvida() {
+    const semResposta = resultados !== null && resultados.length === 0;
+    irParaContato(semResposta ? "duvida-sem-resposta" : "duvida");
     const termo = busca.trim();
-    if (termo) setMensagem((atual) => atual || `Minha dúvida: ${termo}`);
+    if (semResposta && termo) setMensagem((atual) => atual || `Minha dúvida: ${termo}`);
   }
 
   return (
@@ -106,7 +108,7 @@ function PaginaDuvidas() {
             id="duvidas-titulo"
             className="titulo mt-5 max-w-[18ch] text-[2.5rem] sm:text-[3.25rem] lg:text-[4rem]"
           >
-            Consórcio, explicado em respostas diretas.
+            Consórcio explicado em respostas diretas.
           </h1>
           <p className="mt-6 max-w-[58ch] text-[1.125rem] leading-relaxed text-muted md:text-[1.25rem]">
             Como funciona, quanto custa, como usar lances e cartas contempladas e como planejar a
@@ -152,7 +154,7 @@ function PaginaDuvidas() {
               </p>
               <a
                 href="#contato"
-                onClick={enviarDuvidaSemResposta}
+                onClick={enviarDuvida}
                 className="mt-5 inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px]"
               >
                 Enviar minha dúvida <ArrowRight aria-hidden="true" className="size-4" />
@@ -174,7 +176,7 @@ function PaginaDuvidas() {
             </p>
             <a
               href="#contato"
-              onClick={enviarDuvidaSemResposta}
+              onClick={enviarDuvida}
               className="mt-5 inline-flex items-center gap-1.5 font-medium underline decoration-gold-700 decoration-[1.5px] underline-offset-[6px]"
             >
               Enviar minha dúvida <ArrowRight aria-hidden="true" className="size-4" />
