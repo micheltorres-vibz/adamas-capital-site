@@ -71,9 +71,9 @@ export const CATEGORIAS: readonly { id: IdCategoria; nome: string; descricao: st
   },
 ];
 
-const LEI = "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11795.htm";
+export const LEI = "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11795.htm";
 const lei = (artigos: string) => ({ href: LEI, rotulo: `Lei 11.795/2008, ${artigos}` });
-const BCB_INSTITUICOES = {
+export const BCB_INSTITUICOES = {
   href: "https://www.bcb.gov.br/estabilidadefinanceira/encontreinstituicao",
   rotulo: "Banco Central: consulte se a instituição é autorizada",
 };
