@@ -154,3 +154,19 @@
     text-decoration-color: var(--color-navy);
   }
 }
+
+/*
+ * Tabelas das páginas de solução no celular: cada célula mostra o título da coluna.
+ * O rótulo é só visual (texto alternativo vazio depois da barra); navegadores que não
+ * entendem essa forma ficam com a primeira declaração.
+ */
+@media (width < 40rem) {
+  .tabela-empilhada td[data-rotulo]::before {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-navy);
+    content: attr(data-rotulo);
+    content: attr(data-rotulo) / "";
+  }
+}

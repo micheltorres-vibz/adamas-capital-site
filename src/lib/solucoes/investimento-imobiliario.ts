@@ -48,7 +48,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
         {
           tipo: "paragrafo",
           texto:
-            "No consórcio, um grupo de pessoas paga parcelas mensais a um fundo comum, administrado por uma administradora autorizada pelo Banco Central. A cada assembleia, parte dos participantes é contemplada, por sorteio ou por lance, e recebe a carta de crédito para comprar o bem.",
+            "No consórcio, um grupo de pessoas paga parcelas mensais a um fundo comum, administrado por uma administradora autorizada pelo Banco Central. A cada assembleia, parte dos participantes é contemplada, por sorteio ou por lance, e recebe o crédito para fazer a compra.",
         },
         {
           tipo: "paragrafo",
@@ -73,7 +73,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
             {
               titulo: "Orçamento e reserva",
               texto:
-                "Defina quanto cabe por mês sem contar com o aluguel e mantenha uma reserva de emergência separada das parcelas.",
+                "Defina quanto cabe por mês sem contar com o aluguel e guarde à parte uma reserva para imprevistos.",
             },
             {
               titulo: "Crédito e grupo",
@@ -103,7 +103,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
             {
               titulo: "Próximas cotas",
               texto:
-                "Se o orçamento permitir, novas cotas, contratadas em sequência, ampliam o patrimônio. Os lances e a renda dos primeiros imóveis podem ajudar nos seguintes.",
+                "Com o orçamento em ordem, uma nova cota dá início ao próximo imóvel. Uma reserva formada ao longo do tempo pode virar lance nessa nova cota.",
             },
           ],
         },
@@ -122,7 +122,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
               itens: [
                 "quer construir patrimônio em imóveis no médio e no longo prazo",
                 "pode pagar as parcelas com o próprio orçamento, sem depender do aluguel",
-                "tem uma reserva de emergência separada das parcelas",
+                "tem uma reserva para imprevistos, além do dinheiro das parcelas",
                 "prefere não pagar juros e aceita esperar pela contemplação",
                 "tem recursos aplicados e quer usar parte deles como lance",
               ],
@@ -167,7 +167,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
             {
               termo: "Reajustes",
               texto:
-                "O crédito e as parcelas são atualizados pelo índice e na periodicidade previstos no contrato.",
+                "O crédito e as parcelas são corrigidos periodicamente por um índice definido em contrato.",
               link: pergunta("reajuste-da-parcela", "Como funcionam os reajustes"),
             },
             {
@@ -215,7 +215,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
             ],
             [
               "Imóvel alugado",
-              `Aluguel de ${r$(ALUGUEL)}, menos ${r$(DESPESAS)} de despesas e provisões (vacância, manutenção, impostos): ${r$(LIQUIDO)} líquidos para a parcela de ${r$(EXEMPLO.parcela)}.`,
+              `Aluguel de ${r$(ALUGUEL)}, menos ${r$(DESPESAS)} de despesas e reservas para meses vagos, manutenção e impostos: ${r$(LIQUIDO)} líquidos para a parcela de ${r$(EXEMPLO.parcela)}.`,
               r$(COMPLEMENTO),
             ],
           ],
@@ -272,7 +272,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
               "Seu dinheiro",
               "Pode continuar aplicado, com parte dele usada como lance.",
               "Parte vai para a entrada.",
-              "Sai de uma vez e deixa de render.",
+              "Sai de uma vez da aplicação; o retorno passa a vir do aluguel.",
             ],
             [
               "Para quem serve",
@@ -296,7 +296,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
             {
               risco: "Contemplação depois do esperado",
               cuidado:
-                "Faça o plano funcionar sem contar com contemplação rápida e use no lance só recursos que não farão falta.",
+                "Monte o plano para funcionar mesmo que a contemplação demore, e reserve para lance só o dinheiro que pode ficar parado.",
             },
             {
               risco: "Reajuste das parcelas",
@@ -326,7 +326,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
             {
               risco: "Instituição não autorizada",
               cuidado:
-                "Contrate só com administradoras autorizadas pelo Banco Central e com informações claras no contrato.",
+                "Confirme no Banco Central que a administradora é autorizada e leia o contrato antes de assinar.",
             },
           ],
         },

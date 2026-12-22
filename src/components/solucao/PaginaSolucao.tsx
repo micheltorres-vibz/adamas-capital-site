@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Rotulo } from "@/components/quem-somos/Rotulo";
 import { Contato } from "@/components/sections/Contato";
 import { DadosDoMercado } from "@/components/solucao/DadosDoMercado";
+import { TabelaSolucao } from "@/components/solucao/TabelaSolucao";
 import { botao } from "@/components/ui/botao";
 import type { ContextoContato } from "@/lib/contato";
 import type { PanoramaPublico } from "@/lib/mercado/radar";
@@ -116,59 +117,7 @@ function Bloco({ bloco, panorama }: { bloco: BlocoSolucao; panorama: PanoramaPub
       );
 
     case "tabela":
-      // Em telas estreitas, cada linha vira um bloco e cada célula leva o título da coluna
-      // (data-rotulo), sem rolagem lateral.
-      return (
-        <div className="grid gap-3">
-          <table className="w-full border-collapse text-[0.9375rem]">
-            <caption className="pb-3 text-left text-[0.8125rem] font-semibold tracking-[0.04em] text-navy uppercase">
-              {bloco.legenda}
-            </caption>
-            <thead className="max-sm:sr-only">
-              <tr className="border-b border-navy/30">
-                {bloco.cabecalho.map((titulo, i) => (
-                  <th
-                    key={titulo || i}
-                    scope="col"
-                    className="py-2.5 pr-4 text-left align-bottom font-semibold text-navy"
-                  >
-                    {titulo}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {bloco.linhas.map((linha) => (
-                <tr
-                  key={linha[0]}
-                  className="border-b border-line align-top max-sm:block max-sm:py-3"
-                >
-                  {linha.map((celula, i) =>
-                    i === 0 ? (
-                      <th
-                        key={i}
-                        scope="row"
-                        className="py-3 pr-4 text-left font-semibold text-navy max-sm:block max-sm:py-1"
-                      >
-                        {celula}
-                      </th>
-                    ) : (
-                      <td
-                        key={i}
-                        data-rotulo={bloco.cabecalho[i]}
-                        className="py-3 pr-4 text-muted tabular-nums max-sm:block max-sm:py-1.5 max-sm:before:block max-sm:before:text-[0.8125rem] max-sm:before:font-semibold max-sm:before:text-navy max-sm:before:content-[attr(data-rotulo)]"
-                      >
-                        {celula}
-                      </td>
-                    ),
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {bloco.nota ? <p className="text-[0.875rem] text-muted">{bloco.nota}</p> : null}
-        </div>
-      );
+      return <TabelaSolucao tabela={bloco} />;
 
     case "riscos":
       return (

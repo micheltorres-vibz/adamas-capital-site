@@ -67,12 +67,11 @@ export function DadosDoMercado({ panorama }: { panorama: PanoramaPublico | null 
         ))}
       </dl>
       <div className="grid gap-2 text-[0.875rem] text-muted">
-        {panorama.dataBase ? (
-          <p>
-            Fonte: Banco Central do Brasil, base de consórcios, data-base{" "}
-            {mesAno(panorama.dataBase)}. Indicadores calculados pela Adamas Capital.
-          </p>
-        ) : null}
+        <p>
+          Fonte: Banco Central do Brasil, base de consórcios
+          {panorama.dataBase ? `, data-base ${mesAno(panorama.dataBase)}` : ""}. Indicadores
+          calculados pela Adamas Capital.
+        </p>
         <p>
           A parcela é uma estimativa: crédito mais taxa de administração, divididos pelos meses
           restantes, sem fundo de reserva, seguro ou reajustes. O histórico de um grupo não garante

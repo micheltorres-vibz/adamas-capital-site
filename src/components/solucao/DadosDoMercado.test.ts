@@ -30,4 +30,16 @@ describe("DadosDoMercado", () => {
     expect(saida).toContain("data-base out/2026");
     expect(saida).not.toContain("Taxa de administração média");
   });
+
+  it("cita a fonte mesmo sem data-base", () => {
+    const saida = html({
+      credito: 300_000,
+      dataBase: null,
+      gruposAnalisados: 41,
+      parcela: { menor: 1527, maior: 1585 },
+      mesesRestantes: { menor: 216, maior: 238 },
+      taxaMedia: 21.7,
+    });
+    expect(saida).toContain("Fonte: Banco Central do Brasil, base de consórcios");
+  });
 });
