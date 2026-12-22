@@ -98,7 +98,7 @@ Sem dado que sustente, não há observação. Parcela reduzida e lance embutido 
 
 - A base informa o **crédito médio** de cada grupo, não o crédito disponível em cada cota. O estado `estruturar` usa o maior crédito médio do segmento como referência de "acima de uma cota".
 - Não existe mecanismo validado de composição de várias cotas. Operações acima de uma cota vão para análise personalizada, sem resultado calculado.
-- A busca por valor da parcela não existe: exigiria inverter a conta da parcela no site, o que as diretrizes proíbem sem um motor validado no sistema interno.
+- A busca por valor da parcela não existe nas páginas. No chat (`/api/chat/previa`), ela refaz a consulta normal em cada valor da escala e fica com o maior crédito cuja parcela cabe; não inverte a conta da parcela, o que as diretrizes proíbem sem um motor validado no sistema interno.
 - A parcela estimada (`parcelaEstimada`) é calculada no site: crédito × (1 + taxa) ÷ meses restantes, sem fundo de reserva, seguro nem correção.
 
 ## Como não quebrar a integração

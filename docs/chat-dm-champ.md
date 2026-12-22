@@ -17,5 +17,30 @@ Balão flutuante com o assistente do DM Champ, em todas as páginas.
   os botões no celular.
 - **Histórico:** o widget usa `history.pushState` ao abrir, o que o roteador tomaria por página nova
   (a página pulava para o topo). `src/lib/chat-historico.ts` isola essas entradas.
-- **Testar localmente:** ponha `VITE_DMCHAMP_WIDGET_URL` em `.env.development.local`. As conversas
-  são reais: caem no painel do DM Champ.
+- **Domínios permitidos:** só `adamascapital.com.br`. Para testar localmente, inclua `localhost` na
+  lista do painel, ponha `VITE_DMCHAMP_WIDGET_URL` em `.env.development.local` e retire `localhost`
+  ao terminar. As conversas são reais: caem no painel do DM Champ.
+- **Contatos provisórios (22/12/2026):** a agenda (TidyCal) e o WhatsApp são do Michel, para validar o
+  processo. Ao trocar pelos da Adamas, mude nos dois lugares do painel: botões de ação do widget e
+  instruções do agente (Fluxo da conversa e Alertar humano quando), e publique o agente.
+
+## Consulta aos grupos reais
+
+O agente chama a função personalizada `consultar_condicoes` (AI Studio → Custom Functions), que
+faz `GET /api/chat/previa` (`src/routes/api/chat.previa.ts`, regra em `src/lib/mercado/previa.ts`).
+
+| Parâmetro | Valores |
+|---|---|
+| `bem` | `imoveis`, `automoveis`, `motocicletas`, `pesados`, `servicos` |
+| `credito` | valor do bem; aceita "300000" ou "300 mil" |
+| `parcela` | quanto cabe por mês; sem `credito`, devolve o maior crédito que cabe |
+| `prioridade` | `parcela` (padrão) ou `ritmo` |
+
+- **Mostra pouco de propósito:** uma condição só, com crédito, parcela estimada, quantos grupos foram
+  analisados e no máximo um destaque. Administradora, grupo, comparação e estratégia de lance ficam
+  para a reunião. O prazo vai em `soSePerguntarem`: quem pergunta recebe a resposta.
+- **O destaque é fato:** taxa abaixo da média ou contemplações acima da média da faixa, pelas mesmas
+  regras de `observacoesDe`. Sem fato, vem `null`, e o agente não pode inventar um.
+- **Sem chave:** devolve menos do que o radar público já mostra. É GET porque o DM Champ só anexa os
+  dados do contato em POST.
+- **`situacao` diferente de `ok`** traz `orientacao` para o agente, nunca números.
