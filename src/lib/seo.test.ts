@@ -4,7 +4,15 @@ import { textoLlms } from "@/lib/llms";
 import { LISTA_DE_PAGINAS, PAGINAS } from "@/lib/paginas";
 import { PERGUNTAS } from "@/lib/quem-somos";
 import { faqJsonLd } from "@/lib/duvidas";
-import { absoluteUrl, DESCRICAO_INSTITUCIONAL, headDaPagina, jsonLdScript } from "@/lib/seo";
+import { INVESTIMENTO_IMOBILIARIO } from "@/lib/solucoes/investimento-imobiliario";
+import {
+  absoluteUrl,
+  DESCRICAO_INSTITUCIONAL,
+  headDaPagina,
+  IDS,
+  jsonLdScript,
+  servicoJsonLd,
+} from "@/lib/seo";
 
 describe("jsonLdScript", () => {
   it("não deixa o conteúdo fechar a tag script", () => {
@@ -110,5 +118,35 @@ describe("página de perguntas frequentes", () => {
     expect(texto).toContain("(https://x/perguntas-frequentes#lance-embutido)");
     expect(texto).not.toContain("(https://x/perguntas-frequentes#o-que-e-a-adamas)");
     expect(texto.indexOf("## Perguntas frequentes")).toBeLessThan(texto.indexOf("## Optional"));
+  });
+});
+
+describe("página de investimento imobiliário", () => {
+  const pagina = PAGINAS.investimentoImobiliario;
+  const head = headDaPagina(pagina, {
+    entidades: [servicoJsonLd(pagina, INVESTIMENTO_IMOBILIARIO.servico)],
+  });
+  const grafo = JSON.parse(head.scripts[0].children) as {
+    "@graph": { "@type": string; provider?: { "@id": string } }[];
+  };
+
+  it("está no registro, no sitemap e no llms.txt", () => {
+    expect(LISTA_DE_PAGINAS.map((p) => p.caminho)).toContain("/investimento-imobiliario");
+    expect(textoLlms("https://exemplo.com.br")).toContain(
+      "(https://exemplo.com.br/investimento-imobiliario)",
+    );
+  });
+
+  it("publica a página, a trilha e o serviço prestado pela Adamas", () => {
+    expect(grafo["@graph"].map((e) => e["@type"])).toEqual([
+      "WebPage",
+      "BreadcrumbList",
+      "Service",
+    ]);
+    expect(grafo["@graph"][2].provider?.["@id"]).toBe(IDS.organizacao);
+  });
+
+  it("não marca perguntas, crédito nem preço", () => {
+    expect(head.scripts[0].children).not.toMatch(/FAQPage|LoanOrCredit|"Offer"/);
   });
 });

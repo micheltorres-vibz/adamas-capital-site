@@ -215,6 +215,25 @@ export function ferramentaJsonLd(pagina: Pagina, dados: { nome: string; descrica
 }
 
 /**
+ * Serviço de assessoria descrito numa página de solução. A Adamas é quem presta a
+ * assessoria; sem preço, oferta de crédito ou avaliação.
+ */
+export function servicoJsonLd(pagina: Pagina, servico: { nome: string; tipo: string }) {
+  return {
+    "@type": "Service",
+    "@id": `${absoluteUrl(pagina.caminho)}#servico`,
+    name: servico.nome,
+    serviceType: servico.tipo,
+    description: pagina.descricao,
+    url: absoluteUrl(pagina.caminho),
+    inLanguage: "pt-BR",
+    provider: { "@id": IDS.organizacao },
+    areaServed: { "@type": "Country", name: "Brasil" },
+    mainEntityOfPage: { "@id": IDS.pagina(pagina.caminho) },
+  };
+}
+
+/**
  * `head` completo de uma página pública: title, description, canonical, Open Graph,
  * Twitter Card e JSON-LD (a página, a trilha e as `entidades` extras).
  *

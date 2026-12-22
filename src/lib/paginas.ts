@@ -52,6 +52,16 @@ export const PAGINAS = {
     tipo: "WebPage",
     sitemap: { prioridade: "0.8", frequencia: "monthly" },
   },
+  investimentoImobiliario: {
+    caminho: "/investimento-imobiliario",
+    nome: "Investimento imobiliário",
+    titulo: "Investimento Imobiliário com Consórcio | Adamas",
+    descricao:
+      "Entenda como utilizar o consórcio imobiliário para adquirir imóveis destinados à locação e planejar a formação de patrimônio no longo prazo.",
+    atualizadoEm: "2026-12-22",
+    tipo: "WebPage",
+    sitemap: { prioridade: "0.8", frequencia: "monthly" },
+  },
   perguntasFrequentes: {
     caminho: "/perguntas-frequentes",
     nome: "Perguntas frequentes",

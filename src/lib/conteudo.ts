@@ -128,7 +128,11 @@ export const MENU_PRINCIPAL: readonly GrupoMenu[] = [
         href: null,
       },
       { rotulo: "Operações estruturadas", href: null },
-      { rotulo: "Investimento imobiliário", href: null },
+      {
+        rotulo: "Investimento imobiliário",
+        descricao: "Consórcio para formar patrimônio em imóveis",
+        href: "/investimento-imobiliario",
+      },
       { rotulo: "Estratégias patrimoniais", href: null },
     ],
   },
