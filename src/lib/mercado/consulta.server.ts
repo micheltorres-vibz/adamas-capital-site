@@ -43,33 +43,19 @@ export async function consultarParaAtendimento(filtro: FiltroRadar): Promise<{
   }
 }
 
-/** Quanto uma página de solução espera pelos dados antes de mostrar o texto alternativo. */
-const LIMITE_DO_PANORAMA_MS = 2500;
-
 /**
- * Panorama agregado da faixa, para as páginas de solução. Falha de leitura ou demora
- * acima de `limiteMs` vira `null`: a página mostra o texto alternativo e nunca quebra nem
- * trava por causa dos dados.
+ * Panorama agregado da faixa, para as páginas de solução. Falha de leitura (inclusive o
+ * prazo de cada pedido ao Supabase, em `supabase.server.ts`) vira `null`: a página mostra
+ * o texto alternativo e nunca quebra por causa dos dados.
+ *
+ * Não corte a espera aqui com um cronômetro próprio: no Worker, a carga compartilhada
+ * criada por esta visita não termina depois que ela acaba, e o radar ficaria sem dados.
  */
-export async function consultarPanorama(
-  filtro: FiltroRadar,
-  limiteMs = LIMITE_DO_PANORAMA_MS,
-): Promise<PanoramaPublico | null> {
-  let relogio: ReturnType<typeof setTimeout> | undefined;
-  const esgotado = new Promise<null>((resolve) => {
-    relogio = setTimeout(() => resolve(null), limiteMs);
-  });
+export async function consultarPanorama(filtro: FiltroRadar): Promise<PanoramaPublico | null> {
   try {
-    const grupos = await Promise.race([carregarGrupos(), esgotado]);
-    if (grupos === null) {
-      console.error(`[radar] dados de mercado sem resposta em ${limiteMs} ms.`);
-      return null;
-    }
-    return panoramaDaFaixa(montarRadar(grupos, filtro));
+    return panoramaDaFaixa(montarRadar(await carregarGrupos(), filtro));
   } catch (erro) {
     console.error("[radar] dados de mercado indisponíveis:", erro);
     return null;
-  } finally {
-    clearTimeout(relogio);
   }
 }

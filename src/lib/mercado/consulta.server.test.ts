@@ -15,11 +15,6 @@ describe("consultarPanorama", () => {
     await expect(consultarPanorama(FILTRO_DO_PANORAMA)).resolves.toBeNull();
   });
 
-  test("dados que não chegam a tempo viram null, sem travar a página", async () => {
-    vi.mocked(carregarGrupos).mockReturnValueOnce(new Promise(() => {}));
-    await expect(consultarPanorama(FILTRO_DO_PANORAMA, 20)).resolves.toBeNull();
-  });
-
   test("sem grupos na faixa, não há panorama", async () => {
     vi.mocked(carregarGrupos).mockResolvedValueOnce([]);
     await expect(consultarPanorama(FILTRO_DO_PANORAMA)).resolves.toBeNull();

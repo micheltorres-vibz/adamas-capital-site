@@ -9,6 +9,13 @@ import type { GrupoSite } from "@/lib/mercado/radar";
 const BLOCO = 1000;
 /** O Banco Central publica uma data-base por mês; uma hora de memória é folga de sobra. */
 const VALIDADE_MS = 60 * 60 * 1000;
+/**
+ * Prazo de cada pedido ao Supabase. Sem ele, um Supabase que não responde prende a
+ * renderização da página; e, no Worker, a promessa guardada em memória fica presa à
+ * visita que a criou. Com o prazo, a falha acontece dentro dessa visita, a memória é
+ * limpa e a página mostra o texto alternativo.
+ */
+const PRAZO_POR_PEDIDO_MS = 6000;
 
 const COLUNAS = [
   "cnpj8",
@@ -42,6 +49,7 @@ async function buscarGrupos(): Promise<GrupoSite[]> {
     const resposta = await fetch(
       `${url.replace(/\/+$/, "")}/rest/v1/v_site_grupos?select=${COLUNAS}&order=cnpj8,segmento,codigo_grupo`,
       {
+        signal: AbortSignal.timeout(PRAZO_POR_PEDIDO_MS),
         headers: {
           apikey: chave,
           Authorization: `Bearer ${chave}`,
