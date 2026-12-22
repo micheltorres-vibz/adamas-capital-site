@@ -17,6 +17,8 @@ Balão flutuante com o assistente do DM Champ, em todas as páginas.
   os botões no celular.
 - **Histórico:** o widget usa `history.pushState` ao abrir, o que o roteador tomaria por página nova
   (a página pulava para o topo). `src/lib/chat-historico.ts` isola essas entradas.
+- **Botão de enviar:** o widget deixa um aviso invisível por cima do centro do botão, e o toque não
+  enviava. `src/lib/chat-ajustes.ts` faz o toque passar; pode sair quando o DM Champ corrigir.
 - **Domínios permitidos:** só `adamascapital.com.br`. Para testar localmente, inclua `localhost` na
   lista do painel, ponha `VITE_DMCHAMP_WIDGET_URL` em `.env.development.local` e retire `localhost`
   ao terminar. As conversas são reais: caem no painel do DM Champ.

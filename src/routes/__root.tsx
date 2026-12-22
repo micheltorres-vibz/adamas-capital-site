@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/Header";
 import { PaginaAviso } from "@/components/layout/PaginaAviso";
 import { botao } from "@/components/ui/botao";
 import { CHAT_URL } from "@/lib/chat";
+import { liberarBotaoDeEnviar } from "@/lib/chat-ajustes";
 import { isolarHistoricoDoChat } from "@/lib/chat-historico";
 import { GTM_ATIVO, enderecoSemDadosPrivados, enviarEvento, scriptInicialGtm } from "@/lib/gtm";
 import {
@@ -123,6 +124,7 @@ function useHistoricoDoChat() {
 function RootComponent() {
   useVisualizacoesDePagina();
   useHistoricoDoChat();
+  useEffect(() => (CHAT_URL ? liberarBotaoDeEnviar(document) : undefined), []);
   return (
     <>
       <Header />
