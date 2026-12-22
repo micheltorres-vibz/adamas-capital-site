@@ -144,6 +144,8 @@ describe("página de investimento imobiliário", () => {
       "Service",
     ]);
     expect(grafo["@graph"][2].provider?.["@id"]).toBe(IDS.organizacao);
+    // A Adamas presta a assessoria, não o investimento.
+    expect((grafo["@graph"][2] as { name?: string }).name).toMatch(/^Assessoria/);
   });
 
   it("não marca perguntas, crédito nem preço", () => {

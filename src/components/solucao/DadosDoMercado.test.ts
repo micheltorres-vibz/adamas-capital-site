@@ -10,7 +10,9 @@ const html = (panorama: Parameters<typeof DadosDoMercado>[0]["panorama"]) =>
 describe("DadosDoMercado", () => {
   it("sem dados, troca os números por um texto que leva ao radar", () => {
     const saida = html(null);
-    expect(saida).toContain("não está disponível");
+    // Também vale para faixa pequena ou sem taxa, que podem durar meses: nada de "neste momento".
+    expect(saida).not.toMatch(/neste momento|temporariamente/);
+    expect(saida).toContain("Radar de grupos");
     expect(saida).toContain("/radar-de-grupos?credito=300000&amp;ordem=parcela");
     expect(saida).not.toContain("Grupos analisados");
   });

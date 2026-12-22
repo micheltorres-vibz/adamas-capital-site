@@ -391,7 +391,7 @@ export const INVESTIMENTO_IMOBILIARIO: Solucao = {
     BCB_INSTITUICOES,
   ],
   servico: {
-    nome: "Investimento imobiliário com consórcio",
+    nome: "Assessoria em investimento imobiliário com consórcio",
     tipo: "Assessoria em investimento imobiliário com consórcio",
   },
 };

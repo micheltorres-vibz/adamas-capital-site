@@ -28,8 +28,8 @@ export function DadosDoMercado({ panorama }: { panorama: PanoramaPublico | null 
     return (
       <div className="grid gap-4">
         <p className="text-muted">
-          O resumo atualizado dos grupos não está disponível neste momento. As condições de cada
-          faixa de crédito podem ser consultadas no Radar de grupos.
+          Não há um resumo dos grupos para exibir nesta faixa agora. As condições de cada valor de
+          crédito podem ser consultadas no Radar de grupos.
         </p>
         {linkDoRadar}
       </div>

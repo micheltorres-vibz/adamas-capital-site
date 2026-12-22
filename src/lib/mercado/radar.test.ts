@@ -355,6 +355,15 @@ describe("panoramaDaFaixa", () => {
     expect(panoramaDaFaixa(montarRadar(semTaxa, filtroPanorama))?.taxaMedia ?? null).toBeNull();
   });
 
+  test("com taxa em menos de 3 grupos, há panorama sem média e só com as opções que têm parcela", () => {
+    const umaTaxa = [tres[0], { ...tres[1], taxa_adm: 0 }, { ...tres[2], taxa_adm: 0 }];
+    const p = panoramaDaFaixa(montarRadar(umaTaxa, filtroPanorama));
+    expect(p).not.toBeNull();
+    expect(p!.taxaMedia).toBeNull();
+    expect(p!.parcela).toEqual({ menor: 1966.67, maior: 1966.67 });
+    expect(p!.mesesRestantes).toEqual({ menor: 180, maior: 180 });
+  });
+
   test("fora de `resultados` não há panorama", () => {
     expect(panoramaDaFaixa(montarRadar([], filtroPanorama))).toBeNull();
   });

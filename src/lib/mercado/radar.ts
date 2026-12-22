@@ -344,17 +344,19 @@ export function panoramaDaFaixa(resultado: ResultadoRadar): PanoramaPublico | nu
   const { linhas } = resultado;
   if (resultado.estado !== "resultados" || linhas.length < MINIMO_PARA_MEDIA) return null;
 
-  const condicoes = selecionarCondicoes(resultado).map((s) => s.condicao);
-  const parcelas = condicoes.map((c) => c.parcelaEstimada).filter((p): p is number => p !== null);
-  if (parcelas.length === 0) return null;
+  // Só as opções com parcela: assim parcela e prazo descrevem as mesmas opções.
+  const comParcela = selecionarCondicoes(resultado)
+    .map((s) => s.condicao)
+    .filter((c): c is CondicaoPublica & { parcelaEstimada: number } => c.parcelaEstimada !== null);
+  if (comParcela.length === 0) return null;
 
   const taxas = linhas.map((l) => l.taxaAdm).filter((t): t is number => t !== null);
   return {
     credito: resultado.credito,
     dataBase: resultado.dataBase,
     gruposAnalisados: linhas.length,
-    parcela: extremos(parcelas),
-    mesesRestantes: extremos(condicoes.map((c) => c.mesesRestantes)),
+    parcela: extremos(comParcela.map((c) => c.parcelaEstimada)),
+    mesesRestantes: extremos(comParcela.map((c) => c.mesesRestantes)),
     taxaMedia: taxas.length >= MINIMO_PARA_MEDIA ? casas(media(taxas), 1) : null,
   };
 }
