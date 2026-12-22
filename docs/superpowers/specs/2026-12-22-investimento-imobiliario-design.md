@@ -1,6 +1,6 @@
 # Página de solução "Investimento imobiliário com consórcio" (`/investimento-imobiliario`): desenho
 
-Registrado em 22/12/2026. Primeira página da Fase 2 de `docs/seo-geo-aio.md`.
+Registrado em 22/12/2026. Primeira página da Fase 2 de `docs/seo-geo-aio.md`. Aprovado pelo Michel em 22/12/2026; implementado no branch `investimento-imobiliario` (plano em `docs/superpowers/plans/2026-12-22-investimento-imobiliario.md`).
 
 ## 1. Intenção
 

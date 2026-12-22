@@ -115,7 +115,11 @@ Ordem sugerida, pela proximidade com as perguntas-alvo e com a venda:
 4. **Home Equity** e **Operações estruturadas** (respondem "como combinar Home Equity e consórcio"; dependem da definição legal do papel da Adamas).
 5. Demais (veículos, empresas, consórcios em geral, planejamento patrimonial).
 
-Cada página leva autor ou revisor, data real de atualização, fontes, OG próprio, `Service` e `BreadcrumbList`.
+Cada página leva fontes, `Service` e `BreadcrumbList`, e a data real de atualização só nos dados estruturados e no sitemap. Como na página de perguntas, sem assinatura de autor nem data visível (decisão do Michel, 22/12/2026); imagem de compartilhamento padrão até haver uma específica (basta passar `imagem` no registro).
+
+**Modelo das páginas de solução** (22/12/2026): o texto de cada página fica em `src/lib/solucoes/<pagina>.ts`, no tipo `Solucao` (`src/lib/solucoes/tipos.ts`); as seções genéricas de `src/components/solucao/` montam a página. O bloco "O que os grupos mostram hoje" usa `consultarPanoramaDoMercado` (`src/lib/mercado/radar.functions.ts`): só agregados da faixa, com no mínimo 3 grupos, fonte e data-base; sem dados, um texto leva ao radar. Respostas da página de perguntas ligadas a um guia ganham o campo `aprofundar` (link a mais, sem mudar o texto nem o `FAQPage`).
+
+- **Investimento imobiliário com consórcio**: `/investimento-imobiliario`, feita em 22/12/2026 (desenho em `docs/superpowers/specs/2026-12-22-investimento-imobiliario-design.md`). Seis respostas do tema patrimônio apontam para ela.
 
 ### Fase 3: Radar Adamas de Consórcios (relatório mensal)
 

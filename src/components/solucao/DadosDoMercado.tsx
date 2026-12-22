@@ -18,7 +18,7 @@ export function DadosDoMercado({ panorama }: { panorama: PanoramaPublico | null 
   const credito = panorama?.credito ?? FILTRO_DO_PANORAMA.credito ?? 300_000;
   const linkDoRadar = (
     <p>
-      <a href={`/radar-de-grupos?credito=${credito}`} className={LINK}>
+      <a href={`/radar-de-grupos?credito=${credito}&ordem=parcela`} className={LINK}>
         Ver as condições no Radar de grupos <ArrowRight aria-hidden="true" className="size-4" />
       </a>
     </p>
@@ -39,11 +39,11 @@ export function DadosDoMercado({ panorama }: { panorama: PanoramaPublico | null 
   const itens = [
     { termo: "Grupos analisados", valor: String(panorama.gruposAnalisados) },
     {
-      termo: "Parcela estimada",
+      termo: "Menores parcelas estimadas",
       valor: faixa(formatarValor(panorama.parcela.menor), formatarValor(panorama.parcela.maior)),
     },
     {
-      termo: "Prazo restante",
+      termo: "Prazo restante dessas opções",
       valor: faixa(meses(panorama.mesesRestantes.menor), meses(panorama.mesesRestantes.maior)),
     },
     ...(panorama.taxaMedia !== null
@@ -55,7 +55,8 @@ export function DadosDoMercado({ panorama }: { panorama: PanoramaPublico | null 
     <div className="grid gap-6">
       <p className="text-muted">
         Crédito de {formatarValor(panorama.credito)} em grupos novos de imóveis das administradoras
-        credenciadas pela Adamas Capital.
+        credenciadas pela Adamas Capital. Parcelas e prazos são os das opções de menor parcela, as
+        mesmas que o Radar de grupos mostra primeiro.
       </p>
       <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
         {itens.map((item) => (
