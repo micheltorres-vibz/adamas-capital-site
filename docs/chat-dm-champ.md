@@ -46,3 +46,21 @@ faz `GET /api/chat/previa` (`src/routes/api/chat.previa.ts`, regra em `src/lib/m
 - **Sem chave:** devolve menos do que o radar público já mostra. É GET porque o DM Champ só anexa os
   dados do contato em POST.
 - **`situacao` diferente de `ok`** traz `orientacao` para o agente, nunca números.
+
+## Contato deixado no chat
+
+O agente chama a função personalizada `registrar_contato`, que faz `POST /api/chat/contato`
+(`src/routes/api/chat.contato.ts`, regra em `src/lib/leads/chat.server.ts`) quando a pessoa informa
+nome e WhatsApp. O lead entra na mesma caixa de saída da simulação e segue ao Attemics
+(`docs/leads-e-attemics.md`), com ponto de conversão "Chat do site".
+
+- **Quando pedir:** só depois da prévia, junto com o convite. Quem não quiser informar continua sendo
+  atendido.
+- **O cartão leva** bem, crédito, parcela, prioridade, um resumo da conversa e a condição de
+  referência com administradora e grupo. A resposta ao chat não traz administradora nem grupo.
+- **Assinatura obrigatória:** a rota cria lead, então só aceita pedido assinado pelo DM Champ (AI Studio
+  → Custom Functions → Request signing). O segredo fica em `DMCHAMP_ASSINATURA`, no Worker. Sem ele,
+  a rota responde 503. Ao girar o segredo no painel, atualize o Worker na hora.
+- **Repetição:** mesma conversa e mesmo WhatsApp dão a mesma referência, então não há segundo cartão.
+- **Testes:** na aba "Testar" o DM Champ manda `system.test: true`, e nada é registrado. Não use o
+  botão "Executar teste" da função: não está documentado se ele se identifica como teste.

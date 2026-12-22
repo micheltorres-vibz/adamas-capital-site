@@ -21,6 +21,7 @@ import { Route as SimuladorDeLanceRouteImport } from './routes/simulador-de-lanc
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiContatoRouteImport } from './routes/api/contato'
 import { Route as ApiSimulacaoRouteImport } from './routes/api/simulacao'
+import { Route as ApiChatContatoRouteImport } from './routes/api/chat.contato'
 import { Route as ApiChatPreviaRouteImport } from './routes/api/chat.previa'
 import { Route as ApiSimulacaoInteresseRouteImport } from './routes/api/simulacao.interesse'
 
@@ -84,6 +85,11 @@ const ApiSimulacaoRoute = ApiSimulacaoRouteImport.update({
   path: '/api/simulacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiChatContatoRoute = ApiChatContatoRouteImport.update({
+  id: '/api/chat/contato',
+  path: '/api/chat/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatPreviaRoute = ApiChatPreviaRouteImport.update({
   id: '/api/chat/previa',
   path: '/api/chat/previa',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
   '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
   '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
 }
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
   '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
   '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
 }
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
   '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
   '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
 }
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/contato'
     | '/api/simulacao'
+    | '/api/chat/contato'
     | '/api/chat/previa'
     | '/api/simulacao/interesse'
   fileRoutesByTo: FileRoutesByTo
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/contato'
     | '/api/simulacao'
+    | '/api/chat/contato'
     | '/api/chat/previa'
     | '/api/simulacao/interesse'
   id:
@@ -191,6 +202,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/contato'
     | '/api/simulacao'
+    | '/api/chat/contato'
     | '/api/chat/previa'
     | '/api/simulacao/interesse'
   fileRoutesById: FileRoutesById
@@ -208,6 +220,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiContatoRoute: typeof ApiContatoRoute
   ApiSimulacaoRoute: typeof ApiSimulacaoRouteWithChildren
+  ApiChatContatoRoute: typeof ApiChatContatoRoute
   ApiChatPreviaRoute: typeof ApiChatPreviaRoute
 }
 
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSimulacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/chat/contato': {
+      id: '/api/chat/contato'
+      path: '/api/chat/contato'
+      fullPath: '/api/chat/contato'
+      preLoaderRoute: typeof ApiChatContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat/previa': {
       id: '/api/chat/previa'
       path: '/api/chat/previa'
@@ -339,6 +359,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiContatoRoute: ApiContatoRoute,
   ApiSimulacaoRoute: ApiSimulacaoRouteWithChildren,
+  ApiChatContatoRoute: ApiChatContatoRoute,
   ApiChatPreviaRoute: ApiChatPreviaRoute,
 }
 export const routeTree = rootRouteImport

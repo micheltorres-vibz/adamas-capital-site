@@ -63,7 +63,7 @@ export type LeadSimulacao = {
   enviadoEm: string;
 };
 
-const nomeCategoria = (segmento: string) =>
+export const nomeCategoria = (segmento: string) =>
   CATEGORIAS.find((c) => c.id === segmento)?.nome ??
   SEGMENTOS.find((s) => s.id === segmento)?.nome ??
   segmento;
@@ -128,7 +128,7 @@ const duasCasas = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 2,
 });
 
-const dataHora = (iso: string) =>
+export const dataHora = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
     timeStyle: "short",
@@ -348,6 +348,35 @@ function tarefa(
 }
 
 /**
+ * Grava um lead na caixa, com uma entrega por destino configurado. `false` quando a
+ * referência já tinha sido registrada.
+ */
+export async function registrarLead(lead: {
+  ref: string;
+  origemPedido: string;
+  /** Sem dados pessoais além do primeiro nome: fica 30 dias depois da entrega. */
+  resumo: Registro["resumo"];
+  central: Record<string, unknown>;
+  attemics: CadastroAttemics;
+}): Promise<boolean> {
+  const central = Boolean(urlCentral());
+  const attemics = Boolean(configAttemics());
+  if (!central && !attemics) {
+    console.info("[leads] nenhum destino configurado; lead recebido:", lead.central);
+  }
+  return guardar({
+    ref: lead.ref,
+    criadoEm: Date.now(),
+    origemPedido: lead.origemPedido,
+    resumo: lead.resumo,
+    tarefas: [
+      tarefa("lead", "central", central, lead.central),
+      tarefa("lead", "attemics", attemics, lead.attemics as unknown as Record<string, unknown>),
+    ],
+  });
+}
+
+/**
  * Mesma pessoa, mesma simulação, em pouco tempo (recarregou a página e enviou de
  * novo, por exemplo): reaproveita a referência em vez de criar outro lead.
  */
@@ -369,14 +398,8 @@ export async function registrarSimulacao(pedido: PedidoSimulacao, origemPedido: 
   }
 
   const lead = await montarLead(pedido);
-  const central = Boolean(urlCentral());
-  const attemics = Boolean(configAttemics());
-  if (!central && !attemics) {
-    console.info("[leads] nenhum destino configurado; lead recebido:", lead);
-  }
-  const registro: Registro = {
+  const novo = await registrarLead({
     ref: lead.ref,
-    criadoEm: Date.now(),
     origemPedido,
     resumo: {
       segmento: lead.segmento,
@@ -385,17 +408,9 @@ export async function registrarSimulacao(pedido: PedidoSimulacao, origemPedido: 
       gruposAnalisados: lead.gruposAnalisados,
       primeiroNome: lead.nome.split(/\s+/)[0],
     },
-    tarefas: [
-      tarefa("lead", "central", central, cargaCentral(lead)),
-      tarefa(
-        "lead",
-        "attemics",
-        attemics,
-        cadastroAttemics(lead) as unknown as Record<string, unknown>,
-      ),
-    ],
-  };
-  const novo = await guardar(registro);
+    central: cargaCentral(lead),
+    attemics: cadastroAttemics(lead),
+  });
   recentes.set(chaveDeRepeticao(pedido), { ref: lead.ref, em: agora });
   return { novo, ref: lead.ref, estado: lead.estado };
 }

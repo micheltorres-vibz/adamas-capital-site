@@ -24,6 +24,9 @@ Etapa 3: /radar-de-grupos?…&origem=home&ref=<ref>#resultados
         Attemics: anotação no cartão do lead (POST /crm/v1/panel/card/{id}/note)
 ```
 
+O chat do site usa a mesma caixa por outra porta, `POST /api/chat/contato`: ver
+`docs/chat-dm-champ.md`.
+
 Estruturação (valor acima do crédito de uma cota, ou acima de R$ 50 mi, o teto do motor), sem
 grupos e dados indisponíveis também registram o lead, com o estado na carga, e terminam numa tela
 de confirmação no próprio cartão.

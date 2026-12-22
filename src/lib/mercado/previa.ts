@@ -20,6 +20,7 @@ import {
   type CondicaoPublica,
   type FaseId,
   type GrupoSite,
+  type LinhaRadar,
   type OrdemId,
   type ResultadoRadar,
   type SegmentoId,
@@ -84,19 +85,17 @@ export function lerSegmento(texto: string | null): SegmentoId | null {
   return APELIDOS.find(([padrao]) => padrao.test(limpo))?.[1] ?? null;
 }
 
-type Escolha = {
-  resultado: ResultadoRadar;
-  condicao: CondicaoPublica & { parcelaEstimada: number };
-};
+type CondicaoComParcela = CondicaoPublica & { parcelaEstimada: number };
+/** `linha` traz administradora e grupo: só para o servidor (CRM), nunca para o chat. */
+type Escolha = { resultado: ResultadoRadar; condicao: CondicaoComParcela; linha: LinhaRadar };
 
 function escolher(resultado: ResultadoRadar, limite: number | null): Escolha | null {
-  const condicao = selecionarCondicoes(resultado)
-    .map((s) => s.condicao)
-    .find(
-      (c): c is Escolha["condicao"] =>
-        c.parcelaEstimada !== null && (limite === null || c.parcelaEstimada <= limite),
-    );
-  return condicao ? { resultado, condicao } : null;
+  for (const { condicao, linha } of selecionarCondicoes(resultado)) {
+    const { parcelaEstimada } = condicao;
+    if (parcelaEstimada === null || (limite !== null && parcelaEstimada > limite)) continue;
+    return { resultado, condicao: { ...condicao, parcelaEstimada }, linha };
+  }
+  return null;
 }
 
 /** Grupos novos primeiro; os demais só quando não há novo que atenda. */
@@ -153,6 +152,14 @@ function destaqueDe({ resultado, condicao }: Escolha, prioridade: PedidoPrevia["
   return prioridade === "ritmo" ? (ritmo ?? taxa) : (taxa ?? ritmo);
 }
 
+/** A condição que o chat mostra para o pedido, com a origem dela. Também vai no lead. */
+export function escolherParaOChat(grupos: GrupoSite[], pedido: PedidoPrevia): Escolha | null {
+  const { segmento, credito, parcela, prioridade } = pedido;
+  if (!segmento) return null;
+  if (credito !== null) return porCredito(grupos, segmento, credito, prioridade);
+  return parcela === null ? null : porParcela(grupos, segmento, parcela, prioridade);
+}
+
 export function montarPrevia(grupos: GrupoSite[], pedido: PedidoPrevia): Previa {
   const { segmento, credito, parcela, prioridade } = pedido;
   if (!segmento) {
@@ -167,10 +174,7 @@ export function montarPrevia(grupos: GrupoSite[], pedido: PedidoPrevia): Previa 
 
   const definicao = SEGMENTOS.find((s) => s.id === segmento)!;
   const doSegmento = grupos.filter((g) => g.segmento === definicao.codigo);
-  const escolha =
-    credito !== null
-      ? porCredito(doSegmento, segmento, credito, prioridade)
-      : porParcela(doSegmento, segmento, parcela!, prioridade);
+  const escolha = escolherParaOChat(doSegmento, pedido);
 
   if (!escolha) {
     const estado =
