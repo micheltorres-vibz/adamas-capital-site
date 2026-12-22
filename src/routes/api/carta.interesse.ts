@@ -34,7 +34,7 @@ export const Route = createFileRoute("/api/carta/interesse")({
           if (resultado.ok) return json({ success: true, duplicado: !resultado.novo });
           return resultado.motivo === "lead"
             ? json({ error: "Contato não encontrado." }, 404)
-            : json({ error: "Limite de interesses atingido." }, 429);
+            : json({ error: "Limite de interesses atingido." }, 409);
         } catch (erro) {
           console.error("[leads] falha ao registrar interesse em carta:", erro);
           return json({ error: "Falha ao registrar o interesse." }, 500);

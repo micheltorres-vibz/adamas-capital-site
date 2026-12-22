@@ -2,60 +2,47 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 
 import { FormularioInteresse } from "@/components/contempladas/FormularioInteresse";
+import {
+  FALHAS,
+  type EstadoDoInteresse,
+  type useInteresses,
+} from "@/components/contempladas/useInteresses";
 import { botao } from "@/components/ui/botao";
 import { NOME_DO_TIPO, formatarReais, type Carta } from "@/lib/contempladas/cartas";
 import { enviarEvento } from "@/lib/gtm";
 import { ENDPOINT_CARTA } from "@/lib/leads/carta";
-import { CHAVE_SESSAO_LEAD, type LeadDaSessao } from "@/lib/leads/simulacao";
 
 /** Quantas cartas aparecem de início e a cada "Mostrar mais". */
 const POR_VEZ = 20;
 
 const COLUNAS = "lg:grid-cols-[1.25fr_1fr_1.35fr_0.95fr_11rem]";
 
-type EstadoDoInteresse = "enviando" | "ok" | "erro" | "limite";
-
-function lerLead(): LeadDaSessao | null {
-  try {
-    return JSON.parse(sessionStorage.getItem(CHAVE_SESSAO_LEAD) ?? "null") as LeadDaSessao | null;
-  } catch {
-    return null;
-  }
-}
-
 /** A lista já filtrada. Use uma `key` por filtro, para ela recomeçar do início. */
 export function ListaDeCartas({
   cartas,
-  interesses,
-  onInteresse,
+  sessao: { lead, guardarLead, interesses, marcar, trocarContato },
 }: {
   cartas: Carta[];
-  interesses: Record<number, EstadoDoInteresse>;
-  onInteresse: (id: number, estado: EstadoDoInteresse) => void;
+  sessao: ReturnType<typeof useInteresses>;
 }) {
   const [visiveis, setVisiveis] = useState(POR_VEZ);
   const [aberta, setAberta] = useState<number | null>(null);
   const emCurso = useRef(new Set<number>());
 
-  // Quem já deixou o contato nesta sessão (aqui ou na simulação da home) não o digita de novo.
-  const [lead, setLead] = useState<LeadDaSessao | null>(null);
-  useEffect(() => setLead(lerLead()), []);
-
-  function guardarLead(novo: LeadDaSessao | null) {
-    setLead(novo);
-    try {
-      if (novo) sessionStorage.setItem(CHAVE_SESSAO_LEAD, JSON.stringify(novo));
-      else sessionStorage.removeItem(CHAVE_SESSAO_LEAD);
-    } catch {
-      /* sem armazenamento: vale só para esta visita à página */
-    }
-  }
+  // O botão some quando o interesse entra: o foco do teclado segue para a confirmação.
+  const focoPendente = useRef<number | null>(null);
+  useEffect(() => {
+    const id = focoPendente.current;
+    if (id === null || interesses[id] !== "ok") return;
+    focoPendente.current = null;
+    document.getElementById(`registrado-${id}`)?.focus({ preventScroll: true });
+  }, [interesses]);
 
   async function demonstrarInteresse(carta: Carta) {
     if (!lead) return setAberta(carta.id);
     if (emCurso.current.has(carta.id)) return;
     emCurso.current.add(carta.id);
-    onInteresse(carta.id, "enviando");
+    marcar(carta.id, "enviando");
     try {
       const resposta = await fetch(ENDPOINT_CARTA, {
         method: "POST",
@@ -63,18 +50,22 @@ export function ListaDeCartas({
         body: JSON.stringify({ ref: lead.ref, carta: carta.id }),
       });
       if (resposta.ok) {
-        onInteresse(carta.id, "ok");
+        marcar(carta.id, "ok");
+        focoPendente.current = carta.id;
         enviarEvento("interesse_carta", { tipo: carta.tipo, credito: carta.credito });
       } else if (resposta.status === 404) {
         // O registro anterior já não existe: pede o contato, como na primeira vez.
         guardarLead(null);
-        onInteresse(carta.id, "erro");
+        marcar(carta.id, "erro");
         setAberta(carta.id);
       } else {
-        onInteresse(carta.id, resposta.status === 429 ? "limite" : "erro");
+        marcar(
+          carta.id,
+          resposta.status === 409 ? "limite" : resposta.status === 429 ? "espera" : "erro",
+        );
       }
     } catch {
-      onInteresse(carta.id, "erro");
+      marcar(carta.id, "erro");
     } finally {
       emCurso.current.delete(carta.id);
     }
@@ -88,7 +79,7 @@ export function ListaDeCartas({
           segue junto com o seu pedido.{" "}
           <button
             type="button"
-            onClick={() => guardarLead(null)}
+            onClick={trocarContato}
             className="cursor-pointer font-semibold text-navy underline decoration-gold-700 decoration-[1.5px] underline-offset-4"
           >
             Usar outro contato
@@ -145,8 +136,9 @@ export function ListaDeCartas({
                   }}
                   onEnviado={(novo) => {
                     guardarLead(novo);
-                    onInteresse(carta.id, "ok");
+                    marcar(carta.id, "ok");
                     setAberta(null);
+                    focoPendente.current = carta.id;
                   }}
                 />
               </div>
@@ -193,7 +185,12 @@ function Acao({
   }
   if (estado === "ok") {
     return (
-      <p role="status" className="inline-flex items-center gap-2 text-[0.9375rem] font-semibold">
+      <p
+        id={`registrado-${carta.id}`}
+        tabIndex={-1}
+        role="status"
+        className="inline-flex items-center gap-2 text-[0.9375rem] font-semibold"
+      >
         <Check aria-hidden="true" className="size-4 shrink-0 text-gold-700" />
         Interesse registrado
       </p>
@@ -220,11 +217,9 @@ function Acao({
           />
         )}
       </button>
-      {!aberta && (estado === "erro" || estado === "limite") ? (
+      {!aberta && estado && estado !== "enviando" ? (
         <p role="alert" className="mt-1 text-[0.8125rem] text-muted">
-          {estado === "limite"
-            ? "Você já marcou várias cartas. Um especialista vai falar com você."
-            : "Não foi possível registrar agora. Tente de novo."}
+          {FALHAS[estado]}
         </p>
       ) : null}
     </>

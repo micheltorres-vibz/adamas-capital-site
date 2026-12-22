@@ -159,6 +159,18 @@ describe("POST /api/carta/interesse", () => {
     expect((await enviar({ ref: crypto.randomUUID(), carta: 36 })).status).toBe(404);
   });
 
+  test("passou do limite de cartas por pedido: responde 409, diferente do excesso de envios", async () => {
+    attemicsFalso();
+    const primeiro = pedido();
+    await enviar(primeiro);
+    const respostas: number[] = [];
+    for (let id = 100; id < 111; id++) {
+      respostas.push((await enviar({ ref: primeiro.ref, carta: id })).status);
+    }
+    expect(respostas.slice(0, 10)).toEqual(Array(10).fill(200));
+    expect(respostas[10]).toBe(409);
+  });
+
   test("recusa contato inválido e pedido de outro site", async () => {
     attemicsFalso();
     expect((await enviar(pedido({ nome: "Ana" }))).status).toBe(422);

@@ -47,7 +47,7 @@ Outra carta na mesma sessão (ou depois da simulação da home)
 O navegador manda só a referência da carta; os valores vêm do estoque. O lead nunca é recusado por
 causa da carta: se ela estiver reservada, fora do estoque ou se o estoque não responder, o campo
 "Situação da carta" avisa. Referência de lead desconhecida responde 404 e a página volta a pedir o
-contato. Código em `src/lib/leads/carta.ts` e `carta.server.ts`.
+contato; acima de 10 cartas no mesmo pedido, 409. Código em `src/lib/leads/carta.ts` e `carta.server.ts`.
 
 ## Campos enviados
 

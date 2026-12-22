@@ -3,6 +3,7 @@ import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react
 import { ArrowRight, ChevronDown } from "lucide-react";
 
 import { ListaDeCartas } from "@/components/contempladas/ListaDeCartas";
+import { useInteresses } from "@/components/contempladas/useInteresses";
 import { Contato } from "@/components/sections/Contato";
 import { botao } from "@/components/ui/botao";
 import { Opcoes } from "@/components/ui/Opcoes";
@@ -91,9 +92,7 @@ function PaginaCartas() {
   const navigate = useNavigate({ from: Route.fullPath });
   const [interesse, setInteresse] = useState<string>(INTERESSE_OUTRO);
   const [mensagem, setMensagem] = useState("");
-  const [interesses, setInteresses] = useState<
-    React.ComponentProps<typeof ListaDeCartas>["interesses"]
-  >({});
+  const sessao = useInteresses();
 
   const cartas = useMemo(() => filtrarCartas(estoque.cartas, filtro), [estoque, filtro]);
   const disponiveis = cartas.filter((c) => c.situacao === "disponivel").length;
@@ -247,14 +246,7 @@ function PaginaCartas() {
                 </button>
               ) : null}
               {cartas.length > 0 ? (
-                <ListaDeCartas
-                  key={JSON.stringify(filtro)}
-                  cartas={cartas}
-                  interesses={interesses}
-                  onInteresse={(id, estado) =>
-                    setInteresses((atual) => ({ ...atual, [id]: estado }))
-                  }
-                />
+                <ListaDeCartas key={JSON.stringify(filtro)} cartas={cartas} sessao={sessao} />
               ) : null}
               <p className="mt-8 max-w-[80ch] text-[0.8125rem] text-muted">
                 Os valores podem mudar e a carta pode deixar de estar disponível até a confirmação.
@@ -291,7 +283,8 @@ function PaginaCartas() {
             <div className="mt-5 grid max-w-[46ch] gap-4 text-muted">
               <p>
                 Some a entrada e todas as parcelas restantes e compare o total com o crédito e com o
-                custo de outras alternativas, como o financiamento.
+                custo de outras alternativas, como o financiamento. Confirme no atendimento se há
+                outros custos na transferência.
               </p>
               <p>
                 Não pague antes de confirmar com a administradora, pelos canais oficiais dela, que a
