@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CartasContempladasRouteImport } from './routes/cartas-contempladas'
 import { Route as InvestimentoImobiliarioRouteImport } from './routes/investimento-imobiliario'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PerguntasFrequentesRouteImport } from './routes/perguntas-frequentes'
@@ -29,6 +30,11 @@ import { Route as ApiSimulacaoInteresseRouteImport } from './routes/api/simulaca
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartasContempladasRoute = CartasContempladasRouteImport.update({
+  id: '/cartas-contempladas',
+  path: '/cartas-contempladas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvestimentoImobiliarioRoute = InvestimentoImobiliarioRouteImport.update({
@@ -109,6 +115,7 @@ const ApiSimulacaoInteresseRoute = ApiSimulacaoInteresseRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cartas-contempladas': typeof CartasContempladasRoute
   '/investimento-imobiliario': typeof InvestimentoImobiliarioRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/perguntas-frequentes': typeof PerguntasFrequentesRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cartas-contempladas': typeof CartasContempladasRoute
   '/investimento-imobiliario': typeof InvestimentoImobiliarioRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/perguntas-frequentes': typeof PerguntasFrequentesRoute
@@ -146,6 +154,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cartas-contempladas': typeof CartasContempladasRoute
   '/investimento-imobiliario': typeof InvestimentoImobiliarioRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/perguntas-frequentes': typeof PerguntasFrequentesRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/cartas-contempladas'
     | '/investimento-imobiliario'
     | '/llms.txt'
     | '/perguntas-frequentes'
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/cartas-contempladas'
     | '/investimento-imobiliario'
     | '/llms.txt'
     | '/perguntas-frequentes'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/cartas-contempladas'
     | '/investimento-imobiliario'
     | '/llms.txt'
     | '/perguntas-frequentes'
@@ -221,6 +233,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CartasContempladasRoute: typeof CartasContempladasRoute
   InvestimentoImobiliarioRoute: typeof InvestimentoImobiliarioRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   PerguntasFrequentesRoute: typeof PerguntasFrequentesRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cartas-contempladas': {
+      id: '/cartas-contempladas'
+      path: '/cartas-contempladas'
+      fullPath: '/cartas-contempladas'
+      preLoaderRoute: typeof CartasContempladasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/investimento-imobiliario': {
@@ -368,6 +388,7 @@ const ApiSimulacaoRouteWithChildren = ApiSimulacaoRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CartasContempladasRoute: CartasContempladasRoute,
   InvestimentoImobiliarioRoute: InvestimentoImobiliarioRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   PerguntasFrequentesRoute: PerguntasFrequentesRoute,

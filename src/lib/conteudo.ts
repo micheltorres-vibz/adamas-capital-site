@@ -140,7 +140,11 @@ export const MENU_PRINCIPAL: readonly GrupoMenu[] = [
     id: "oportunidades",
     rotulo: "Oportunidades",
     itens: [
-      { rotulo: "Cartas contempladas", href: null },
+      {
+        rotulo: "Cartas contempladas",
+        descricao: "Crédito já contemplado, com entrada e parcelas",
+        href: "/cartas-contempladas",
+      },
       { rotulo: "Imóveis disponíveis", href: null },
     ],
   },
@@ -196,6 +200,7 @@ export function menuPublicado() {
 /** Lista simples usada no rodapé. */
 export const NAVEGACAO = [
   { href: "/quem-somos", rotulo: "Quem Somos" },
+  { href: "/cartas-contempladas", rotulo: "Cartas contempladas" },
   { href: "/simulador-de-lance", rotulo: "Simulador de lance" },
   { href: "/radar-de-grupos", rotulo: "Radar de grupos" },
   { href: "/perguntas-frequentes", rotulo: "Perguntas frequentes" },

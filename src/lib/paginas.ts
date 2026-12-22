@@ -52,6 +52,16 @@ export const PAGINAS = {
     tipo: "WebPage",
     sitemap: { prioridade: "0.8", frequencia: "monthly" },
   },
+  cartasContempladas: {
+    caminho: "/cartas-contempladas",
+    nome: "Cartas contempladas",
+    titulo: "Cartas Contempladas à Venda: Imóvel e Veículo | Adamas Capital",
+    descricao:
+      "Veja cartas contempladas de imóvel e veículo com crédito, entrada, parcelas e prazo. Lista atualizada diariamente e atendimento especializado na transferência.",
+    atualizadoEm: "2026-12-22",
+    tipo: "CollectionPage",
+    sitemap: { prioridade: "0.9", frequencia: "weekly" },
+  },
   investimentoImobiliario: {
     caminho: "/investimento-imobiliario",
     nome: "Investimento imobiliário",

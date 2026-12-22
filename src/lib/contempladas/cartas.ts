@@ -53,19 +53,19 @@ export const FAIXAS_DE_CREDITO = [
 
 export const TETOS_DE_ENTRADA = [
   { id: "todas", nome: "Qualquer valor", max: Infinity },
-  { id: "25", nome: "Até R$ 25 mil", max: 25_000 },
-  { id: "50", nome: "Até R$ 50 mil", max: 50_000 },
-  { id: "100", nome: "Até R$ 100 mil", max: 100_000 },
-  { id: "250", nome: "Até R$ 250 mil", max: 250_000 },
-  { id: "500", nome: "Até R$ 500 mil", max: 500_000 },
+  { id: "ate-25", nome: "Até R$ 25 mil", max: 25_000 },
+  { id: "ate-50", nome: "Até R$ 50 mil", max: 50_000 },
+  { id: "ate-100", nome: "Até R$ 100 mil", max: 100_000 },
+  { id: "ate-250", nome: "Até R$ 250 mil", max: 250_000 },
+  { id: "ate-500", nome: "Até R$ 500 mil", max: 500_000 },
 ] as const;
 
 export const TETOS_DE_PARCELA = [
   { id: "todas", nome: "Qualquer valor", max: Infinity },
-  { id: "750", nome: "Até R$ 750", max: 750 },
-  { id: "1000", nome: "Até R$ 1.000", max: 1_000 },
-  { id: "2000", nome: "Até R$ 2.000", max: 2_000 },
-  { id: "5000", nome: "Até R$ 5.000", max: 5_000 },
+  { id: "ate-750", nome: "Até R$ 750", max: 750 },
+  { id: "ate-1000", nome: "Até R$ 1.000", max: 1_000 },
+  { id: "ate-2000", nome: "Até R$ 2.000", max: 2_000 },
+  { id: "ate-5000", nome: "Até R$ 5.000", max: 5_000 },
 ] as const;
 
 export const ORDENS_DE_CARTAS = [
@@ -88,9 +88,8 @@ export const FILTRO_DE_CARTAS_PADRAO = {
   reservadas: "sim",
 } as const;
 
-// Um número solto no endereço (?entrada=50) chega já convertido: volta a ser texto.
 const opcao = <T extends string>(lista: ReadonlyArray<{ id: T }>, padrao: NoInfer<T>) =>
-  z.preprocess((v) => (typeof v === "number" ? String(v) : v), z.enum(ids(lista))).catch(padrao);
+  z.enum(ids(lista)).catch(padrao);
 
 export const filtroDeCartasSchema = z.object({
   tipo: opcao(TIPOS, "todos"),

@@ -54,8 +54,8 @@ describe("filtrarCartas", () => {
       ...FILTRO_DE_CARTAS_PADRAO,
       tipo: "imovel",
       credito: "50-100",
-      entrada: "25",
-      parcela: "750",
+      entrada: "ate-25",
+      parcela: "ate-750",
     } as const;
     expect(ids(filtrarCartas(lista, filtro))).toEqual([1]);
   });
@@ -78,12 +78,5 @@ describe("filtro do endereço", () => {
     expect(filtroDeCartasSchema.parse({ tipo: "barco", credito: 7, reservadas: true })).toEqual(
       FILTRO_DE_CARTAS_PADRAO,
     );
-  });
-
-  test("aceita o número que o roteador já converteu", () => {
-    expect(filtroDeCartasSchema.parse({ entrada: 50, parcela: 1000 })).toMatchObject({
-      entrada: "50",
-      parcela: "1000",
-    });
   });
 });

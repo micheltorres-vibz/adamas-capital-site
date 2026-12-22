@@ -81,6 +81,11 @@ export const BCB_INSTITUICOES = {
 };
 
 const RADAR = "/radar-de-grupos";
+const ESTOQUE_DE_CARTAS = {
+  href: "/cartas-contempladas",
+  rotulo: "Ver as cartas disponíveis",
+};
+
 const GUIA_IMOVEIS = {
   href: "/investimento-imobiliario",
   rotulo: "Guia de investimento imobiliário com consórcio",
@@ -494,6 +499,7 @@ const PROPRIAS: readonly Duvida[] = [
     ],
     termos: ["consorcio pronto", "carta pronta", "credito imediato", "carta ja contemplada"],
     acao: { contato: "carta-contemplada", rotulo: "Falar sobre cartas contempladas" },
+    aprofundar: ESTOQUE_DE_CARTAS,
     fonte: lei("art. 13"),
   },
   {
@@ -517,6 +523,7 @@ const PROPRIAS: readonly Duvida[] = [
     ],
     termos: ["comprar carta", "transferencia", "cessao", "como comprar"],
     acao: { contato: "comprar-carta-contemplada", rotulo: "Falar sobre cartas contempladas" },
+    aprofundar: ESTOQUE_DE_CARTAS,
     fonte: lei("art. 13"),
   },
   {
