@@ -31,6 +31,24 @@ Estruturação (valor acima do crédito de uma cota, ou acima de R$ 50 mi, o tet
 grupos e dados indisponíveis também registram o lead, com o estado na carga, e terminam numa tela
 de confirmação no próprio cartão.
 
+### Cartas contempladas
+
+```
+/cartas-contempladas → "Tenho interesse" (nome e WhatsApp na própria carta)
+  └─ POST /api/carta/interesse { ref, carta, nome, whatsapp, rastreamento }
+        servidor: procura a carta no estoque pela Ref. Adamas e grava o lead na mesma caixa
+        Attemics: cartão com Ref. Adamas, situação, tipo, crédito, entrada e parcelas
+        sistema central: formato de /api/contato + bloco `cartaContemplada`
+Outra carta na mesma sessão (ou depois da simulação da home)
+  └─ POST /api/carta/interesse { ref, carta }
+        sistema central: evento `interesse-carta`; Attemics: anotação no cartão existente
+```
+
+O navegador manda só a referência da carta; os valores vêm do estoque. O lead nunca é recusado por
+causa da carta: se ela estiver reservada, fora do estoque ou se o estoque não responder, o campo
+"Situação da carta" avisa. Referência de lead desconhecida responde 404 e a página volta a pedir o
+contato. Código em `src/lib/leads/carta.ts` e `carta.server.ts`.
+
 ## Campos enviados
 
 | Campo | Origem |
@@ -144,5 +162,9 @@ Os testes automáticos (`src/lib/leads/*.test.ts`) usam `fetch` simulado e pasta
   formulários. Ao mudar o que o site coleta, guarda ou compartilha, atualize a página e a data.
 - **Token do Attemics**: cadastrado como segredo `ATTEMICS_TOKEN` do Worker na Cloudflare. A busca
   do painel e a criação do cartão só são vistas de verdade no primeiro lead em produção.
+- **Envio de leads em `vite dev`**: o emulador da Cloudflare oferece o binding `CAIXA_LEADS` sem a
+  classe, e `/api/simulacao` e `/api/carta/interesse` respondem 500. Para testar o envio, use o build
+  no `wrangler dev` (com `--local-upstream` igual ao endereço local e `VITE_SITE_URL` do build
+  apontando para ele) e o servidor falso.
 - Se o cache do radar for renovado entre a etapa 2 e o envio, os números do lead podem diferir
   levemente dos exibidos; o Radar da etapa 3 usa o mesmo cache e mostra o que foi registrado.

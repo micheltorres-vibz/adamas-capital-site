@@ -96,6 +96,10 @@ Favicon: `favicon.svg`. Não recolorir fora das variações existentes.
 
 Lista em linhas com fios, sem cartões e sem numeração. Cada linha é uma condição, nunca um grupo identificado: a parcela estimada abre a linha em tamanho maior, seguida de prazo, taxa de administração e contemplações por mês. Em telas largas há cabeçalho de colunas com fio azul embaixo; em telas estreitas, a linha vira uma grade de duas colunas com o rótulo acima do valor. Números em `tabular-nums`. A ação da linha ("Quero esta condição") é um link em `gold-700` com seta, não um botão. Abaixo da lista vão sempre a fonte, a data-base e as ressalvas, em texto pequeno `muted`.
 
+## Cartas contempladas (`/cartas-contempladas`)
+
+Mesma lista em linhas do Radar: o crédito abre a linha em tamanho maior, seguido de entrada, parcelas, tipo e referência. Disponíveis primeiro; reservadas levam o selo "Reservada" (pílula `stone`, texto `muted`) no lugar da ação. "Tenho interesse" abre um bloco azul dentro da própria linha, com nome e WhatsApp. Filtros sobre o papel: tipo em pílulas e o restante em seletores brancos com filete e seta `gold-700`, dois por linha no celular.
+
 ## Página Quem Somos (`/quem-somos`)
 
 Ritmo próprio, alternando claro e azul: abertura tipográfica (papel, com a frase

@@ -45,10 +45,10 @@ export const TIPOS = [
 export const FAIXAS_DE_CREDITO = [
   { id: "todas", nome: "Qualquer valor", min: 0, max: Infinity },
   { id: "ate-50", nome: "Até R$ 50 mil", min: 0, max: 50_000 },
-  { id: "50-100", nome: "R$ 50 mil a R$ 100 mil", min: 50_000, max: 100_000 },
-  { id: "100-200", nome: "R$ 100 mil a R$ 200 mil", min: 100_000, max: 200_000 },
-  { id: "200-500", nome: "R$ 200 mil a R$ 500 mil", min: 200_000, max: 500_000 },
-  { id: "acima-500", nome: "Acima de R$ 500 mil", min: 500_000, max: Infinity },
+  { id: "50-100", nome: "R$ 50 a 100 mil", min: 50_000, max: 100_000 },
+  { id: "100-200", nome: "R$ 100 a 200 mil", min: 100_000, max: 200_000 },
+  { id: "200-500", nome: "R$ 200 a 500 mil", min: 200_000, max: 500_000 },
+  { id: "acima-500", nome: "+ de R$ 500 mil", min: 500_000, max: Infinity },
 ] as const;
 
 export const TETOS_DE_ENTRADA = [

@@ -40,6 +40,8 @@ Sem `VITE_GTM_ID` não carrega GTM nem mostra aviso. Para testar localmente, cri
 | `virtual_page_view` | troca de página pelo roteador, sem recarregar (só muda de caminho; filtros e âncoras não contam) | `page_location`, `page_path`, `page_title` |
 | `generate_lead` | contato enviado (`/api/contato` ok) | `formulario: "contato"`, `interesse`, `origem` |
 | `generate_lead` | simulação enviada (`/api/simulacao` ok) | `formulario: "simulacao"`, `segmento`, `credito`, `resultado` |
+| `generate_lead` | interesse em carta enviado (`/api/carta/interesse` ok) | `formulario: "carta-contemplada"`, `tipo`, `credito` |
+| `interesse_carta` | outra carta marcada por quem já deixou o contato | `tipo`, `credito` |
 | `interesse_condicao` | condição marcada no Radar de grupos | `segmento`, `credito`, `fase` |
 | `consentimento_atualizado` | visitante decidiu no aviso | `consentimento_estatistica`, `consentimento_publicidade` |
 | `busca_perguntas_sem_resultado` | busca em `/perguntas-frequentes` sem resposta, 1,5 s depois de parar de digitar; só com a estatística aceita, uma vez por termo | `termo` (minúsculas, sem números nem e-mail, até 60 caracteres) |

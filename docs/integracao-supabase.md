@@ -1,8 +1,8 @@
 # Integração com o Supabase do sistema interno
 
-Registro da integração que alimenta os simuladores do site. Ela está em funcionamento e **deve ser preservada em toda evolução do site**: sem ela, o Radar de Grupos e a busca da página inicial deixam de mostrar condições reais.
+Registro da integração que alimenta os simuladores do site. Ela está em funcionamento e **deve ser preservada em toda evolução do site**: sem ela, o Radar de Grupos, a busca da página inicial e as Cartas contempladas deixam de mostrar dados reais.
 
-Última revisão: 21/12/2026.
+Última revisão: 22/12/2026.
 
 ## Visão geral
 
@@ -44,6 +44,7 @@ Definidas em `../adamas-capital/supabase/migrations/20261207000001_visoes_site.s
 
 - **`v_site_grupos`** (em uso): grupos das administradoras **credenciadas**, na última data-base de cada uma. Exclui grupos marcados como "não está à venda". Colunas lidas: `cnpj8, nome_exibicao, codigo_grupo, segmento, data_base, assembleias, prazo_meses, meses_restantes, valor_medio_bem, taxa_adm, cotas_ativas, pct_atraso, pct_excluidas, ritmo_12m, bases_12m, data_base_referencia, defasada` (tipo `GrupoSite` em `radar.ts`).
 - **`v_site_administradoras`** (disponível, ainda não usada pelo site): indicadores por credenciada e segmento.
+- **`v_site_contempladas`** (em uso, em `/cartas-contempladas`): cartas contempladas à venda, definida em `../adamas-capital/supabase/migrations/20261221000001_contempladas.sql` e atualizada todo dia às 06:00 (Brasília). Colunas lidas: `id` (Referência Adamas, estável), `tipo`, `credito`, `entrada`, `parcela`, `prazo`, `situacao` (tipo `Carta` em `src/lib/contempladas/cartas.ts`). Ver "Cartas contempladas" abaixo.
 
 Essas visões rodam com as permissões do dono e têm leitura liberada para `anon`. **Tudo o que está nelas é público para quem tiver a chave anônima.** Por isso só levam colunas derivadas do Banco Central. Notas do Índice Adamas, marcação "à venda", lances, regras de lance e comissões não podem entrar nelas.
 
@@ -51,10 +52,10 @@ Segmentos (código do Banco Central → id do site): 1 imóveis, 2 pesados, 3 au
 
 ## Leitura no servidor
 
-`src/lib/mercado/supabase.server.ts`:
+`src/lib/mercado/visoes.server.ts` (`lerVisao` e `comMemoria`), usado por `src/lib/mercado/supabase.server.ts` (grupos) e `src/lib/contempladas/estoque.server.ts` (cartas):
 
-- REST do PostgREST (`/rest/v1/v_site_grupos`), paginado em blocos de 1.000 linhas com o cabeçalho `Range`.
-- Cache em memória por uma hora (o Banco Central publica uma data-base por mês). Uma falha não fica em cache: a próxima visita tenta de novo.
+- REST do PostgREST (`/rest/v1/<visão>`), com prazo de 6 segundos por pedido, paginado em blocos de 1.000 linhas com o cabeçalho `Range`.
+- Cache em memória por uma hora (o Banco Central publica uma data-base por mês; o estoque de cartas muda uma vez por dia). Uma falha não fica em cache: a próxima visita tenta de novo.
 
 ## Contrato público de dados
 
@@ -94,6 +95,14 @@ Sem dado que sustente, não há observação. Parcela reduzida e lance embutido 
 
 `consultarParaAtendimento()` (`consulta.server.ts`) refaz a mesma consulta no envio do lead e devolve também administradora e grupo de cada condição exibida, só para o CRM. Ver `docs/leads-e-attemics.md`.
 
+## Cartas contempladas
+
+- Os valores são exatamente os do estoque: o site formata (centavos só quando existem), mas não arredonda nem recalcula.
+- Cada linha é validada com `zod`. Linha fora do contrato é descartada e vai ao log com o id; se nenhuma linha servir, a página fica `indisponivel`.
+- `consultarEstoque()` devolve `disponivel` (com as cartas) ou `indisponivel` (falha de leitura): a página mostra o aviso e o contato.
+- A lista inteira vai ao navegador, e os filtros agem sobre ela, com os valores no endereço. Disponíveis vêm sempre antes das reservadas.
+- **Nunca mostrar** o parceiro de origem, o código da carta nele, a administradora, o saldo devedor, o fundo comum ou a taxa de transferência. A visão não os entrega. Informação nova entra por mudança na visão, no `adamas-capital`.
+
 ## Limitações conhecidas
 
 - A base informa o **crédito médio** de cada grupo, não o crédito disponível em cada cota. O estado `estruturar` usa o maior crédito médio do segmento como referência de "acima de uma cota".
@@ -103,8 +112,8 @@ Sem dado que sustente, não há observação. Parcela reduzida e lance embutido 
 
 ## Como não quebrar a integração
 
-- Não renomear nem remover colunas usadas em `COLUNAS` (`supabase.server.ts`) sem ajustar a visão no `adamas-capital` ao mesmo tempo.
+- Não renomear nem remover colunas usadas em `COLUNAS` (`supabase.server.ts` e `estoque.server.ts`) sem ajustar a visão no `adamas-capital` ao mesmo tempo.
 - Não ler o Supabase no navegador nem expor a chave com prefixo `VITE_`.
 - Novos dados para o site entram por uma nova visão `v_site_*` no `adamas-capital`, só com colunas que possam ser públicas.
 - Não devolver `origens` de `consultarParaAtendimento()` ao navegador: identifica administradora e grupo.
-- Rodar `npm test`: `radar.test.ts` cobre filtro, ordenação, estados, anonimização e observações.
+- Rodar `npm test`: `radar.test.ts` cobre filtro, ordenação, estados, anonimização e observações. `cartas.test.ts` e `estoque.server.test.ts` cobrem as cartas contempladas.

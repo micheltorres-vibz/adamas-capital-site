@@ -120,6 +120,7 @@ Cada página leva fontes, `Service` e `BreadcrumbList`, e a data real de atualiz
 **Modelo das páginas de solução** (22/12/2026): o texto de cada página fica em `src/lib/solucoes/<pagina>.ts`, no tipo `Solucao` (`src/lib/solucoes/tipos.ts`); as seções genéricas de `src/components/solucao/` montam a página. O bloco "O que os grupos mostram hoje" usa `consultarPanoramaDoMercado` (`src/lib/mercado/radar.functions.ts`): só agregados da faixa, com no mínimo 3 grupos, fonte e data-base; sem dados, um texto leva ao radar. Respostas da página de perguntas ligadas a um guia ganham o campo `aprofundar` (link a mais, sem mudar o texto nem o `FAQPage`).
 
 - **Investimento imobiliário com consórcio**: `/investimento-imobiliario`, feita em 22/12/2026 (desenho em `docs/superpowers/specs/2026-12-22-investimento-imobiliario-design.md`). Seis respostas do tema patrimônio apontam para ela.
+- **Cartas contempladas**: `/cartas-contempladas`, feita em 22/12/2026 (desenho em `docs/superpowers/specs/2026-12-22-cartas-contempladas-design.md`). Une o estoque real (`v_site_contempladas`) à explicação da compra. O canonical é sempre o endereço sem filtros; sem marcação de oferta ou crédito nos dados estruturados. Duas respostas do tema cartas apontam para ela.
 
 ### Fase 3: Radar Adamas de Consórcios (relatório mensal)
 

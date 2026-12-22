@@ -111,7 +111,10 @@ export function FormularioInteresse({ carta, onEnviado, onCancelar }: Props) {
             autoComplete="name"
             maxLength={120}
             value={nome}
-            onChange={(e) => setNome(e.target.value)}
+            onChange={(e) => {
+              setNome(e.target.value);
+              setErros((atual) => ({ ...atual, nome: undefined }));
+            }}
             aria-invalid={erros.nome ? true : undefined}
             aria-describedby={erros.nome ? `${id}-nome-erro` : undefined}
             className={CAMPO}
@@ -135,7 +138,10 @@ export function FormularioInteresse({ carta, onEnviado, onCancelar }: Props) {
             maxLength={40}
             placeholder="(00) 00000-0000"
             value={whatsapp}
-            onChange={(e) => setWhatsapp(mascararWhatsapp(e.target.value))}
+            onChange={(e) => {
+              setWhatsapp(mascararWhatsapp(e.target.value));
+              setErros((atual) => ({ ...atual, whatsapp: undefined }));
+            }}
             aria-invalid={erros.whatsapp ? true : undefined}
             aria-describedby={erros.whatsapp ? `${id}-whatsapp-erro` : undefined}
             className={CAMPO}
