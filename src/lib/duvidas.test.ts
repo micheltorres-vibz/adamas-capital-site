@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CATEGORIAS,
   DUVIDAS,
+  DUVIDAS_DA_HOME,
   DUVIDAS_PROPRIAS,
   itemBuscavel,
   textoDaDuvida,
@@ -114,5 +115,19 @@ describe("busca na base real", () => {
     expect(busca("posso usar fgts")).toContain("lance");
     expect(busca("isso é golpe")).toContain("garantir-contemplacao");
     expect(busca("consórcio imobiliário")).toContain("mais-de-um-imovel");
+  });
+});
+
+describe("perguntas da home", () => {
+  it("são seis perguntas próprias, sem repetir, na ordem escolhida", () => {
+    expect(DUVIDAS_DA_HOME.map((d) => d.id)).toEqual([
+      "o-que-e-consorcio",
+      "consorcio-ou-financiamento",
+      "consorcio-tem-juros",
+      "lance",
+      "carta-contemplada",
+      "construir-patrimonio",
+    ]);
+    for (const d of DUVIDAS_DA_HOME) expect(DUVIDAS_PROPRIAS).toContain(d);
   });
 });

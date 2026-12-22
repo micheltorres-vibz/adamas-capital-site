@@ -721,6 +721,26 @@ export const DUVIDAS: readonly Duvida[] = [...PROPRIAS, ...SOBRE_A_ADAMAS];
 /** Sem as da Quem Somos, que já têm FAQPage lá. */
 export const DUVIDAS_PROPRIAS: readonly Duvida[] = PROPRIAS;
 
+/**
+ * Bloco da home: o essencial para quem chega, ligado ao que a home oferece (simulador,
+ * cartas contempladas, patrimônio). Sem FAQPage lá: a marcação fica só na página de
+ * perguntas frequentes, para o Google não ver as mesmas perguntas em dois lugares.
+ */
+const IDS_DA_HOME = [
+  "o-que-e-consorcio",
+  "consorcio-ou-financiamento",
+  "consorcio-tem-juros",
+  "lance",
+  "carta-contemplada",
+  "construir-patrimonio",
+] as const;
+
+export const DUVIDAS_DA_HOME: readonly Duvida[] = IDS_DA_HOME.map((id) => {
+  const duvida = PROPRIAS.find((d) => d.id === id);
+  if (!duvida) throw new Error(`Pergunta da home inexistente: ${id}`);
+  return duvida;
+});
+
 function textoDoBloco(bloco: Bloco): string {
   switch (bloco.tipo) {
     case "paragrafo":

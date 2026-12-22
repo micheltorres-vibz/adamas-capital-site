@@ -7,6 +7,7 @@ import { Caminhos } from "@/components/sections/Caminhos";
 import { ComoFunciona } from "@/components/sections/ComoFunciona";
 import { Contato } from "@/components/sections/Contato";
 import { Hero } from "@/components/sections/Hero";
+import { PerguntasFrequentes } from "@/components/sections/PerguntasFrequentes";
 import { CAMINHOS, INTERESSE_OUTRO } from "@/lib/conteudo";
 import type { ContextoContato } from "@/lib/contato";
 import { PAGINAS } from "@/lib/paginas";
@@ -34,7 +35,7 @@ function Home() {
   const homeEquity = simulacao === "home-equity";
   const [interesse, setInteresse] = useState<string>(homeEquity ? INTERESSE_OUTRO : CAMINHOS[0].id);
   const [mensagem, setMensagem] = useState(homeEquity ? PEDIDO_HOME_EQUITY : "");
-  const [contexto] = useState<ContextoContato>(
+  const [contexto, setContexto] = useState<ContextoContato>(
     homeEquity
       ? { origem: "home", ferramenta: "home-equity", assunto: "home-equity" }
       : { origem: "home" },
@@ -55,6 +56,7 @@ function Home() {
       <Caminhos onEscolher={setInteresse} />
       <ComoFunciona />
       <Administradoras />
+      <PerguntasFrequentes onContato={(assunto) => setContexto({ origem: "home", assunto })} />
       <Contato
         interesse={interesse}
         onInteresse={setInteresse}
