@@ -7,6 +7,8 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PaginaAviso } from "@/components/layout/PaginaAviso";
 import { botao } from "@/components/ui/botao";
+import { CHAT_URL } from "@/lib/chat";
+import { isolarHistoricoDoChat } from "@/lib/chat-historico";
 import { GTM_ATIVO, enderecoSemDadosPrivados, enviarEvento, scriptInicialGtm } from "@/lib/gtm";
 import {
   ORG_NAME,
@@ -79,6 +81,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <Scripts />
+        {/* No shell pelo mesmo motivo do GTM: carrega uma vez só, não a cada troca de página. */}
+        {CHAT_URL ? <script id="chat-dm-champ" src={CHAT_URL} defer /> : null}
       </body>
     </html>
   );
@@ -107,8 +111,18 @@ function useVisualizacoesDePagina() {
   }, [router]);
 }
 
+/** Abrir ou fechar o chat não é troca de página (ver src/lib/chat-historico.ts). */
+function useHistoricoDoChat() {
+  const router = useRouter();
+  useEffect(() => {
+    if (!CHAT_URL) return;
+    return isolarHistoricoDoChat(window, () => router.history.location.state.__TSR_key);
+  }, [router]);
+}
+
 function RootComponent() {
   useVisualizacoesDePagina();
+  useHistoricoDoChat();
   return (
     <>
       <Header />

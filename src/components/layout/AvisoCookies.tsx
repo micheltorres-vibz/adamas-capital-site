@@ -15,7 +15,8 @@ const TUDO_PERMITIDO: Consentimento = { estatistica: true, publicidade: true };
 /**
  * Aviso de cookies, em baixo da tela, sem bloquear a leitura. Aceitar e recusar
  * têm o mesmo peso (orientação da ANPD sobre cookies); "Escolher" abre as duas
- * categorias. Some depois da escolha e volta pelo link do rodapé.
+ * categorias. Some depois da escolha e volta pelo link do rodapé. Fica acima do
+ * balão do chat (z-index 9999), que no celular cobriria os botões.
  */
 export function AvisoCookies() {
   const id = useId();
@@ -58,7 +59,7 @@ export function AvisoCookies() {
       ref={caixa}
       tabIndex={-1}
       aria-labelledby={`${id}-titulo`}
-      className="fixed inset-x-3 bottom-3 z-40 max-w-[34rem] rounded-2xl border border-line bg-white p-5 text-navy shadow-[0_18px_48px_-12px_rgb(17_27_52/0.28)] focus:outline-none sm:inset-x-auto sm:left-5 sm:bottom-5 md:p-6"
+      className="fixed inset-x-3 bottom-3 z-[10000] max-w-[34rem] rounded-2xl border border-line bg-white p-5 text-navy shadow-[0_18px_48px_-12px_rgb(17_27_52/0.28)] focus:outline-none sm:inset-x-auto sm:left-5 sm:bottom-5 md:p-6"
     >
       <h2 id={`${id}-titulo`} className="text-[1.0625rem] font-semibold">
         Cookies neste site
@@ -81,7 +82,7 @@ export function AvisoCookies() {
             <span>
               <span className="font-medium">Necessários</span>
               <span className="block text-[0.8125rem] text-muted">
-                Guardam a sua escolha e a origem da visita.
+                Guardam a sua escolha, a origem da visita e, se você usar o chat, a conversa.
               </span>
             </span>
             <span className="shrink-0 text-[0.8125rem] text-muted">Sempre ativos</span>

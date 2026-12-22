@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PAGINAS } from "@/lib/paginas";
 import { headDaPagina } from "@/lib/seo";
 
-const ATUALIZACAO = "21 de dezembro de 2026";
+const ATUALIZACAO = "22 de dezembro de 2026";
 const EMAIL = "privacidade@adamascapital.com.br";
 
 export const Route = createFileRoute("/politica-de-privacidade")({
@@ -22,8 +22,9 @@ function PaginaPrivacidade() {
           </h1>
           <p className="mt-5 text-lg text-muted">
             Explicamos aqui, de forma direta, o que acontece com as suas informações quando você
-            visita o site da Adamas Capital, faz uma simulação ou preenche um formulário, de acordo
-            com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, a LGPD).
+            visita o site da Adamas Capital, faz uma simulação, preenche um formulário ou conversa
+            no chat, de acordo com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, a
+            LGPD).
           </p>
           <p className="mt-4 text-[0.875rem] text-muted">Última atualização: {ATUALIZACAO}</p>
         </header>
@@ -59,11 +60,16 @@ function PaginaPrivacidade() {
             </p>
           </Secao>
 
-          <Secao numero={3} id="formularios" titulo="Formulários e simulações">
+          <Secao numero={3} id="formularios" titulo="Formulários, simulações e chat">
             <p>
               Quando você faz uma simulação ou um diagnóstico, ou preenche um formulário de contato,
               as informações que você digita ficam gravadas conosco: nome, telefone ou WhatsApp,
               e-mail (quando informado), o que você procura e os dados da simulação.
+            </p>
+            <p>
+              No chat, quem responde primeiro é um assistente virtual com inteligência artificial.
+              Ficam gravados os dados de contato que você informar e a conversa. O chat só grava
+              cookies no seu navegador se você o usar, para continuar a conversa de onde ela parou.
             </p>
             <p>
               Com essas informações,{" "}
