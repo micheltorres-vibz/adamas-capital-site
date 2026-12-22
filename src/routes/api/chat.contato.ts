@@ -45,7 +45,9 @@ export const Route = createFileRoute("/api/chat/contato")({
 
         iniciarTrabalhador();
         try {
-          return json(await registrarContatoDoChat(pedido.data, new URL(request.url).origin));
+          const resposta = await registrarContatoDoChat(pedido.data, new URL(request.url).origin);
+          // Visível na aba "Testar" do DM Champ: confirma que dali nada vira lead.
+          return json(pedido.data.system.test ? { ...resposta, teste: true } : resposta);
         } catch (erro) {
           console.error("[leads] falha ao guardar o contato do chat:", erro);
           return json({ error: "Falha ao registrar." }, 500);

@@ -125,7 +125,9 @@ describe("POST /api/chat/contato", () => {
   test("cria o cartão com o que a pessoa quer e a condição mostrada", async () => {
     const cartoes = attemicsFalso();
     const resposta = await enviar(valido);
-    expect(await resposta.json()).toMatchObject({ registrado: true });
+    const dados = await resposta.json();
+    expect(dados).toMatchObject({ registrado: true });
+    expect(dados).not.toHaveProperty("teste");
     await vi.waitFor(() => expect(cartoes).toHaveLength(1));
     const { title, description } = cartoes[0];
     expect(title).toBe("Ana · Site Adamas Capital");
@@ -164,7 +166,7 @@ describe("POST /api/chat/contato", () => {
   test("conversa de teste do DM Champ não vira lead", async () => {
     const cartoes = attemicsFalso();
     const teste = { ...valido, system: { ...valido.system, test: true } };
-    expect(await (await enviar(teste)).json()).toMatchObject({ registrado: true });
+    expect(await (await enviar(teste)).json()).toMatchObject({ registrado: true, teste: true });
     expect(await readdir(pasta)).toHaveLength(0);
     expect(cartoes).toHaveLength(0);
   });
