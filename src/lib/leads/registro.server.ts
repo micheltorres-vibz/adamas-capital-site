@@ -422,22 +422,35 @@ export async function registrarInteresse(pedido: PedidoInteresse, filtro: Filtro
   if (!condicao) return { ok: false as const, motivo: "condicao" as const };
   const descricao = descreverCondicao({ ...condicao, ...origens[pedido.condicao] });
   const texto = `Interesse em condição do Radar (${nomeCategoria(filtro.segmento)}, ${formatarValor(publico.credito)}): ${descricao}`;
-  const agora = new Date().toISOString();
-  const ok = await acrescentar(pedido.ref, LIMITE_INTERESSES, [
+  return anotarInteresse(pedido.ref, texto, {
+    evento: "interesse-condicao",
+    segmento: filtro.segmento,
+    credito: publico.credito,
+    fase: filtro.fase,
+    condicao,
+  });
+}
+
+/**
+ * Acrescenta um interesse a um lead já registrado: evento no sistema central e anotação no
+ * cartão do Attemics. O mesmo texto entra uma vez só. `lead` = referência não encontrada.
+ */
+export async function anotarInteresse(
+  ref: string,
+  texto: string,
+  central: { evento: string } & Record<string, unknown>,
+) {
+  const ok = await acrescentar(ref, LIMITE_INTERESSES, [
     tarefa(
       "interesse",
       "central",
       Boolean(urlCentral()),
       {
-        evento: "interesse-condicao",
-        referencia: pedido.ref,
-        segmento: filtro.segmento,
-        credito: publico.credito,
-        fase: filtro.fase,
-        condicao,
+        ...central,
+        referencia: ref,
         mensagem: texto,
         origem: "site",
-        recebidoEm: agora,
+        recebidoEm: new Date().toISOString(),
       },
       texto,
     ),

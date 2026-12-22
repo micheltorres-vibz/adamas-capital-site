@@ -20,7 +20,7 @@ export const CREDITO_MAXIMO_LEAD = 9_999_999_999;
 const ids = <T extends string>(lista: ReadonlyArray<{ id: T }>) =>
   lista.map((item) => item.id) as [T, ...T[]];
 
-const rastreamentoSchema = z
+export const rastreamentoSchema = z
   .object(
     Object.fromEntries(
       CHAVES_RASTREAMENTO.map((k) => [k, z.string().trim().max(200).optional()]),
