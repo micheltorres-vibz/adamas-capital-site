@@ -43,6 +43,8 @@ export type Tarefa = {
 
 export type Registro = {
   ref: string;
+  /** Referência do lead no sistema central, quando não é a própria `ref`. */
+  referenciaCentral?: string;
   criadoEm: number;
   /** Origem HTTP do pedido, para só entregar ao CRM o que veio do domínio oficial. */
   origemPedido: string;

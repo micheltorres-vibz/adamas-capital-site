@@ -26,6 +26,7 @@ export const contatoSchema = z.object({
   telefone: z
     .string()
     .trim()
+    .max(40, "Informe um só telefone, com DDD.")
     .refine((v) => v.replace(/\D/g, "").length >= 10, "Informe um telefone com DDD."),
   email: z.string().trim().max(160).email("Informe um e-mail válido.").or(z.literal("")),
   interesse: z.enum(INTERESSES),

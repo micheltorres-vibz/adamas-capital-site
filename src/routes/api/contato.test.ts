@@ -25,10 +25,13 @@ const valido = {
   contexto: { origem: "quem-somos" },
 };
 
-const pedido = (corpo: unknown) =>
+let ip = 0;
+/** Um endereço por pedido, para o limite de envios não misturar os testes. */
+const pedido = (corpo: unknown, cabecalhos: Record<string, string> = {}) =>
   POST({
     request: new Request("http://site/api/contato", {
       method: "POST",
+      headers: { origin: "http://site", "cf-connecting-ip": `10.0.1.${++ip}`, ...cabecalhos },
       body: JSON.stringify(corpo),
     }),
   });
@@ -54,6 +57,47 @@ describe("POST /api/contato", () => {
     const resposta = await pedido({ ...valido, nome: "A" });
     expect(resposta.status).toBe(422);
     expect(executar).not.toHaveBeenCalled();
+  });
+
+  test("recusa pedido de outro site, sem origem, telefone longo demais e corpo inválido", async () => {
+    const executar = vi.fn();
+    vi.stubGlobal("fetch", executar);
+    vi.stubEnv("RESEND_API_KEY", "re_x");
+    expect((await pedido(valido, { origin: "https://outro.com" })).status).toBe(403);
+    expect((await pedido(valido, { origin: "" })).status).toBe(403);
+    expect((await pedido({ ...valido, telefone: "9".repeat(41) })).status).toBe(422);
+    expect((await pedido("x".repeat(9_000))).status).toBe(400);
+    expect(executar).not.toHaveBeenCalled();
+  });
+
+  test("a mensagem mais longa que o formulário aceita passa pelo teto do corpo", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ id: "abc" })),
+    );
+    vi.stubEnv("RESEND_API_KEY", "re_x");
+    vi.stubEnv("LEADS_WEBHOOK_URL", "");
+    expect((await pedido({ ...valido, mensagem: `a${"\n".repeat(1998)}a` })).status).toBe(200);
+  });
+
+  test("reenviar depois de erros não barra o visitante; o excesso, sim", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    let status = 500;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ id: "abc" }, { status })),
+    );
+    vi.stubEnv("RESEND_API_KEY", "re_x");
+    vi.stubEnv("LEADS_WEBHOOK_URL", "");
+    const mesmo = { "cf-connecting-ip": "10.0.2.1" };
+    for (let i = 0; i < 30; i++) {
+      expect((await pedido({ ...valido, nome: "A" }, mesmo)).status).toBe(422);
+    }
+    for (let i = 0; i < 10; i++) expect((await pedido(valido, mesmo)).status).toBe(502);
+    status = 200;
+    for (let i = 0; i < 10; i++) expect((await pedido(valido, mesmo)).status).toBe(200);
+    expect((await pedido(valido, mesmo)).status).toBe(429);
+    expect((await pedido(valido)).status).toBe(200);
   });
 
   test("envia pelo Resend ao administrativo, respondendo ao visitante", async () => {

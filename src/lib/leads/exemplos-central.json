@@ -1,0 +1,160 @@
+{
+  "simulador": {
+    "nome": "Teste Mock",
+    "telefone": "(11) 90000-0001",
+    "email": "",
+    "interesse": "adquirir-bem",
+    "mensagem": "Simulação na home: imóveis, R$ 300.000. Oportunidades encontradas.",
+    "contexto": {
+      "origem": "home",
+      "ferramenta": "simulador-home",
+      "assunto": "resultados",
+      "segmento": "imoveis",
+      "credito": 300000
+    },
+    "simulacao": {
+      "ref": "00000000-0000-4000-8000-000000000001",
+      "nome": "Teste Mock",
+      "whatsapp": "(11) 90000-0001",
+      "telefoneE164": "+5511900000001",
+      "origem": "Site Adamas Capital",
+      "pontoDeConversao": "Home / Hero",
+      "segmento": "imoveis",
+      "categoria": "Imóveis",
+      "tipoSimulacao": "credito",
+      "creditoPretendido": 300000,
+      "parcelaPretendida": null,
+      "interesseParcelaReduzida": null,
+      "fase": "novos",
+      "ordem": "taxa",
+      "rastreamento": {
+        "utm_source": "google",
+        "utm_campaign": "teste"
+      },
+      "enviadoEm": "2026-12-23T12:00:00.000Z",
+      "estado": "resultados",
+      "gruposAnalisados": 1,
+      "oportunidades": [
+        {
+          "mesesRestantes": 200,
+          "taxaAdm": 20,
+          "ritmo": 0.3,
+          "parcelaEstimada": 1800,
+          "administradora": "Administradora Teste",
+          "grupo": "G1",
+          "creditoMedio": 300000
+        }
+      ],
+      "possivelMulticotas": false,
+      "dataBase": "2026-09-01"
+    },
+    "origem": "site",
+    "recebidoEm": "2026-12-23T12:00:00.000Z",
+    "funil": "simulador-home",
+    "referencia": "00000000-0000-4000-8000-000000000001"
+  },
+  "carta": {
+    "nome": "Teste Mock",
+    "telefone": "(11) 90000-0001",
+    "email": "",
+    "interesse": "adquirir-bem",
+    "mensagem": "Interesse em carta contemplada: Ref. 999, imóvel, crédito de R$ 250.000, entrada de R$ 90.000, 120 parcelas de R$ 1.800. Situação: Disponível.",
+    "contexto": {
+      "origem": "cartas-contempladas",
+      "ferramenta": "cartas-contempladas",
+      "assunto": "carta-contemplada",
+      "credito": 250000
+    },
+    "cartaContemplada": {
+      "referenciaAdamas": 999,
+      "situacao": "Disponível",
+      "carta": {
+        "id": 999,
+        "tipo": "imovel",
+        "credito": 250000,
+        "entrada": 90000,
+        "parcela": 1800,
+        "prazo": 120,
+        "situacao": "disponivel"
+      }
+    },
+    "rastreamento": {
+      "utm_source": "google",
+      "utm_campaign": "teste"
+    },
+    "origem": "site",
+    "recebidoEm": "2026-12-23T12:00:00.000Z",
+    "funil": "cartas-contempladas",
+    "referencia": "00000000-0000-4000-8000-000000000002"
+  },
+  "chat": {
+    "nome": "Teste Mock",
+    "telefone": "(11) 90000-0001",
+    "email": "",
+    "interesse": "adquirir-bem",
+    "mensagem": "Conversa no chat do site: imóveis, R$ 410.000. Quer sair do aluguel.",
+    "contexto": {
+      "origem": "chat",
+      "ferramenta": "chat-dm-champ",
+      "segmento": "imoveis",
+      "credito": 410000
+    },
+    "parcela": 2500,
+    "prioridade": "ritmo",
+    "condicaoReferencia": "R$ 2.460,00/mês · 200 meses · taxa 20% · 0,30% contemplações/mês · Administradora Teste, grupo G1",
+    "origem": "site",
+    "recebidoEm": "2026-12-23T12:00:00.000Z",
+    "funil": "chat-site",
+    "referencia": "00000000-0000-4000-8000-000000000003"
+  },
+  "contato": {
+    "nome": "Teste Mock",
+    "telefone": "(11) 90000-0001",
+    "email": "teste@exemplo.com",
+    "interesse": "cota-consorcio",
+    "mensagem": "Tenho uma cota parada.",
+    "contexto": {
+      "origem": "home"
+    },
+    "origem": "site",
+    "recebidoEm": "2026-12-23T12:00:00.000Z",
+    "funil": "formulario-contato",
+    "referencia": "00000000-0000-4000-8000-000000000004"
+  },
+  "interesseCondicao": {
+    "evento": "interesse-condicao",
+    "segmento": "imoveis",
+    "credito": 300000,
+    "fase": "novos",
+    "condicao": {
+      "mesesRestantes": 200,
+      "taxaAdm": 20,
+      "ritmo": 0.3,
+      "parcelaEstimada": 1800
+    },
+    "funil": "simulador-home",
+    "mensagem": "Interesse em condição do Radar (Imóveis, R$ 300.000): R$ 1.800,00/mês · 200 meses · taxa 20% · 0,30% contemplações/mês · Administradora Teste, grupo G1",
+    "origem": "site",
+    "recebidoEm": "2026-12-23T12:00:00.000Z",
+    "referencia": "00000000-0000-4000-8000-000000000001"
+  },
+  "interesseCarta": {
+    "evento": "interesse-carta",
+    "referenciaAdamas": 999,
+    "situacao": "Disponível",
+    "carta": {
+      "id": 999,
+      "tipo": "imovel",
+      "credito": 250000,
+      "entrada": 90000,
+      "parcela": 1800,
+      "prazo": 120,
+      "situacao": "disponivel"
+    },
+    "funil": "cartas-contempladas",
+    "mensagem": "Interesse em carta contemplada: Ref. 999, imóvel, crédito de R$ 250.000, entrada de R$ 90.000, 120 parcelas de R$ 1.800. Situação: Disponível.",
+    "origem": "site",
+    "recebidoEm": "2026-12-23T12:00:00.000Z",
+    "referencia": "00000000-0000-4000-8000-000000000002"
+  }
+}

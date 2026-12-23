@@ -215,6 +215,46 @@ describe("envio ao sistema central", () => {
     expect(envios[1].corpo).toEqual(envios[0].corpo);
   });
 
+  test.each([401, 403, 404])(
+    "%i do sistema central é configuração: tenta de novo",
+    async (erro) => {
+      status = erro;
+      await registrar();
+      await vi.waitFor(async () =>
+        expect((await lerRegistro(pasta, REF))?.tarefas[0].envio.tentativas).toBe(1),
+      );
+      status = 200;
+      const r = await processar(pasta, REF, entregar, depois(5));
+      expect(r?.tarefas[0].envio.estado).toBe("entregue");
+    },
+  );
+
+  test("400 do sistema central encerra a entrega na primeira tentativa", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    status = 400;
+    await registrar();
+    await terminar();
+    expect((await lerRegistro(pasta, REF))?.tarefas[0].envio.estado).toBe("desistiu");
+    expect(envios).toHaveLength(1);
+  });
+
+  test("com referência própria do sistema, o lead e o interesse posterior levam a mesma", async () => {
+    const referenciaCentral = crypto.randomUUID();
+    await registrarLead({
+      ref: REF,
+      referenciaCentral,
+      origemPedido: "http://localhost",
+      resumo: {},
+      funil: "chat-site",
+      central: { nome: "Teste Mock" },
+      attemics: null,
+    });
+    await anotarInteresse(REF, "Interesse.", { evento: "interesse-carta" });
+    await vi.waitFor(() => expect(envios).toHaveLength(2));
+    await terminar();
+    expect(envios.map((e) => e.corpo.referencia)).toEqual([referenciaCentral, referenciaCentral]);
+  });
+
   test("falha da chamada não leva a chave para o erro nem para o log", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     // O fetch de verdade repete o valor do cabeçalho inválido na mensagem do erro.

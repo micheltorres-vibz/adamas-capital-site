@@ -123,6 +123,9 @@ export async function registrarContatoDoChat(
 
   await registrarLead({
     ref,
+    // O contato do DM Champ dura mais que a caixa (30 dias). Quem volta depois disso repete a `ref`,
+    // e o sistema central tomaria a conversa nova por reenvio da antiga.
+    referenciaCentral: crypto.randomUUID(),
     origemPedido,
     resumo: { origem: "chat", segmento: interesse.segmento, credito },
     funil: "chat-site",

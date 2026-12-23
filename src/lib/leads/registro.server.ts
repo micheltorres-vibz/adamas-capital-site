@@ -245,7 +245,9 @@ async function postarCentral(url: string, corpo: unknown) {
     });
     await resposta.body?.cancel();
     if (resposta.ok) return { ok: true as const };
-    const retentar = resposta.status >= 500 || resposta.status === 408 || resposta.status === 429;
+    // O sistema nunca responde 401, 403 ou 404: vêm de endereço ou acesso mal configurado, que se
+    // corrige sem perder o lead.
+    const retentar = resposta.status >= 500 || [401, 403, 404, 408, 429].includes(resposta.status);
     return { ok: false as const, retentar, erro: `sistema central respondeu ${resposta.status}` };
   } catch (erro) {
     // Só o tipo do erro: a mensagem de um cabeçalho inválido repete o valor, isto é, a chave.
@@ -258,8 +260,10 @@ export const entregar: Entregador = async (tarefa, registro) => {
   if (tarefa.destino === "central") {
     const url = urlCentral();
     if (!url) return { ok: false, retentar: false, erro: "LEADS_WEBHOOK_URL ausente" };
-    // Leads gravados antes de o corpo levar `referencia`: sem ela o sistema não identifica o lead.
-    return postarCentral(url, { referencia: registro.ref, ...tarefa.dados });
+    // Posta aqui, e não na tarefa, para o lead e os interesses levarem sempre a mesma, inclusive os
+    // gravados antes de o corpo ter este campo.
+    const referencia = registro.referenciaCentral ?? registro.ref;
+    return postarCentral(url, { ...tarefa.dados, referencia });
   }
 
   const cfg = configAttemics();
@@ -370,6 +374,8 @@ function tarefa(
  */
 export async function registrarLead(lead: {
   ref: string;
+  /** Só quando a `ref` pode se repetir depois de a caixa esquecer o lead (chat). */
+  referenciaCentral?: string;
   origemPedido: string;
   /** Sem dados pessoais além do primeiro nome: fica 30 dias depois da entrega. */
   resumo: Registro["resumo"];
@@ -385,6 +391,7 @@ export async function registrarLead(lead: {
   }
   return guardar({
     ref: lead.ref,
+    ...(lead.referenciaCentral ? { referenciaCentral: lead.referenciaCentral } : {}),
     criadoEm: Date.now(),
     origemPedido: lead.origemPedido,
     resumo: lead.resumo,
@@ -392,7 +399,6 @@ export async function registrarLead(lead: {
       tarefa("lead", "central", central, {
         ...lead.central,
         funil: lead.funil,
-        referencia: lead.ref,
       }),
       tarefa("lead", "attemics", attemics, { ...lead.attemics }),
     ],
@@ -472,7 +478,6 @@ export async function anotarInteresse(
       {
         ...central,
         funil: FUNIL_DO_EVENTO[central.evento],
-        referencia: ref,
         mensagem: texto,
         origem: "site",
         recebidoEm: new Date().toISOString(),

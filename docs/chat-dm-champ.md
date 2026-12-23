@@ -62,5 +62,6 @@ nome e WhatsApp. O lead entra na mesma caixa de saída da simulação e segue ao
   → Custom Functions → Request signing). O segredo fica em `DMCHAMP_ASSINATURA`, no Worker. Sem ele,
   a rota responde 503. Ao girar o segredo no painel, atualize o Worker na hora.
 - **Repetição:** mesma conversa e mesmo WhatsApp dão a mesma referência, então não há segundo cartão.
+  No sistema da Adamas, quem volta depois de 30 dias entra de novo.
 - **Testes:** na aba "Testar" o DM Champ manda `system.test: true`, e nada é registrado. Não use o
   botão "Executar teste" da função: não está documentado se ele se identifica como teste.

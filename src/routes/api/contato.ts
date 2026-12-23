@@ -2,14 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { contatoSchema, type Contato } from "@/lib/contato";
 import { configEmail, enviarEmail, montarEmailContato } from "@/lib/contato-email.server";
+import { criarLimite, json, lerJson, origemDoSite } from "@/lib/leads/http.server";
 import { iniciarTrabalhador, registrarLead, urlCentral } from "@/lib/leads/registro.server";
 
-function json(body: unknown, status: number) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
-  });
-}
+/** O mesmo das cartas, folgado para quem reenvia depois de um erro. */
+const dentroDoLimite = criarLimite(20, 10 * 60_000);
 
 /**
  * Põe o contato na caixa de saída, que o entrega ao sistema central com novas tentativas
@@ -36,18 +33,24 @@ export const Route = createFileRoute("/api/contato")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let corpo: unknown;
-        try {
-          corpo = await request.json();
-        } catch {
-          return json({ error: "Payload inválido." }, 400);
-        }
+        const origem = origemDoSite(request);
+        if (!origem) return json({ error: "Origem não permitida." }, 403);
+
+        const corpo = await lerJson(request);
+        if (corpo === undefined) return json({ error: "Payload inválido." }, 400);
 
         const resultado = contatoSchema.safeParse(corpo);
         if (!resultado.success) {
           return json(
             { error: "Dados inválidos.", campos: resultado.error.flatten().fieldErrors },
             422,
+          );
+        }
+
+        if (!dentroDoLimite(request)) {
+          return json(
+            { error: "Muitos envios em pouco tempo. Tente de novo em alguns minutos." },
+            429,
           );
         }
 
@@ -71,7 +74,7 @@ export const Route = createFileRoute("/api/contato")({
         // Os dois destinos são independentes: basta um entregar para o contato não se perder.
         const [porEmail, naCaixa] = await Promise.all([
           email ? enviarEmail(email, montarEmailContato(contato, recebidoEm)) : null,
-          central ? guardarNaCaixa(contato, recebidoEm, new URL(request.url).origin) : false,
+          central ? guardarNaCaixa(contato, recebidoEm, origem) : false,
         ]);
         if (porEmail && !porEmail.ok) console.error("[contato] e-mail não enviado:", porEmail.erro);
 

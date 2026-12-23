@@ -81,8 +81,9 @@ export class CaixaLeads {
     if (!depois) return;
 
     // Esgotou as tentativas: os dados vão ao log do Worker para recuperação manual
-    // (como na outra LP), já que o armazenamento do objeto não é consultável à mão. Menos os do
-    // formulário de contato, que tem o e-mail como outra via: deles fica só o aviso, com a referência.
+    // (como na outra LP), já que o armazenamento do objeto não é consultável à mão. Os do formulário
+    // de contato não vão: se o e-mail saiu, estão nele; se também falhou, o contato se perde, e fica
+    // só o aviso de `processar`, com a referência.
     for (const t of depois.tarefas) {
       if (t.dados?.funil === "formulario-contato") continue;
       if (pendentesAntes.has(t.id) && t.envio.estado === "desistiu" && t.dados) {

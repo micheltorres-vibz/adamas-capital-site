@@ -60,7 +60,7 @@ Formulário → POST /api/contato
 ```
 
 Responde 200 se o e-mail saiu ou se o contato ficou na caixa, sem esperar o sistema central; 502 se
-os dois falharam. **Nunca vai ao Attemics**: na caixa, esse destino fica `desativado`. A referência é
+os dois falharam. Aceita só pedidos do próprio site, até 20 a cada 10 minutos por endereço. **Nunca vai ao Attemics**: na caixa, esse destino fica `desativado`. A referência é
 um UUID criado no servidor a cada envio, e as novas tentativas repetem a mesma. Sem
 `LEADS_WEBHOOK_URL`, só o e-mail sai e nada fica na caixa.
 
@@ -70,6 +70,9 @@ Quem recebe é a função `receber-lead` do sistema interno (repositório `adama
 leva o cabeçalho `x-adamas-chave`, com o valor de `LEADS_WEBHOOK_CHAVE`, e no topo do corpo:
 
 - `referencia`: a referência do lead (UUID). O interesse posterior leva a do lead a que pertence.
+  É a mesma da caixa, menos no chat: lá a da caixa se repete sempre que a pessoa volta com o mesmo
+  WhatsApp, então o sistema recebe um UUID próprio, criado quando a caixa grava o lead. Reenvio nos
+  30 dias em que a caixa lembra do lead não entra de novo; depois disso, entra como conversa nova.
 - `funil`: onde o lead entra.
 
 | Entrada | `funil` |
@@ -83,7 +86,8 @@ O chat leva também, no topo, `parcela` (número), `prioridade` (`parcela` ou `r
 `condicaoReferencia` (texto), nulos quando não há.
 
 A chave é lida na hora do envio e não fica na caixa: ao trocá-la, os envios pendentes já saem com a
-nova. Chave errada ou ausente faz o sistema responder 503, e o site tenta de novo por até 7 dias.
+nova. Um corpo de exemplo de cada envio está em `src/lib/leads/exemplos-central.json`, conferido
+por teste e usado também no teste de quem recebe. Chave errada ou ausente faz o sistema responder 503, e o site tenta de novo por até 7 dias.
 Tarefas gravadas antes de existirem esses campos saem com a referência do registro e sem funil: os
 leads entram em "Outros".
 
@@ -122,7 +126,8 @@ preenchidos. Campos ausentes no painel são ignorados sem erro.
 - O lead é gravado antes de qualquer entrega. Cada destino tem a sua tentativa: o Attemics fora do
   ar não impede a entrega ao sistema central, e vice-versa.
 - Rede, 408, 429 e 5xx: nova tentativa com espera crescente (30 s, 1 min, 2 min… até 3 h), por
-  até 7 dias. Erro 4xx: para e registra no log (pede correção de configuração).
+  até 7 dias. No sistema central, também 401, 403 e 404, que indicam endereço ou acesso mal
+  configurado. Outro erro 4xx: para e registra no log (pede correção de configuração).
 - Em cada destino as tarefas saem na ordem: o interesse nunca chega antes do lead.
 - Entregue tudo, os dados pessoais são apagados do arquivo; o resumo sem dados pessoais fica
   30 dias, para associar interesses e recusar repetições. Lead que esgotou as tentativas fica no
@@ -132,7 +137,8 @@ preenchidos. Campos ausentes no painel são ignorados sem erro.
   30 dias. Em `vite dev`, o trabalhador de novas tentativas roda a cada minuto e usa a pasta.
 - Lead que esgotou as tentativas: no Worker, os dados vão ao log (Workers Logs) com a referência,
   para recuperação manual, e o registro sai da caixa ao fim dos 30 dias. Do formulário de contato
-  vai ao log só a referência, sem os dados: o contato já tem o e-mail como outra via.
+  vai ao log só a referência, sem os dados: se o e-mail saiu, o contato está nele; se o e-mail
+  também falhou, o contato se perde.
 
 ## Mesma integração da outra LP
 
@@ -195,7 +201,8 @@ Os testes automáticos (`src/lib/leads/*.test.ts`) usam `fetch` simulado e pasta
   `wrangler.jsonc`). A janela de 15 minutos contra reenvio e o limite por endereço vivem na memória
   de cada instância do Worker: freiam repetições e robôs, mas não são exatos entre instâncias. A
   duplicidade de verdade é barrada pela referência (uma caixa por referência).
-- **Limite por endereço** em memória (8 simulações e 20 interesses a cada 10 minutos por IP).
+- **Limite por endereço** em memória (8 simulações, 20 interesses e 20 contatos a cada 10 minutos
+  por IP).
 - **Parcela reduzida e simulação por parcela**: o sistema interno não tem as regras por grupo
   (percentuais, períodos). O controle "Valor do crédito / Valor da parcela" não foi implementado.
 - **Política de privacidade**: `/politica-de-privacidade`, com link no rodapé e nos avisos dos

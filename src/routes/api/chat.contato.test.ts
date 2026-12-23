@@ -207,9 +207,8 @@ describe("POST /api/chat/contato", () => {
   });
 
   describe("sistema central", () => {
-    /** Registra o contato e devolve o corpo que o sistema central recebeu. */
-    async function corpoCentral(pedido: object) {
-      attemicsFalso();
+    function centralFalso() {
+      const cartoes = attemicsFalso();
       const attemics = globalThis.fetch;
       const envios: Record<string, unknown>[] = [];
       vi.stubEnv("LEADS_WEBHOOK_URL", "https://central.falso/receber-lead");
@@ -218,16 +217,42 @@ describe("POST /api/chat/contato", () => {
         envios.push(JSON.parse(init.body as string));
         return Response.json({ situacao: "novo" });
       });
+      return { cartoes, envios };
+    }
+    /** Registra o contato e devolve o corpo que o sistema central recebeu. */
+    async function corpoCentral(pedido: object) {
+      const { envios } = centralFalso();
       await enviar(pedido);
       await vi.waitFor(() => expect(envios).toHaveLength(1));
       return envios[0];
     }
 
+    test("quem volta depois de a caixa esquecer entra de novo; o reenvio da mesma conversa, não", async () => {
+      const { cartoes, envios } = centralFalso();
+      await enviar(valido);
+      await vi.waitFor(() => expect(cartoes).toHaveLength(1));
+      await vi.waitFor(entregasTerminadas);
+      await enviar(valido);
+      await new Promise((r) => setTimeout(r, 50));
+      expect(envios).toHaveLength(1);
+
+      // O que o fim do prazo do resumo faz: apaga o registro da caixa.
+      const [nome] = await readdir(pasta);
+      await rm(path.join(pasta, nome));
+      await enviar(valido);
+      await vi.waitFor(() => expect(cartoes).toHaveLength(2));
+      expect(envios).toHaveLength(2);
+      expect(envios[1].referencia).not.toBe(envios[0].referencia);
+      // Para o Attemics a referência é a mesma de sempre: é por ela que ele acha o cartão anterior.
+      const ref = referenciaDoChat("contato-1", "+5511900000001");
+      expect(cartoes.map((c) => c.metadata.simulacao)).toEqual([ref, ref]);
+    });
+
     test("leva funil, referência, parcela em número, prioridade e condição de referência", async () => {
       const corpo = await corpoCentral({ ...valido, credito: "", parcela: "R$ 2.500" });
       expect(corpo).toMatchObject({
         funil: "chat-site",
-        referencia: referenciaDoChat("contato-1", "+5511900000001"),
+        referencia: expect.stringMatching(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/),
         parcela: 2500,
         prioridade: "ritmo",
         condicaoReferencia: expect.stringContaining("Adm X, grupo G1"),
