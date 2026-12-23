@@ -41,6 +41,8 @@ Sem `VITE_GTM_ID` não carrega GTM nem mostra aviso. Para testar localmente, cri
 | `generate_lead` | contato enviado (`/api/contato` ok) | `formulario: "contato"`, `interesse`, `origem` |
 | `generate_lead` | simulação enviada (`/api/simulacao` ok) | `formulario: "simulacao"`, `segmento`, `credito`, `resultado` |
 | `generate_lead` | interesse em carta enviado (`/api/carta/interesse` ok) | `formulario: "carta-contemplada"`, `tipo`, `credito` |
+| `generate_lead` | landing page enviada (`/api/simulacao/landing` ok) | `formulario: "landing-simulacao"`, `objetivo`, `prazo`, `credito` |
+| `simulacao_passo` | passo respondido em `/simulacao` | `passo` (`objetivo`, `valor`, `prazo`, `nome`), `objetivo` |
 | `interesse_carta` | outra carta marcada por quem já deixou o contato | `tipo`, `credito` |
 | `interesse_condicao` | condição marcada no Radar de grupos | `segmento`, `credito`, `fase` |
 | `consentimento_atualizado` | visitante decidiu no aviso | `consentimento_estatistica`, `consentimento_publicidade` |

@@ -31,6 +31,16 @@
   /* Faixa de logos: a trilha tem a lista duas vezes e desliza metade de si. */
   --animate-rolagem: rolagem 48s linear infinite;
 
+  /* Carta ilustrativa da landing page: entra inclinada e assenta. */
+  --animate-carta: carta 900ms var(--ease-out-expo) both;
+
+  @keyframes carta {
+    from {
+      opacity: 0;
+      transform: perspective(60rem) translateY(2rem) rotateX(18deg) scale(0.94);
+    }
+  }
+
   /* Entrada de cada etapa do simulador da home. */
   --animate-surgir: surgir 360ms var(--ease-out-expo) both;
 

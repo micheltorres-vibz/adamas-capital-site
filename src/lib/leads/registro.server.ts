@@ -38,7 +38,11 @@ export const PONTO_HOME = "Home / Hero";
 
 /** Funil de entrada no sistema da Adamas: são os slugs cadastrados lá. */
 export type FunilSite =
-  "simulador-home" | "cartas-contempladas" | "chat-site" | "formulario-contato";
+  | "simulador-home"
+  | "cartas-contempladas"
+  | "chat-site"
+  | "formulario-contato"
+  | "landing-simulacao";
 
 const FUNIL_DO_EVENTO = {
   "interesse-condicao": "simulador-home",

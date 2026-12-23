@@ -18,6 +18,7 @@ import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-
 import { Route as QuemSomosRouteImport } from './routes/quem-somos'
 import { Route as RadarDeGruposRouteImport } from './routes/radar-de-grupos'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SimulacaoRouteImport } from './routes/simulacao'
 import { Route as SimuladorDeLanceRouteImport } from './routes/simulador-de-lance'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiContatoRouteImport } from './routes/api/contato'
@@ -27,6 +28,7 @@ import { Route as ApiCartaInteresseRouteImport } from './routes/api/carta.intere
 import { Route as ApiChatContatoRouteImport } from './routes/api/chat.contato'
 import { Route as ApiChatPreviaRouteImport } from './routes/api/chat.previa'
 import { Route as ApiSimulacaoInteresseRouteImport } from './routes/api/simulacao.interesse'
+import { Route as ApiSimulacaoLandingRouteImport } from './routes/api/simulacao.landing'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,6 +73,11 @@ const RadarDeGruposRoute = RadarDeGruposRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SimulacaoRoute = SimulacaoRouteImport.update({
+  id: '/simulacao',
+  path: '/simulacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SimuladorDeLanceRoute = SimuladorDeLanceRouteImport.update({
@@ -118,6 +125,11 @@ const ApiSimulacaoInteresseRoute = ApiSimulacaoInteresseRouteImport.update({
   path: '/interesse',
   getParentRoute: () => ApiSimulacaoRoute,
 } as any)
+const ApiSimulacaoLandingRoute = ApiSimulacaoLandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
+  getParentRoute: () => ApiSimulacaoRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -129,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/simulacao': typeof SimulacaoRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
@@ -138,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
   '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
+  '/api/simulacao/landing': typeof ApiSimulacaoLandingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -149,6 +163,7 @@ export interface FileRoutesByTo {
   '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/simulacao': typeof SimulacaoRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
@@ -158,6 +173,7 @@ export interface FileRoutesByTo {
   '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
   '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
+  '/api/simulacao/landing': typeof ApiSimulacaoLandingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -170,6 +186,7 @@ export interface FileRoutesById {
   '/quem-somos': typeof QuemSomosRoute
   '/radar-de-grupos': typeof RadarDeGruposRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/simulacao': typeof SimulacaoRoute
   '/simulador-de-lance': typeof SimuladorDeLanceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
@@ -179,6 +196,7 @@ export interface FileRoutesById {
   '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
   '/api/simulacao/interesse': typeof ApiSimulacaoInteresseRoute
+  '/api/simulacao/landing': typeof ApiSimulacaoLandingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -192,6 +210,7 @@ export interface FileRouteTypes {
     | '/quem-somos'
     | '/radar-de-grupos'
     | '/robots.txt'
+    | '/simulacao'
     | '/simulador-de-lance'
     | '/sitemap.xml'
     | '/api/contato'
@@ -201,6 +220,7 @@ export interface FileRouteTypes {
     | '/api/chat/contato'
     | '/api/chat/previa'
     | '/api/simulacao/interesse'
+    | '/api/simulacao/landing'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -212,6 +232,7 @@ export interface FileRouteTypes {
     | '/quem-somos'
     | '/radar-de-grupos'
     | '/robots.txt'
+    | '/simulacao'
     | '/simulador-de-lance'
     | '/sitemap.xml'
     | '/api/contato'
@@ -221,6 +242,7 @@ export interface FileRouteTypes {
     | '/api/chat/contato'
     | '/api/chat/previa'
     | '/api/simulacao/interesse'
+    | '/api/simulacao/landing'
   id:
     | '__root__'
     | '/'
@@ -232,6 +254,7 @@ export interface FileRouteTypes {
     | '/quem-somos'
     | '/radar-de-grupos'
     | '/robots.txt'
+    | '/simulacao'
     | '/simulador-de-lance'
     | '/sitemap.xml'
     | '/api/contato'
@@ -241,6 +264,7 @@ export interface FileRouteTypes {
     | '/api/chat/contato'
     | '/api/chat/previa'
     | '/api/simulacao/interesse'
+    | '/api/simulacao/landing'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -253,6 +277,7 @@ export interface RootRouteChildren {
   QuemSomosRoute: typeof QuemSomosRoute
   RadarDeGruposRoute: typeof RadarDeGruposRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SimulacaoRoute: typeof SimulacaoRoute
   SimuladorDeLanceRoute: typeof SimuladorDeLanceRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiContatoRoute: typeof ApiContatoRoute
@@ -328,6 +353,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/simulacao': {
+      id: '/simulacao'
+      path: '/simulacao'
+      fullPath: '/simulacao'
+      preLoaderRoute: typeof SimulacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/simulador-de-lance': {
       id: '/simulador-de-lance'
       path: '/simulador-de-lance'
@@ -391,15 +423,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSimulacaoInteresseRouteImport
       parentRoute: typeof ApiSimulacaoRoute
     }
+    '/api/simulacao/landing': {
+      id: '/api/simulacao/landing'
+      path: '/landing'
+      fullPath: '/api/simulacao/landing'
+      preLoaderRoute: typeof ApiSimulacaoLandingRouteImport
+      parentRoute: typeof ApiSimulacaoRoute
+    }
   }
 }
 
 interface ApiSimulacaoRouteChildren {
   ApiSimulacaoInteresseRoute: typeof ApiSimulacaoInteresseRoute
+  ApiSimulacaoLandingRoute: typeof ApiSimulacaoLandingRoute
 }
 
 const ApiSimulacaoRouteChildren: ApiSimulacaoRouteChildren = {
   ApiSimulacaoInteresseRoute: ApiSimulacaoInteresseRoute,
+  ApiSimulacaoLandingRoute: ApiSimulacaoLandingRoute,
 }
 
 const ApiSimulacaoRouteWithChildren = ApiSimulacaoRoute._addFileChildren(
@@ -416,6 +457,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuemSomosRoute: QuemSomosRoute,
   RadarDeGruposRoute: RadarDeGruposRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SimulacaoRoute: SimulacaoRoute,
   SimuladorDeLanceRoute: SimuladorDeLanceRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiContatoRoute: ApiContatoRoute,

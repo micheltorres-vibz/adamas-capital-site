@@ -156,5 +156,33 @@
     "origem": "site",
     "recebidoEm": "2026-12-23T12:00:00.000Z",
     "referencia": "00000000-0000-4000-8000-000000000002"
+  },
+  "landing": {
+    "nome": "Teste Mock",
+    "telefone": "(11) 90000-0001",
+    "email": "",
+    "interesse": "operacao-estruturada",
+    "mensagem": "Landing page de simulação: usar o imóvel para obter crédito, crédito de R$ 200.000, imóvel de R$ 600.000. Prazo: o quanto antes.",
+    "contexto": {
+      "origem": "landing-simulacao",
+      "ferramenta": "home-equity",
+      "assunto": "garantia",
+      "credito": 200000
+    },
+    "landing": {
+      "objetivo": "garantia",
+      "prazo": "agora",
+      "valorImovel": 600000,
+      "gruposAnalisados": null,
+      "oportunidades": []
+    },
+    "rastreamento": {
+      "utm_source": "google",
+      "utm_campaign": "teste"
+    },
+    "origem": "site",
+    "recebidoEm": "2026-12-23T12:00:00.000Z",
+    "funil": "landing-simulacao",
+    "referencia": "00000000-0000-4000-8000-000000000005"
   }
 }

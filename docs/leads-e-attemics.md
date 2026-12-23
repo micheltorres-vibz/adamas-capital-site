@@ -1,8 +1,8 @@
 # Leads do site: sistema da Adamas e Attemics
 
 Como os leads do site são registrados e entregues ao sistema central da Adamas
-(`LEADS_WEBHOOK_URL`) e ao Attemics. São quatro entradas: simulação da home, cartas contempladas,
-chat e formulário de contato (este, só no sistema central e por e-mail). O padrão técnico é o da landing page já integrada
+(`LEADS_WEBHOOK_URL`) e ao Attemics. São cinco entradas: simulação da home, landing page de anúncios
+(`/simulacao`), cartas contempladas, chat e formulário de contato (este, só no sistema central e por e-mail). O padrão técnico é o da landing page já integrada
 (`../opadredoconsorcio`, `src/server/attemics.server.ts` e `src/server/lead-box.server.ts`),
 no mesmo formato de hospedagem: um Cloudflare Worker, com a caixa de saída num Durable Object.
 
@@ -50,6 +50,21 @@ causa da carta: se ela estiver reservada, fora do estoque ou se o estoque não r
 "Situação da carta" avisa. Referência de lead desconhecida responde 404 e a página volta a pedir o
 contato; acima de 10 cartas no mesmo pedido, 409. Código em `src/lib/leads/carta.ts` e `carta.server.ts`.
 
+### Landing page de anúncios (`/simulacao`)
+
+```
+objetivo → valor → prazo → nome → WhatsApp (nada sai do navegador antes do fim)
+  └─ POST /api/simulacao/landing { ref, objetivo, valores do objetivo, prazo, nome, whatsapp, rastreamento }
+        servidor: em imóvel, veículo e renda, consulta o radar; grava na mesma caixa
+        Attemics: cartão com objetivo, valores, prazo, oportunidades e campanha
+        sistema central: formato de /api/contato + bloco `landing`
+```
+
+A resposta leva ao navegador só o total de grupos na faixa. Dados de mercado fora do ar não impedem
+o lead. "Lucrar com consórcios" manda o valor mensal em `parcela`; "usar meu imóvel" vai com
+`contexto.ferramenta: "home-equity"`, que o sistema central reconhece como produto. Perguntas e
+escalas em `src/lib/landing/roteiro.ts`; registro em `src/lib/leads/landing.server.ts`.
+
 ### Formulário de contato
 
 ```
@@ -81,6 +96,10 @@ leva o cabeçalho `x-adamas-chave`, com o valor de `LEADS_WEBHOOK_CHAVE`, e no t
 | Carta contemplada e interesse em outra carta (`interesse-carta`) | `cartas-contempladas` |
 | Chat | `chat-site` |
 | Formulário de contato | `formulario-contato` |
+| Landing page de anúncios | `landing-simulacao` |
+
+Enquanto `landing-simulacao` não estiver cadastrado nos funis do sistema interno, esses leads entram em
+"Outros".
 
 O chat leva também, no topo, `parcela` (número), `prioridade` (`parcela` ou `ritmo`) e
 `condicaoReferencia` (texto), nulos quando não há.
@@ -168,7 +187,7 @@ tudo continua na descrição.
 
 | Variável | Uso |
 |---|---|
-| `LEADS_WEBHOOK_URL` | sistema central: recebe os leads das quatro entradas |
+| `LEADS_WEBHOOK_URL` | sistema central: recebe os leads das cinco entradas |
 | `LEADS_WEBHOOK_CHAVE` | chave do sistema central (cabeçalho `x-adamas-chave`); vazia, o cabeçalho não vai |
 | `ATTEMICS_TOKEN` | token da API (Attemics → Ajustes → Integrações → API) |
 | `ATTEMICS_PAINEL_ID` | id fixo do painel; vazio: busca o painel "SITE ADAMAS" pelo título, com o GOOGLE ADS da outra LP como reserva |

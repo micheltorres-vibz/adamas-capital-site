@@ -36,6 +36,18 @@ function Logos({ copia = false }: { copia?: boolean }) {
   );
 }
 
+/** Faixa contínua dos logos, usada na home e na landing page. Defina `--escala-logo` na classe. */
+export function LogosCredenciadas({ className }: { className?: string }) {
+  return (
+    <div className={cn("faixa-logos overflow-hidden motion-reduce:overflow-x-auto", className)}>
+      <div className="flex w-max animate-rolagem py-2 hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:px-6">
+        <Logos />
+        <Logos copia />
+      </div>
+    </div>
+  );
+}
+
 export function Administradoras() {
   return (
     <section
@@ -53,12 +65,7 @@ export function Administradoras() {
         </p>
       </div>
 
-      <div className="faixa-logos mt-9 overflow-hidden motion-reduce:overflow-x-auto md:mt-11">
-        <div className="flex w-max animate-rolagem py-2 [--escala-logo:0.8] hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:px-6 md:[--escala-logo:1]">
-          <Logos />
-          <Logos copia />
-        </div>
-      </div>
+      <LogosCredenciadas className="mt-9 [--escala-logo:0.8] md:mt-11 md:[--escala-logo:1]" />
     </section>
   );
 }

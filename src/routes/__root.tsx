@@ -1,5 +1,12 @@
 import { useEffect } from "react";
-import { Outlet, createRootRoute, HeadContent, Scripts, useRouter } from "@tanstack/react-router";
+import {
+  Outlet,
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useMatches,
+  useRouter,
+} from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
 import { AvisoCookies } from "@/components/layout/AvisoCookies";
@@ -20,6 +27,20 @@ import {
   organizacaoJsonLd,
   siteJsonLd,
 } from "@/lib/seo";
+
+declare module "@tanstack/react-router" {
+  interface StaticDataRouteOption {
+    /**
+     * Página de anúncio: sem cabeçalho, menu, rodapé e chat do site. A página traz os
+     * seus, inclusive o `<main>`, a Política de Privacidade e as Preferências de cookies.
+     */
+    semMoldura?: boolean;
+  }
+}
+
+function useSemMoldura() {
+  return useMatches({ select: (rotas) => rotas.some((r) => r.staticData?.semMoldura === true) });
+}
 
 function NotFoundComponent() {
   return (
@@ -62,6 +83,7 @@ export const Route = createRootRoute({
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const semMoldura = useSemMoldura();
   return (
     <html lang="pt-BR">
       <head>
@@ -83,7 +105,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
         {children}
         <Scripts />
         {/* No shell pelo mesmo motivo do GTM: carrega uma vez só, não a cada troca de página. */}
-        {CHAT_URL ? <script id="chat-dm-champ" src={CHAT_URL} defer /> : null}
+        {CHAT_URL && !semMoldura ? <script id="chat-dm-champ" src={CHAT_URL} defer /> : null}
       </body>
     </html>
   );
@@ -125,6 +147,14 @@ function RootComponent() {
   useVisualizacoesDePagina();
   useHistoricoDoChat();
   useEffect(() => (CHAT_URL ? liberarBotaoDeEnviar(document) : undefined), []);
+  if (useSemMoldura()) {
+    return (
+      <>
+        <Outlet />
+        <AvisoCookies compacto />
+      </>
+    );
+  }
   return (
     <>
       <Header />

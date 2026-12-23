@@ -189,3 +189,17 @@ secundária.
 
 No Radar, o crédito usa o `DeslizanteProgressivo` (mesma escala da home, trilho
 azul em fundo claro); o valor exibido é sempre o pedido, mesmo fora da escala.
+
+## Landing page de anúncios (`/simulacao`)
+
+Sem cabeçalho, menu, rodapé e chat do site (`staticData.semMoldura`, lido em `__root.tsx`); serve
+também às próximas landing pages. Cabeçalho próprio com logo e progresso em traços `gold-700`.
+Foto do Henrique colorida, 4:5, raio de 2rem; no celular, miniatura ao lado do nome, para a primeira
+pergunta aparecer sem rolar. Uma pergunta por tela, em cartão branco de raio 1,5rem; opções em linhas
+com filete, ícone em quadrado dourado claro. Cards de destaque baixos, brancos com
+luz dourada no canto e sem ícone; número em Gloock, com "+R$" e "milhões" na mesma linha, em Figtree.
+Abaixo das duas colunas, em largura total e em todos os
+passos: administradoras credenciadas e, em seguida, o quadro dourado claro "Você não paga nada à
+Adamas pelo atendimento". No fim, carta ilustrativa azul com as respostas. Exceção à paleta,
+pedida no briefing: faixa preta em movimento, em Figtree 700 caixa alta. O aviso de cookies usa a
+versão compacta.

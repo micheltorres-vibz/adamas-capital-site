@@ -8,6 +8,7 @@ import type { Carta } from "@/lib/contempladas/cartas";
 import { lerRegistro } from "@/lib/leads/caixa.server";
 import { registrarInteresseNaCarta } from "@/lib/leads/carta.server";
 import { referenciaDoChat, registrarContatoDoChat } from "@/lib/leads/chat.server";
+import { registrarLanding } from "@/lib/leads/landing.server";
 import { registrarInteresse, registrarSimulacao } from "@/lib/leads/registro.server";
 import type { GrupoSite } from "@/lib/mercado/radar";
 import { Route } from "@/routes/api/contato";
@@ -26,6 +27,7 @@ const REF = {
   carta: "00000000-0000-4000-8000-000000000002",
   chat: "00000000-0000-4000-8000-000000000003",
   contato: "00000000-0000-4000-8000-000000000004",
+  landing: "00000000-0000-4000-8000-000000000005",
 };
 const CENTRAL = "https://central.falso/receber-lead";
 
@@ -133,6 +135,22 @@ test("chat", async () => {
   );
   const ref = referenciaDoChat("contato-teste", "+5511900000001");
   expect(await recebidos(ref, 1)).toEqual([exemplos.chat]);
+});
+
+test("landing page de simulação", async () => {
+  await registrarLanding(
+    {
+      ref: REF.landing,
+      ...contato,
+      objetivo: "garantia",
+      credito: 200_000,
+      valorImovel: 600_000,
+      prazo: "agora",
+      rastreamento,
+    },
+    SITE,
+  );
+  expect(await recebidos(REF.landing, 1)).toEqual([exemplos.landing]);
 });
 
 test("formulário de contato", async () => {
