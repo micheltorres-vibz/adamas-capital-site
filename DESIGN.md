@@ -141,6 +141,14 @@ originais, branco sobre o azul ou cinza escuro sobre o claro (decisão do Michel
 em 07/12/2026). O tamanho de cada um é ajustado pela área ótica (`proporcao` e
 `peso` em `src/lib/conteudo.ts`).
 
+## Depoimentos em vídeo
+
+Faixa `stone` na home (`src/components/sections/Depoimentos.tsx`), entre "Como
+funciona" e as administradoras. Texto à esquerda e três vídeos 9:16 à direita em
+telas largas; no celular, faixa deslizante com o próximo vídeo aparecendo na borda.
+A capa inteira é o botão: círculo dourado sobre degradê azul, com a duração. O vídeo
+só baixa no clique, um toca por vez e, ao fim, a capa volta. Nome e profissão abaixo.
+
 ## Cabeçalho
 
 Logo à esquerda; menu à direita em grupos com painel suspenso (botão em pílula

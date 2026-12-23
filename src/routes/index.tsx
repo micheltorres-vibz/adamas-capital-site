@@ -6,6 +6,7 @@ import { Administradoras } from "@/components/sections/Administradoras";
 import { Caminhos } from "@/components/sections/Caminhos";
 import { ComoFunciona } from "@/components/sections/ComoFunciona";
 import { Contato } from "@/components/sections/Contato";
+import { Depoimentos } from "@/components/sections/Depoimentos";
 import { Hero } from "@/components/sections/Hero";
 import { PerguntasFrequentes } from "@/components/sections/PerguntasFrequentes";
 import { CAMINHOS, INTERESSE_OUTRO } from "@/lib/conteudo";
@@ -55,6 +56,7 @@ function Home() {
       <Hero />
       <Caminhos onEscolher={setInteresse} />
       <ComoFunciona />
+      <Depoimentos />
       <Administradoras />
       <PerguntasFrequentes onContato={(assunto) => setContexto({ origem: "home", assunto })} />
       <Contato

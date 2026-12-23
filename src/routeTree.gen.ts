@@ -22,6 +22,7 @@ import { Route as SimuladorDeLanceRouteImport } from './routes/simulador-de-lanc
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiContatoRouteImport } from './routes/api/contato'
 import { Route as ApiSimulacaoRouteImport } from './routes/api/simulacao'
+import { Route as DepoimentosArquivoRouteImport } from './routes/depoimentos.$arquivo'
 import { Route as ApiCartaInteresseRouteImport } from './routes/api/carta.interesse'
 import { Route as ApiChatContatoRouteImport } from './routes/api/chat.contato'
 import { Route as ApiChatPreviaRouteImport } from './routes/api/chat.previa'
@@ -92,6 +93,11 @@ const ApiSimulacaoRoute = ApiSimulacaoRouteImport.update({
   path: '/api/simulacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DepoimentosArquivoRoute = DepoimentosArquivoRouteImport.update({
+  id: '/depoimentos/$arquivo',
+  path: '/depoimentos/$arquivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCartaInteresseRoute = ApiCartaInteresseRouteImport.update({
   id: '/api/carta/interesse',
   path: '/api/carta/interesse',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
   '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/depoimentos/$arquivo': typeof DepoimentosArquivoRoute
   '/api/carta/interesse': typeof ApiCartaInteresseRoute
   '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
   '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/depoimentos/$arquivo': typeof DepoimentosArquivoRoute
   '/api/carta/interesse': typeof ApiCartaInteresseRoute
   '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contato': typeof ApiContatoRoute
   '/api/simulacao': typeof ApiSimulacaoRouteWithChildren
+  '/depoimentos/$arquivo': typeof DepoimentosArquivoRoute
   '/api/carta/interesse': typeof ApiCartaInteresseRoute
   '/api/chat/contato': typeof ApiChatContatoRoute
   '/api/chat/previa': typeof ApiChatPreviaRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/contato'
     | '/api/simulacao'
+    | '/depoimentos/$arquivo'
     | '/api/carta/interesse'
     | '/api/chat/contato'
     | '/api/chat/previa'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/contato'
     | '/api/simulacao'
+    | '/depoimentos/$arquivo'
     | '/api/carta/interesse'
     | '/api/chat/contato'
     | '/api/chat/previa'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/api/contato'
     | '/api/simulacao'
+    | '/depoimentos/$arquivo'
     | '/api/carta/interesse'
     | '/api/chat/contato'
     | '/api/chat/previa'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiContatoRoute: typeof ApiContatoRoute
   ApiSimulacaoRoute: typeof ApiSimulacaoRouteWithChildren
+  DepoimentosArquivoRoute: typeof DepoimentosArquivoRoute
   ApiCartaInteresseRoute: typeof ApiCartaInteresseRoute
   ApiChatContatoRoute: typeof ApiChatContatoRoute
   ApiChatPreviaRoute: typeof ApiChatPreviaRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSimulacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/depoimentos/$arquivo': {
+      id: '/depoimentos/$arquivo'
+      path: '/depoimentos/$arquivo'
+      fullPath: '/depoimentos/$arquivo'
+      preLoaderRoute: typeof DepoimentosArquivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/carta/interesse': {
       id: '/api/carta/interesse'
       path: '/api/carta/interesse'
@@ -400,6 +420,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiContatoRoute: ApiContatoRoute,
   ApiSimulacaoRoute: ApiSimulacaoRouteWithChildren,
+  DepoimentosArquivoRoute: DepoimentosArquivoRoute,
   ApiCartaInteresseRoute: ApiCartaInteresseRoute,
   ApiChatContatoRoute: ApiChatContatoRoute,
   ApiChatPreviaRoute: ApiChatPreviaRoute,

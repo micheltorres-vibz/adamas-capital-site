@@ -18,7 +18,7 @@ export const PAGINAS = {
       descricao:
         "Da aquisição do primeiro imóvel à expansão do seu patrimônio. Conheça soluções personalizadas de consórcio e crédito, com tecnologia e acompanhamento especializado.",
     },
-    atualizadoEm: "2026-12-21",
+    atualizadoEm: "2026-12-22",
     tipo: "WebPage",
     sitemap: { prioridade: "1.0", frequencia: "monthly" },
   },

@@ -65,12 +65,13 @@ Em aberto: o diferencial específico frente a outras intermediárias ainda não 
 O Michel confirmou que existem, mas ainda não foram entregues ao projeto:
 
 - números da operação;
-- depoimentos ou casos de clientes;
 - instituições parceiras.
 
 Até serem fornecidos, nenhum número, depoimento, nome de parceiro ou logo de terceiro pode aparecer no site. Não fabricar.
 
-Entregues em 21/12/2026, no briefing da página Quem Somos: três indicadores da Adamas (+R$ 100 milhões em patrimônio estruturado, +150 clientes atendidos, 5 anos de experiência no mercado de consórcios), centralizados em `src/lib/quem-somos.ts`. "Patrimônio estruturado" não é patrimônio sob gestão, e os 5 anos são de mercado, não idade do CNPJ. Instituições parceiras: por ora, só as administradoras credenciadas. Depoimentos seguem pendentes.
+Entregues em 21/12/2026, no briefing da página Quem Somos: três indicadores da Adamas (+R$ 100 milhões em patrimônio estruturado, +150 clientes atendidos, 5 anos de experiência no mercado de consórcios), centralizados em `src/lib/quem-somos.ts`. "Patrimônio estruturado" não é patrimônio sob gestão, e os 5 anos são de mercado, não idade do CNPJ. Instituições parceiras: por ora, só as administradoras credenciadas.
+
+Entregues em 22/12/2026: três depoimentos em vídeo (Dr. Rafael Dornelles, Dra. Silvia Vargas e Dr. Otávio Fraz), os mesmos do site O Padre do Consórcio. O Michel confirmou que são clientes atendidos pelo Henrique e, na prática, clientes da Adamas, e que as falas são só testemunhais. Em 23/12/2026 confirmou a autorização de imagem para o site da Adamas. Lista em `src/lib/depoimentos/depoimentos.ts`. Não citar trechos por escrito sem conferir no vídeo.
 
 ## Product Principles
 

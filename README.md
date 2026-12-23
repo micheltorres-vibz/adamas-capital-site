@@ -52,6 +52,13 @@ segredos; `keep_vars` no `wrangler.jsonc` impede que um deploy as apague.
 - `ATTEMICS_TOKEN`, `ATTEMICS_PAINEL_ID` e afins, `LEADS_DIR`: leads da simulação da home
   (ver `docs/leads-e-attemics.md`).
 
+## Vídeos dos depoimentos
+
+Os MP4 ficam em `public/_media/depoimentos/` e são servidos em `/depoimentos/<id>.mp4` por
+`src/lib/depoimentos/video.server.ts`, que atende pedidos por trechos (Range, exigido pelo iPhone);
+os arquivos estáticos do Workers não fazem isso. Para incluir um depoimento, siga o comentário de
+`src/lib/depoimentos/depoimentos.ts`; o teste confere capa, tamanho e o limite de 25 MB.
+
 ## Documentos
 
 - `docs/estrategia-site-adamas.md`: diretrizes estratégicas de longo prazo (posicionamento,
