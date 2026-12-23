@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PAGINAS } from "@/lib/paginas";
 import { headDaPagina } from "@/lib/seo";
 
-const ATUALIZACAO = "22 de dezembro de 2026";
+const ATUALIZACAO = "23 de dezembro de 2026";
 const EMAIL = "privacidade@adamascapital.com.br";
 
 export const Route = createFileRoute("/politica-de-privacidade")({
@@ -72,16 +72,24 @@ function PaginaPrivacidade() {
               cookies no seu navegador se você o usar, para continuar a conversa de onde ela parou.
             </p>
             <p>
-              Com essas informações,{" "}
+              Essas informações são registradas no sistema interno da Adamas Capital, de acesso
+              restrito à nossa equipe. Com elas,{" "}
               <strong className="font-semibold">
-                alguém da equipe da Adamas Capital pode entrar em contato com você
+                alguém da equipe pode entrar em contato com você
               </strong>{" "}
-              pelo telefone, WhatsApp ou e-mail informado, para dar continuidade ao seu pedido. Não
-              usamos esses dados para nenhuma outra finalidade.
+              pelo telefone, WhatsApp ou e-mail informado, para atender o seu pedido, acompanhar a
+              negociação, retomar a conversa mais adiante e, se você se tornar cliente, cuidar do
+              seu relacionamento conosco. Não usamos esses dados para nenhuma outra finalidade.
             </p>
             <p>
-              Guardamos as informações pelo tempo necessário ao atendimento e às obrigações legais,
-              e as protegemos com medidas de segurança adequadas.
+              Guardamos as informações pelo tempo necessário ao atendimento, ao acompanhamento
+              comercial, à gestão do relacionamento com clientes e às obrigações legais, e as
+              protegemos com medidas de segurança adequadas. Se não quiser mais receber contato,
+              basta pedir, como explicado em{" "}
+              <a href="#direitos" className="link">
+                Seus direitos
+              </a>
+              .
             </p>
           </Secao>
 
