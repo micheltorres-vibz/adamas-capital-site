@@ -119,6 +119,27 @@ describe("caixa de leads no Cloudflare", () => {
     log.mockRestore();
   });
 
+  test("ao desistir do sistema central, o log traz a referência que ele conhece, quando é outra", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    entregar.mockResolvedValue({ ok: false, retentar: false, erro: "400" });
+    const referenciaCentral = "00000000-0000-4000-8000-000000000009";
+    const recuperacao = async (r: Registro) => {
+      log.mockClear();
+      const caixa = new CaixaLeads({ storage: armazenamentoFalso() }, {});
+      await pedir(caixa, { acao: "guardar", registro: r });
+      await caixa.alarm();
+      return log.mock.calls
+        .map(([texto]) => String(texto))
+        .filter((t) => t.includes("recuperação"));
+    };
+    const [central, attemics] = await recuperacao({ ...registro(), referenciaCentral });
+    expect(central).toContain(`${REF} (no sistema central: ${referenciaCentral})`);
+    expect(attemics).not.toContain(referenciaCentral);
+    const [semOutra] = await recuperacao(registro());
+    expect(semOutra).toContain(`${REF}: lead não entregue a central`);
+    log.mockRestore();
+  });
+
   test("resumo vencido e sem dados sai da caixa", async () => {
     const s = armazenamentoFalso();
     const caixa = new CaixaLeads({ storage: s }, {});

@@ -15,7 +15,10 @@ type ContatoProps = {
   contexto?: ContextoContato;
 };
 
-type Estado = "parado" | "enviando" | "enviado" | "erro";
+type Estado = "parado" | "enviando" | "enviado";
+
+const FALHA =
+  "Não foi possível enviar agora. Confira a sua conexão e tente novamente em instantes.";
 
 const CAMPO =
   "mt-1.5 w-full rounded-lg border border-white/25 bg-white/5 px-3.5 py-3 text-white placeholder:text-mist/70 transition-colors duration-200 hover:border-white/45 focus:border-gold focus:outline-none aria-invalid:border-gold-300";
@@ -27,6 +30,7 @@ export function Contato({ interesse, onInteresse, mensagem, onMensagem, contexto
   const [email, setEmail] = useState("");
   const [erros, setErros] = useState<Record<string, string>>({});
   const [estado, setEstado] = useState<Estado>("parado");
+  const [falha, setFalha] = useState<string | null>(null);
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -44,6 +48,7 @@ export function Contato({ interesse, onInteresse, mensagem, onMensagem, contexto
       return;
     }
     setErros({});
+    setFalha(null);
     setEstado("enviando");
     try {
       const resposta = await fetch("/api/contato", {
@@ -51,17 +56,25 @@ export function Contato({ interesse, onInteresse, mensagem, onMensagem, contexto
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(resultado.data),
       });
-      setEstado(resposta.ok ? "enviado" : "erro");
-      if (resposta.ok) {
-        // Só categorias: nada de nome, telefone ou e-mail no dataLayer.
-        enviarEvento("generate_lead", {
-          formulario: "contato",
-          interesse: resultado.data.interesse,
-          origem: resultado.data.contexto?.origem,
-        });
+      if (!resposta.ok) {
+        setFalha(
+          resposta.status === 429
+            ? "Muitos envios em pouco tempo. Aguarde alguns minutos e tente de novo."
+            : FALHA,
+        );
+        setEstado("parado");
+        return;
       }
+      setEstado("enviado");
+      // Só categorias: nada de nome, telefone ou e-mail no dataLayer.
+      enviarEvento("generate_lead", {
+        formulario: "contato",
+        interesse: resultado.data.interesse,
+        origem: resultado.data.contexto?.origem,
+      });
     } catch {
-      setEstado("erro");
+      setFalha(FALHA);
+      setEstado("parado");
     }
   }
 
@@ -197,9 +210,9 @@ export function Contato({ interesse, onInteresse, mensagem, onMensagem, contexto
                 .
               </p>
             </div>
-            {estado === "erro" ? (
+            {falha ? (
               <p role="alert" className="text-sm text-gold-300 sm:col-span-2">
-                Não foi possível enviar agora. Confira a sua conexão e tente novamente em instantes.
+                {falha}
               </p>
             ) : null}
           </form>

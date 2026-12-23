@@ -87,8 +87,12 @@ export class CaixaLeads {
     for (const t of depois.tarefas) {
       if (t.dados?.funil === "formulario-contato") continue;
       if (pendentesAntes.has(t.id) && t.envio.estado === "desistiu" && t.dados) {
+        const noCentral =
+          t.destino === "central" && depois.referenciaCentral
+            ? ` (no sistema central: ${depois.referenciaCentral})`
+            : "";
         console.error(
-          `[leads] ${depois.ref}: ${t.tipo} não entregue a ${t.destino}; dados para recuperação manual:`,
+          `[leads] ${depois.ref}${noCentral}: ${t.tipo} não entregue a ${t.destino}; dados para recuperação manual:`,
           JSON.stringify(t.dados),
         );
       }
