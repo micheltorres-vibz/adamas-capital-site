@@ -125,6 +125,7 @@ export async function registrarContatoDoChat(
     ref,
     origemPedido,
     resumo: { origem: "chat", segmento: interesse.segmento, credito },
+    funil: "chat-site",
     central: {
       nome,
       telefone: whatsapp,
@@ -138,6 +139,9 @@ export async function registrarContatoDoChat(
         segmento: interesse.segmento,
         credito,
       },
+      parcela: interesse.parcela,
+      prioridade: Object.hasOwn(PRIORIDADES, pedido.prioridade) ? pedido.prioridade : null,
+      condicaoReferencia: condicao || null,
       origem: "site",
       recebidoEm: agora.toISOString(),
     },

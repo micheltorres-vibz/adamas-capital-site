@@ -46,9 +46,10 @@ segredos; `keep_vars` no `wrangler.jsonc` impede que um deploy as apague.
   `administrativo@adamascapital.com.br` (remetente: o mesmo endereço; "responder" vai ao
   visitante). `CONTATO_EMAIL_PARA` e `CONTATO_EMAIL_DE` trocam destino e remetente em testes e
   ficam vazias em produção.
-- `LEADS_WEBHOOK_URL`: opcional, sistema central que também recebe os contatos. Basta um dos
-  dois destinos entregar; sem nenhum, `/api/contato` só registra no console em desenvolvimento
-  e responde 503 em produção.
+- `LEADS_WEBHOOK_URL` e `LEADS_WEBHOOK_CHAVE`: opcionais, endereço e chave do sistema da Adamas,
+  que recebe os leads dos quatro formulários pela caixa de saída. No formulário de contato, basta
+  o e-mail sair ou o contato ficar na caixa; sem nenhum dos dois destinos, `/api/contato` só
+  registra no console em desenvolvimento e responde 503 em produção.
 - `ATTEMICS_TOKEN`, `ATTEMICS_PAINEL_ID` e afins, `LEADS_DIR`: leads da simulação da home
   (ver `docs/leads-e-attemics.md`).
 
@@ -65,8 +66,8 @@ os arquivos estáticos do Workers não fazem isso. Para incluir um depoimento, s
   públicos, simuladores, navegação futura). Visão geral, não escopo de implementação.
 - `docs/integracao-supabase.md`: integração com o Supabase do sistema interno que alimenta os
   simuladores (visões, contrato público de dados, estados, como não quebrar).
-- `docs/leads-e-attemics.md`: registro dos leads da simulação da home, entrega ao sistema
-  central e ao Attemics, duplicidade, novas tentativas e configuração.
+- `docs/leads-e-attemics.md`: registro dos leads do site, entrega ao sistema central e ao
+  Attemics, duplicidade, novas tentativas e configuração.
 - `PRODUCT.md`: contexto do produto, públicos e limites do que o site pode afirmar.
 - `DESIGN.md`: sistema visual.
 - `docs/estudo-visual/`: estudo estático que originou a direção visual.

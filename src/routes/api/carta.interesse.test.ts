@@ -179,4 +179,38 @@ describe("POST /api/carta/interesse", () => {
     expect((await enviar(pedido(), { origin: "https://outro.com" })).status).toBe(403);
     expect(await readdir(pasta)).toEqual([]);
   });
+
+  test("o sistema central recebe a carta e a segunda carta com o mesmo funil e a mesma referência", async () => {
+    attemicsFalso();
+    const attemics = globalThis.fetch;
+    const envios: { corpo: Record<string, unknown>; chave: string | null }[] = [];
+    vi.stubEnv("LEADS_WEBHOOK_URL", "https://central.falso/receber-lead");
+    vi.stubEnv("LEADS_WEBHOOK_CHAVE", "chave-de-teste");
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (!url.startsWith("https://central.falso")) return attemics(url, init);
+      envios.push({
+        corpo: JSON.parse(init.body as string),
+        chave: new Headers(init.headers).get("x-adamas-chave"),
+      });
+      return Response.json({ situacao: "novo" });
+    });
+    vi.mocked(carregarCartas).mockResolvedValue([carta, { ...carta, id: 40 }]);
+    const primeiro = pedido();
+    await enviar(primeiro);
+    await enviar({ ref: primeiro.ref, carta: 40 });
+    await vi.waitFor(() => expect(envios).toHaveLength(2));
+    expect(envios[0].corpo).toMatchObject({
+      funil: "cartas-contempladas",
+      referencia: primeiro.ref,
+      nome: "Teste Mock",
+      cartaContemplada: { referenciaAdamas: 36, carta: { credito: 153_966 } },
+    });
+    expect(envios[1].corpo).toMatchObject({
+      evento: "interesse-carta",
+      funil: "cartas-contempladas",
+      referencia: primeiro.ref,
+      referenciaAdamas: 40,
+    });
+    expect(envios.map((e) => e.chave)).toEqual(["chave-de-teste", "chave-de-teste"]);
+  });
 });

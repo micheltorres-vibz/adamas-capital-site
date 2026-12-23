@@ -1,7 +1,8 @@
-# Leads da simulação e integração com o Attemics
+# Leads do site: sistema da Adamas e Attemics
 
-Como o lead da simulação da home é registrado e entregue ao sistema central da Adamas
-(`LEADS_WEBHOOK_URL`) e ao Attemics. O padrão técnico é o da landing page já integrada
+Como os leads do site são registrados e entregues ao sistema central da Adamas
+(`LEADS_WEBHOOK_URL`) e ao Attemics. São quatro entradas: simulação da home, cartas contempladas,
+chat e formulário de contato (este, só no sistema central e por e-mail). O padrão técnico é o da landing page já integrada
 (`../opadredoconsorcio`, `src/server/attemics.server.ts` e `src/server/lead-box.server.ts`),
 no mesmo formato de hospedagem: um Cloudflare Worker, com a caixa de saída num Durable Object.
 
@@ -49,6 +50,43 @@ causa da carta: se ela estiver reservada, fora do estoque ou se o estoque não r
 "Situação da carta" avisa. Referência de lead desconhecida responde 404 e a página volta a pedir o
 contato; acima de 10 cartas no mesmo pedido, 409. Código em `src/lib/leads/carta.ts` e `carta.server.ts`.
 
+### Formulário de contato
+
+```
+Formulário → POST /api/contato
+  ao mesmo tempo:
+    • e-mail ao administrativo, pelo Resend (uma tentativa)
+    • caixa de saída, só com o destino central: formato do formulário + `funil` e `referencia`
+```
+
+Responde 200 se o e-mail saiu ou se o contato ficou na caixa, sem esperar o sistema central; 502 se
+os dois falharam. **Nunca vai ao Attemics**: na caixa, esse destino fica `desativado`. A referência é
+um UUID criado no servidor a cada envio, e as novas tentativas repetem a mesma. Sem
+`LEADS_WEBHOOK_URL`, só o e-mail sai e nada fica na caixa.
+
+## O que o sistema central recebe
+
+Quem recebe é a função `receber-lead` do sistema interno (repositório `adamas-capital`). Todo envio
+leva o cabeçalho `x-adamas-chave`, com o valor de `LEADS_WEBHOOK_CHAVE`, e no topo do corpo:
+
+- `referencia`: a referência do lead (UUID). O interesse posterior leva a do lead a que pertence.
+- `funil`: onde o lead entra.
+
+| Entrada | `funil` |
+|---|---|
+| Simulação da home e interesse em condição (`interesse-condicao`) | `simulador-home` |
+| Carta contemplada e interesse em outra carta (`interesse-carta`) | `cartas-contempladas` |
+| Chat | `chat-site` |
+| Formulário de contato | `formulario-contato` |
+
+O chat leva também, no topo, `parcela` (número), `prioridade` (`parcela` ou `ritmo`) e
+`condicaoReferencia` (texto), nulos quando não há.
+
+A chave é lida na hora do envio e não fica na caixa: ao trocá-la, os envios pendentes já saem com a
+nova. Chave errada ou ausente faz o sistema responder 503, e o site tenta de novo por até 7 dias.
+Tarefas gravadas antes de existirem esses campos saem com a referência do registro e sem funil: os
+leads entram em "Outros".
+
 ## Campos enviados
 
 | Campo | Origem |
@@ -93,7 +131,8 @@ preenchidos. Campos ausentes no painel são ignorados sem erro.
   cujo alarme dispara na próxima tentativa vencida e, sem pendências, apaga o registro ao fim dos
   30 dias. Em `vite dev`, o trabalhador de novas tentativas roda a cada minuto e usa a pasta.
 - Lead que esgotou as tentativas: no Worker, os dados vão ao log (Workers Logs) com a referência,
-  para recuperação manual, e o registro sai da caixa ao fim dos 30 dias.
+  para recuperação manual, e o registro sai da caixa ao fim dos 30 dias. Do formulário de contato
+  vai ao log só a referência, sem os dados: o contato já tem o e-mail como outra via.
 
 ## Mesma integração da outra LP
 
@@ -123,7 +162,8 @@ tudo continua na descrição.
 
 | Variável | Uso |
 |---|---|
-| `LEADS_WEBHOOK_URL` | sistema central (o mesmo do formulário de contato) |
+| `LEADS_WEBHOOK_URL` | sistema central: recebe os leads das quatro entradas |
+| `LEADS_WEBHOOK_CHAVE` | chave do sistema central (cabeçalho `x-adamas-chave`); vazia, o cabeçalho não vai |
 | `ATTEMICS_TOKEN` | token da API (Attemics → Ajustes → Integrações → API) |
 | `ATTEMICS_PAINEL_ID` | id fixo do painel; vazio: busca o painel "SITE ADAMAS" pelo título, com o GOOGLE ADS da outra LP como reserva |
 | `ATTEMICS_FASE` | fase de entrada; padrão `Lead Novo` |
@@ -163,7 +203,8 @@ Os testes automáticos (`src/lib/leads/*.test.ts`) usam `fetch` simulado e pasta
 - **Token do Attemics**: cadastrado como segredo `ATTEMICS_TOKEN` do Worker na Cloudflare. A busca
   do painel e a criação do cartão só são vistas de verdade no primeiro lead em produção.
 - **Envio de leads em `vite dev`**: o emulador da Cloudflare oferece o binding `CAIXA_LEADS` sem a
-  classe, e `/api/simulacao` e `/api/carta/interesse` respondem 500. Para testar o envio, use o build
+  classe, e `/api/simulacao` e `/api/carta/interesse` respondem 500 (`/api/contato` depende só do
+  e-mail). Para testar o envio, use o build
   no `wrangler dev` (com `--local-upstream` igual ao endereço local e `VITE_SITE_URL` do build
   apontando para ele) e o servidor falso.
 - Se o cache do radar for renovado entre a etapa 2 e o envio, os números do lead podem diferir

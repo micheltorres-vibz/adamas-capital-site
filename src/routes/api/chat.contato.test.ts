@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { esquecerPreparo } from "@/lib/leads/attemics.server";
-import { lerWhatsapp } from "@/lib/leads/chat.server";
+import { lerWhatsapp, referenciaDoChat } from "@/lib/leads/chat.server";
 import type { GrupoSite } from "@/lib/mercado/radar";
 import { carregarGrupos } from "@/lib/mercado/supabase.server";
 import { Route } from "@/routes/api/chat.contato";
@@ -203,6 +203,45 @@ describe("POST /api/chat/contato", () => {
     await vi.waitFor(async () => {
       const [nome] = await readdir(pasta);
       expect(await readFile(path.join(pasta, nome), "utf8")).not.toMatch(/90000/);
+    });
+  });
+
+  describe("sistema central", () => {
+    /** Registra o contato e devolve o corpo que o sistema central recebeu. */
+    async function corpoCentral(pedido: object) {
+      attemicsFalso();
+      const attemics = globalThis.fetch;
+      const envios: Record<string, unknown>[] = [];
+      vi.stubEnv("LEADS_WEBHOOK_URL", "https://central.falso/receber-lead");
+      vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+        if (!url.startsWith("https://central.falso")) return attemics(url, init);
+        envios.push(JSON.parse(init.body as string));
+        return Response.json({ situacao: "novo" });
+      });
+      await enviar(pedido);
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      return envios[0];
+    }
+
+    test("leva funil, referência, parcela em número, prioridade e condição de referência", async () => {
+      const corpo = await corpoCentral({ ...valido, credito: "", parcela: "R$ 2.500" });
+      expect(corpo).toMatchObject({
+        funil: "chat-site",
+        referencia: referenciaDoChat("contato-1", "+5511900000001"),
+        parcela: 2500,
+        prioridade: "ritmo",
+        condicaoReferencia: expect.stringContaining("Adm X, grupo G1"),
+      });
+    });
+
+    test("o que a pessoa não disse vai nulo, sem valor inventado", async () => {
+      vi.mocked(carregarGrupos).mockRejectedValue(new Error("fora do ar"));
+      const { prioridade: _, ...semPrioridade } = valido;
+      expect(await corpoCentral(semPrioridade)).toMatchObject({
+        parcela: null,
+        prioridade: null,
+        condicaoReferencia: null,
+      });
     });
   });
 });

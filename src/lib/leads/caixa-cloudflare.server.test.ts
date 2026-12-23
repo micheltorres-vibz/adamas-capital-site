@@ -103,6 +103,22 @@ describe("caixa de leads no Cloudflare", () => {
     expect(await (await pedir(caixa, outro)).json()).toEqual({ resultado: "limite" });
   });
 
+  test("contato do formulário que esgotou as tentativas não tem os dados postos no log", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const s = armazenamentoFalso();
+    const caixa = new CaixaLeads({ storage: s }, {});
+    const r = registro();
+    r.tarefas = [
+      { ...tarefa("central"), dados: { nome: "Teste Mock", funil: "formulario-contato" } },
+    ];
+    await pedir(caixa, { acao: "guardar", registro: r });
+    entregar.mockResolvedValue({ ok: false, retentar: false, erro: "404" });
+    await caixa.alarm();
+    expect(JSON.stringify(log.mock.calls)).toContain(REF);
+    expect(JSON.stringify(log.mock.calls)).not.toContain("Teste Mock");
+    log.mockRestore();
+  });
+
   test("resumo vencido e sem dados sai da caixa", async () => {
     const s = armazenamentoFalso();
     const caixa = new CaixaLeads({ storage: s }, {});

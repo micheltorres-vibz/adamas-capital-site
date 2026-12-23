@@ -1,8 +1,8 @@
 /**
  * Registro dos leads da simulação da home: monta o cadastro a partir do que o
  * motor do radar encontrou (o servidor refaz a consulta, com o mesmo cache da
- * tela), grava na caixa de saída e entrega ao sistema central (LEADS_WEBHOOK_URL,
- * o mesmo destino do formulário de contato) e ao Attemics.
+ * tela), grava na caixa de saída e entrega ao sistema central (LEADS_WEBHOOK_URL)
+ * e ao Attemics. A mesma caixa serve às cartas, ao chat e ao formulário de contato.
  */
 import { CATEGORIAS, formatarParcela, formatarPercentual, formatarValor } from "@/lib/conteudo";
 import { consultarParaAtendimento } from "@/lib/mercado/consulta.server";
@@ -35,6 +35,15 @@ export const LIMITE_INTERESSES = 10;
 
 export const ORIGEM_LEAD = "Site Adamas Capital";
 export const PONTO_HOME = "Home / Hero";
+
+/** Funil de entrada no sistema da Adamas: são os slugs cadastrados lá. */
+export type FunilSite =
+  "simulador-home" | "cartas-contempladas" | "chat-site" | "formulario-contato";
+
+const FUNIL_DO_EVENTO = {
+  "interesse-condicao": "simulador-home",
+  "interesse-carta": "cartas-contempladas",
+} as const satisfies Record<string, FunilSite>;
 
 type Origem = { administradora: string; grupo: string; creditoMedio: number };
 
@@ -207,7 +216,7 @@ export function cargaCentral(lead: LeadSimulacao) {
   };
 }
 
-const urlCentral = () => process.env.LEADS_WEBHOOK_URL?.trim() || undefined;
+export const urlCentral = () => process.env.LEADS_WEBHOOK_URL?.trim() || undefined;
 
 /** Ao menos um destino configurado? Sem nenhum, em produção o pedido é recusado. */
 export function haDestino() {
@@ -222,10 +231,15 @@ function dominioOficial(origem: string) {
 }
 
 async function postarCentral(url: string, corpo: unknown) {
+  // Lida a cada envio e nunca guardada na tarefa: trocar a chave vale também para as pendentes.
+  const chave = process.env.LEADS_WEBHOOK_CHAVE?.trim();
   try {
     const resposta = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(chave ? { "x-adamas-chave": chave } : {}),
+      },
       body: JSON.stringify(corpo),
       signal: AbortSignal.timeout(20_000),
     });
@@ -234,7 +248,9 @@ async function postarCentral(url: string, corpo: unknown) {
     const retentar = resposta.status >= 500 || resposta.status === 408 || resposta.status === 429;
     return { ok: false as const, retentar, erro: `sistema central respondeu ${resposta.status}` };
   } catch (erro) {
-    return { ok: false as const, retentar: true, erro: String(erro) };
+    // Só o tipo do erro: a mensagem de um cabeçalho inválido repete o valor, isto é, a chave.
+    const tipo = erro instanceof Error ? erro.name : "erro desconhecido";
+    return { ok: false as const, retentar: true, erro: `sistema central inacessível (${tipo})` };
   }
 }
 
@@ -242,7 +258,8 @@ export const entregar: Entregador = async (tarefa, registro) => {
   if (tarefa.destino === "central") {
     const url = urlCentral();
     if (!url) return { ok: false, retentar: false, erro: "LEADS_WEBHOOK_URL ausente" };
-    return postarCentral(url, tarefa.dados);
+    // Leads gravados antes de o corpo levar `referencia`: sem ela o sistema não identifica o lead.
+    return postarCentral(url, { referencia: registro.ref, ...tarefa.dados });
   }
 
   const cfg = configAttemics();
@@ -356,11 +373,13 @@ export async function registrarLead(lead: {
   origemPedido: string;
   /** Sem dados pessoais além do primeiro nome: fica 30 dias depois da entrega. */
   resumo: Registro["resumo"];
+  funil: FunilSite;
   central: Record<string, unknown>;
-  attemics: CadastroAttemics;
+  /** `null`: este lead não vai ao Attemics. */
+  attemics: CadastroAttemics | null;
 }): Promise<boolean> {
   const central = Boolean(urlCentral());
-  const attemics = Boolean(configAttemics());
+  const attemics = lead.attemics !== null && Boolean(configAttemics());
   if (!central && !attemics) {
     console.info("[leads] nenhum destino configurado; lead recebido:", lead.central);
   }
@@ -370,8 +389,12 @@ export async function registrarLead(lead: {
     origemPedido: lead.origemPedido,
     resumo: lead.resumo,
     tarefas: [
-      tarefa("lead", "central", central, lead.central),
-      tarefa("lead", "attemics", attemics, lead.attemics as unknown as Record<string, unknown>),
+      tarefa("lead", "central", central, {
+        ...lead.central,
+        funil: lead.funil,
+        referencia: lead.ref,
+      }),
+      tarefa("lead", "attemics", attemics, { ...lead.attemics }),
     ],
   });
 }
@@ -408,6 +431,7 @@ export async function registrarSimulacao(pedido: PedidoSimulacao, origemPedido: 
       gruposAnalisados: lead.gruposAnalisados,
       primeiroNome: lead.nome.split(/\s+/)[0],
     },
+    funil: "simulador-home",
     central: cargaCentral(lead),
     attemics: cadastroAttemics(lead),
   });
@@ -438,7 +462,7 @@ export async function registrarInteresse(pedido: PedidoInteresse, filtro: Filtro
 export async function anotarInteresse(
   ref: string,
   texto: string,
-  central: { evento: string } & Record<string, unknown>,
+  central: { evento: keyof typeof FUNIL_DO_EVENTO } & Record<string, unknown>,
 ) {
   const ok = await acrescentar(ref, LIMITE_INTERESSES, [
     tarefa(
@@ -447,6 +471,7 @@ export async function anotarInteresse(
       Boolean(urlCentral()),
       {
         ...central,
+        funil: FUNIL_DO_EVENTO[central.evento],
         referencia: ref,
         mensagem: texto,
         origem: "site",

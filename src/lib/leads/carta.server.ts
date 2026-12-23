@@ -52,6 +52,7 @@ export async function registrarInteresseNaCarta(
     ref: pedido.ref,
     origemPedido,
     resumo: { origem: "cartas-contempladas", carta: pedido.carta, credito: carta?.credito ?? null },
+    funil: "cartas-contempladas",
     central: {
       nome: pedido.nome,
       telefone: pedido.whatsapp,

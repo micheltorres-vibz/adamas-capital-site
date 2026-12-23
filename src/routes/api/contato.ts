@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { contatoSchema, type Contato } from "@/lib/contato";
 import { configEmail, enviarEmail, montarEmailContato } from "@/lib/contato-email.server";
+import { iniciarTrabalhador, registrarLead, urlCentral } from "@/lib/leads/registro.server";
 
 function json(body: unknown, status: number) {
   return new Response(JSON.stringify(body), {
@@ -10,18 +11,23 @@ function json(body: unknown, status: number) {
   });
 }
 
-/** Envia ao sistema central, no formato que ele já recebe. Devolve se foi aceito. */
-async function enviarWebhook(url: string, contato: Contato, recebidoEm: Date) {
+/**
+ * Põe o contato na caixa de saída, que o entrega ao sistema central com novas tentativas
+ * (docs/leads-e-attemics.md). O formulário não vai ao Attemics. Devolve se ficou guardado.
+ */
+async function guardarNaCaixa(contato: Contato, recebidoEm: Date, origemPedido: string) {
   try {
-    const resposta = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...contato, origem: "site", recebidoEm: recebidoEm.toISOString() }),
+    iniciarTrabalhador();
+    return await registrarLead({
+      ref: crypto.randomUUID(),
+      origemPedido,
+      resumo: { origem: "formulario-contato", interesse: contato.interesse },
+      funil: "formulario-contato",
+      central: { ...contato, origem: "site", recebidoEm: recebidoEm.toISOString() },
+      attemics: null,
     });
-    if (!resposta.ok) console.error("[contato] webhook respondeu", resposta.status);
-    return resposta.ok;
   } catch (erro) {
-    console.error("[contato] falha ao enviar ao webhook:", erro);
+    console.error("[contato] falha ao guardar na caixa de saída:", erro);
     return false;
   }
 }
@@ -48,9 +54,9 @@ export const Route = createFileRoute("/api/contato")({
         const contato = resultado.data;
         const recebidoEm = new Date();
         const email = configEmail(process.env);
-        const webhook = process.env.LEADS_WEBHOOK_URL?.trim() || undefined;
+        const central = Boolean(urlCentral());
 
-        if (!email && !webhook) {
+        if (!email && !central) {
           // Sem destino configurado: em desenvolvimento apenas registra, para
           // permitir testar o fluxo; em produção recusa, para nenhum contato se perder
           // em silêncio.
@@ -63,14 +69,13 @@ export const Route = createFileRoute("/api/contato")({
         }
 
         // Os dois destinos são independentes: basta um entregar para o contato não se perder.
-        const [porEmail, porWebhook] = await Promise.all([
+        const [porEmail, naCaixa] = await Promise.all([
           email ? enviarEmail(email, montarEmailContato(contato, recebidoEm)) : null,
-          webhook ? enviarWebhook(webhook, contato, recebidoEm) : null,
+          central ? guardarNaCaixa(contato, recebidoEm, new URL(request.url).origin) : false,
         ]);
         if (porEmail && !porEmail.ok) console.error("[contato] e-mail não enviado:", porEmail.erro);
-        if (porWebhook === false) console.error("[contato] webhook não recebeu o contato.");
 
-        if (!porEmail?.ok && porWebhook !== true) {
+        if (!porEmail?.ok && !naCaixa) {
           return json({ error: "Falha ao registrar o contato." }, 502);
         }
 
