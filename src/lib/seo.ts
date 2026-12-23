@@ -234,6 +234,45 @@ export function servicoJsonLd(pagina: Pagina, servico: { nome: string; tipo: str
 }
 
 /**
+ * Open Graph e Twitter Card. Sem domínio configurado, os endereços absolutos ficam de fora.
+ * `headDaPagina` já usa; página fora do registro (landing page) chama direto.
+ */
+export function metaSocial({
+  titulo,
+  descricao,
+  caminho,
+  imagem = IMAGEM_SOCIAL_PADRAO,
+}: {
+  titulo: string;
+  descricao: string;
+  caminho: string;
+  imagem?: ImagemSocial;
+}): Meta[] {
+  const comDominio = Boolean(SITE_URL);
+  return [
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: titulo },
+    { property: "og:description", content: descricao },
+    ...(comDominio
+      ? [
+          { property: "og:url", content: absoluteUrl(caminho) },
+          { property: "og:image", content: absoluteUrl(imagem.caminho) },
+          { property: "og:image:secure_url", content: absoluteUrl(imagem.caminho) },
+        ]
+      : []),
+    { property: "og:image:width", content: String(imagem.largura) },
+    { property: "og:image:height", content: String(imagem.altura) },
+    { property: "og:image:type", content: imagem.tipo },
+    { property: "og:image:alt", content: imagem.alt },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: titulo },
+    { name: "twitter:description", content: descricao },
+    ...(comDominio ? [{ name: "twitter:image", content: absoluteUrl(imagem.caminho) }] : []),
+    { name: "twitter:image:alt", content: imagem.alt },
+  ];
+}
+
+/**
  * `head` completo de uma página pública: title, description, canonical, Open Graph,
  * Twitter Card e JSON-LD (a página, a trilha e as `entidades` extras).
  *
@@ -259,25 +298,7 @@ export function headDaPagina(
     { title: pagina.titulo },
     { name: "description", content: pagina.descricao },
     { name: "robots", content: ROBOTS_INDEXAVEL },
-    { property: "og:type", content: "website" },
-    { property: "og:title", content: social.titulo },
-    { property: "og:description", content: social.descricao },
-    ...(comDominio
-      ? [
-          { property: "og:url", content: url },
-          { property: "og:image", content: absoluteUrl(imagem.caminho) },
-          { property: "og:image:secure_url", content: absoluteUrl(imagem.caminho) },
-        ]
-      : []),
-    { property: "og:image:width", content: String(imagem.largura) },
-    { property: "og:image:height", content: String(imagem.altura) },
-    { property: "og:image:type", content: imagem.tipo },
-    { property: "og:image:alt", content: imagem.alt },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: social.titulo },
-    { name: "twitter:description", content: social.descricao },
-    ...(comDominio ? [{ name: "twitter:image", content: absoluteUrl(imagem.caminho) }] : []),
-    { name: "twitter:image:alt", content: imagem.alt },
+    ...metaSocial({ ...social, caminho: pagina.caminho, imagem }),
   ];
 
   const entidades = [

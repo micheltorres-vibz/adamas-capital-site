@@ -7,12 +7,21 @@ import { Formulario, PASSOS } from "@/components/landing/Formulario";
 import { Logo } from "@/components/layout/Logo";
 import { LogosCredenciadas } from "@/components/sections/Administradoras";
 import { GTM_ATIVO, abrirPreferenciasDeCookies } from "@/lib/gtm";
-import { CNPJ, RAZAO_SOCIAL } from "@/lib/seo";
+import { CNPJ, metaSocial, RAZAO_SOCIAL, type ImagemSocial } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const TITULO = "Simulação gratuita | Adamas Capital";
 const DESCRICAO =
   "Conte o seu objetivo e receba uma estratégia de crédito para imóvel, veículo ou renda. Atendimento personalizado, gratuito e sem compromisso.";
+
+/** Outra arte pede outro nome de arquivo: as redes guardam a imagem pelo endereço. */
+const IMAGEM_SOCIAL: ImagemSocial = {
+  caminho: "/og/simulacao-henrique-verardo.jpg",
+  largura: 1200,
+  altura: 630,
+  tipo: "image/jpeg",
+  alt: "Henrique Verardo, O Padre do Consórcio, fundador da Adamas Capital",
+};
 
 const FOTO = "/simulacao/henrique-verardo";
 const FOTO_SRCSET = [240, 560, 1024].map((w) => `${FOTO}-${w}.webp ${w}w`).join(", ");
@@ -29,8 +38,12 @@ export const Route = createFileRoute("/simulacao")({
       { title: TITULO },
       { name: "description", content: DESCRICAO },
       { name: "robots", content: "noindex, follow" },
-      { property: "og:title", content: TITULO },
-      { property: "og:description", content: DESCRICAO },
+      ...metaSocial({
+        titulo: "E se você pudesse conquistar mais com o dinheiro que já tem?",
+        descricao: DESCRICAO,
+        caminho: "/simulacao",
+        imagem: IMAGEM_SOCIAL,
+      }),
     ],
     links: [
       {
